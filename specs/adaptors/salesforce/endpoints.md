@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index salesforce` — do not edit by hand -->
 
-base: https://{myDomain}.my.salesforce.com | auth: http/bearer, oauth2 (authorizationCode) | 166 operations in 22 resources
+base: https://{myDomain}.my.salesforce.com | auth: http/bearer, oauth2 (authorizationCode) | 337 operations in 44 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -11,8 +11,53 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - HEAD /services/data/v{version}/actions — headInvocableActions: Return headers for the actions resource
 - GET /services/data/v{version}/actions/custom — listCustomInvocableActions: List custom invocable actions
 - HEAD /services/data/v{version}/actions/custom — headCustomInvocableActions: Return headers for the custom actions resource
+- GET /services/data/v{version}/actions/custom/{actionType} — listCustomInvocableActionsOfType: List the custom invocable actions of one type
+- HEAD /services/data/v{version}/actions/custom/{actionType} — headCustomInvocableActionsOfType: Return headers for the custom invocable actions of one type
+- GET /services/data/v{version}/actions/custom/{actionType}/{actionName} — describeCustomInvocableAction: Describe a custom invocable action
+- POST /services/data/v{version}/actions/custom/{actionType}/{actionName} — invokeCustomInvocableAction: Invoke a custom invocable action
+- HEAD /services/data/v{version}/actions/custom/{actionType}/{actionName} — headCustomInvocableAction: Return headers for a custom invocable action
 - GET /services/data/v{version}/actions/standard — listStandardInvocableActions: List standard invocable actions
 - HEAD /services/data/v{version}/actions/standard — headStandardInvocableActions: Return headers for the standard actions resource
+- GET /services/data/v{version}/actions/standard/{actionName} — describeStandardInvocableAction: Describe a standard invocable action
+- POST /services/data/v{version}/actions/standard/{actionName} — invokeStandardInvocableAction: Invoke a standard invocable action
+- HEAD /services/data/v{version}/actions/standard/{actionName} — headStandardInvocableAction: Return headers for a standard invocable action
+
+## Analytics Download
+- GET /analytics/download/{assetType}/{assetId}.{downloadType} — analyticsDownloadAsset: Download an analytics asset as an image or PDF
+
+## Analytics Folders
+- GET /services/data/v{version}/folders — analyticsListFolders: List report and dashboard folders
+- POST /services/data/v{version}/folders — analyticsCreateFolder: Create a report or dashboard folder
+- GET /services/data/v{version}/folders/{folderId} — analyticsGetFolder: Get a folder
+- PATCH /services/data/v{version}/folders/{folderId} — analyticsUpdateFolder: Update a folder
+- DELETE /services/data/v{version}/folders/{folderId} — analyticsDeleteFolder: Delete a folder
+- GET /services/data/v{version}/folders/{folderId}/children — analyticsListFolderChildren: List child folders
+- GET /services/data/v{version}/folders/{folderId}/share-recipients — analyticsListFolderShareRecipients: List folder share recipients
+- GET /services/data/v{version}/folders/{folderId}/shares — analyticsListFolderShares: List folder shares
+- POST /services/data/v{version}/folders/{folderId}/shares — analyticsAddFolderShares: Add folder shares
+- PUT /services/data/v{version}/folders/{folderId}/shares — analyticsReplaceFolderShares: Replace folder shares
+- GET /services/data/v{version}/folders/{folderId}/shares/{shareId} — analyticsGetFolderShare: Get a folder share
+- PATCH /services/data/v{version}/folders/{folderId}/shares/{shareId} — analyticsUpdateFolderShare: Update a folder share
+- DELETE /services/data/v{version}/folders/{folderId}/shares/{shareId} — analyticsDeleteFolderShare: Delete a folder share
+
+## Analytics Notifications
+- GET /services/data/v{version}/analytics/notifications — analyticsListNotifications: List analytics notifications
+- POST /services/data/v{version}/analytics/notifications — analyticsCreateNotification: Create an analytics notification
+- GET /services/data/v{version}/analytics/notifications/limits — analyticsGetNotificationLimits: Get analytics notification limits
+- GET /services/data/v{version}/analytics/notifications/{notificationId} — analyticsGetNotification: Get an analytics notification
+- PUT /services/data/v{version}/analytics/notifications/{notificationId} — analyticsUpdateNotification: Save changes to an analytics notification
+- DELETE /services/data/v{version}/analytics/notifications/{notificationId} — analyticsDeleteNotification: Delete an analytics notification
+
+## Auth
+- GET /id/{orgId}/{userId} — getIdentity: Get the identity of the signed-in user
+- POST /services/Soap/u/{version} — soapLogin: Log in with username and password (SOAP partner API)
+- GET /services/oauth2/authorize — oauthAuthorize: Start an OAuth authorization (browser redirect)
+- POST /services/oauth2/introspect — oauthIntrospect: Introspect a token
+- GET /services/oauth2/revoke — oauthRevokeGet: Revoke a token (GET)
+- POST /services/oauth2/revoke — oauthRevoke: Revoke a token
+- POST /services/oauth2/token — oauthToken: Request an OAuth access token
+- GET /services/oauth2/userinfo — oauthUserInfo: Get the signed-in user's OpenID Connect claims
+- POST /services/oauth2/userinfo — oauthUserInfoPost: Get the signed-in user's OpenID Connect claims (POST)
 
 ## Bulk API
 - POST /services/async/{version}/job — createBulkJob: Create a Bulk API (1.0) job
@@ -62,6 +107,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /services/data/v{version}/consent/dsr/rtp/execute — executeConsentWrite: Write consent settings across the objects that track them
 - GET /services/data/v{version}/consent/multiaction — getMultiActionConsent: Compile consent settings for several actions
 
+## Dashboards
+- GET /services/data/v{version}/analytics/dashboards — analyticsListDashboards: List recently used dashboards
+- POST /services/data/v{version}/analytics/dashboards — analyticsCloneDashboard: Clone a dashboard
+- GET /services/data/v{version}/analytics/dashboards/{dashboardId} — analyticsGetDashboardResults: Get dashboard results
+- POST /services/data/v{version}/analytics/dashboards/{dashboardId} — analyticsGetDashboardComponents: Get details about dashboard components
+- PUT /services/data/v{version}/analytics/dashboards/{dashboardId} — analyticsRefreshDashboard: Refresh a dashboard
+- PATCH /services/data/v{version}/analytics/dashboards/{dashboardId} — analyticsSaveDashboard: Save a dashboard
+- DELETE /services/data/v{version}/analytics/dashboards/{dashboardId} — analyticsDeleteDashboard: Delete a dashboard
+- GET /services/data/v{version}/analytics/dashboards/{dashboardId}/describe — analyticsDescribeDashboard: Describe a dashboard
+- POST /services/data/v{version}/analytics/dashboards/{dashboardId}/filteroptionsanalysis — analyticsAnalyzeDashboardFilterOptions: Verify dashboard filter options
+- GET /services/data/v{version}/analytics/dashboards/{dashboardId}/status — analyticsGetDashboardStatus: Get dashboard status
+
 ## Discovery
 - GET /services/data — listVersions: List available API versions
 - GET /services/data/v{version} — listResources: List available REST resources for a version
@@ -80,6 +137,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## Embedded Service
 - GET /services/data/v{version}/support/embeddedservice/configuration/{embeddedServiceConfigDeveloperName} — getEmbeddedServiceConfig: Get an Embedded Service deployment configuration
 - HEAD /services/data/v{version}/support/embeddedservice/configuration/{embeddedServiceConfigDeveloperName} — headEmbeddedServiceConfig: Return headers for an Embedded Service configuration
+
+## Filter Operators
+- GET /services/data/v{version}/analytics/filteroperators — analyticsListFilterOperators: List filter operators
 
 ## Knowledge
 - GET /services/data/v{version}/knowledgeManagement/settings — getKnowledgeSettings: Get knowledge language settings
@@ -165,6 +225,28 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /services/data/v{version}/sobjects/{sObjectName}/quickActions/{actionName}/describe — describeSObjectQuickAction: Describe a quick action
 - HEAD /services/data/v{version}/sobjects/{sObjectName}/quickActions/{actionName}/describe — headSObjectQuickActionDescribe: Return headers for a quick action description
 
+## Report Types
+- GET /services/data/v{version}/analytics/report-types — analyticsListReportTypes: List report types
+- GET /services/data/v{version}/analytics/report-types/recent/by-user — analyticsListRecentlyUsedReportTypes: List recently used report types
+- GET /services/data/v{version}/analytics/report-types/{reportType}/recent-reports — analyticsListRecentReportsByReportType: List recently created reports for a report type
+- GET /services/data/v{version}/analytics/reportTypes/{reportType} — analyticsGetReportType: Get report type metadata
+- PATCH /services/data/v{version}/analytics/reports/show-hide-report_type — analyticsSetReportTypeVisibility: Hide or unhide a report type
+
+## Reports
+- GET /services/data/v{version}/analytics/reports — analyticsListReports: List recently viewed reports
+- POST /services/data/v{version}/analytics/reports — analyticsCreateReport: Create or clone a report
+- POST /services/data/v{version}/analytics/reports/query — analyticsQueryReport: Run a report without saving it
+- GET /services/data/v{version}/analytics/reports/{reportId} — analyticsRunReport: Run a report synchronously
+- POST /services/data/v{version}/analytics/reports/{reportId} — analyticsRunReportWithMetadata: Run a report synchronously with custom metadata
+- PATCH /services/data/v{version}/analytics/reports/{reportId} — analyticsSaveReport: Save changes to a report
+- DELETE /services/data/v{version}/analytics/reports/{reportId} — analyticsDeleteReport: Delete a report
+- GET /services/data/v{version}/analytics/reports/{reportId}/describe — analyticsDescribeReport: Describe a report
+- POST /services/data/v{version}/analytics/reports/{reportId}/fields — analyticsGetReportFields: Get report fields
+- GET /services/data/v{version}/analytics/reports/{reportId}/instances — analyticsListReportInstances: List asynchronous runs of a report
+- POST /services/data/v{version}/analytics/reports/{reportId}/instances — analyticsRunReportAsync: Run a report asynchronously
+- GET /services/data/v{version}/analytics/reports/{reportId}/instances/{instanceId} — analyticsGetReportInstanceResults: Get results of an asynchronous report run
+- DELETE /services/data/v{version}/analytics/reports/{reportId}/instances/{instanceId} — analyticsDeleteReportInstance: Delete a report instance
+
 ## Scheduler
 - POST /services/data/v{version}/scheduling/getAppointmentCandidates — getAppointmentCandidates: Get service resources available for an appointment
 - POST /services/data/v{version}/scheduling/getAppointmentSlots — getAppointmentSlots: Get available Salesforce Scheduler appointment slots
@@ -184,6 +266,139 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /services/data/v{version}/localizedvalue/records/delete — deleteSurveyTranslations: Delete translated values of survey fields
 - POST /services/data/v{version}/localizedvalue/records/get — getSurveyTranslations: Get translated values of several survey fields
 - POST /services/data/v{version}/localizedvalue/records/upsert — upsertSurveyTranslations: Add or update translated values of survey fields
+
+## Tooling API
+- POST /services/data/v{version}/tooling/apexCompileResults — toolingGetApexCompileResults: Retrieve compilation results for invalid Apex
+- GET /services/data/v{version}/tooling/apexManifest — toolingGetApexManifest: Retrieve Apex classes and triggers
+- GET /services/data/v{version}/tooling/completions — toolingGetCompletions: Retrieve code completions
+- GET /services/data/v{version}/tooling/composite — toolingListCompositeResources: List Tooling composite resources
+- POST /services/data/v{version}/tooling/composite — toolingComposite: Execute a series of Tooling API requests
+- GET /services/data/v{version}/tooling/executeAnonymous — toolingExecuteAnonymous: Execute anonymous Apex
+- GET /services/data/v{version}/tooling/query — toolingQuery: Execute a SOQL query against Tooling API objects
+- POST /services/data/v{version}/tooling/runTestsAsynchronous — toolingRunTestsAsynchronous: Run Apex and flow tests asynchronously
+- POST /services/data/v{version}/tooling/runTestsSynchronous — toolingRunTestsSynchronous: Run Apex or flow tests synchronously
+- GET /services/data/v{version}/tooling/search — toolingSearch: Execute a SOSL search against Tooling API objects
+- GET /services/data/v{version}/tooling/sobjects — toolingListSObjects: List Tooling API objects
+- GET /services/data/v{version}/tooling/sobjects/ApexLog/{id}/Body — toolingGetApexLogBody: Retrieve a raw debug log
+- GET /services/data/v{version}/tooling/sobjects/{sObjectName} — toolingGetSObject: Describe a Tooling API object
+- POST /services/data/v{version}/tooling/sobjects/{sObjectName} — toolingCreateSObject: Create a Tooling API record
+- GET /services/data/v{version}/tooling/sobjects/{sObjectName}/describe — toolingDescribeSObject: Fully describe a Tooling API object
+- GET /services/data/v{version}/tooling/sobjects/{sObjectName}/{id} — toolingGetSObjectRecord: Retrieve a Tooling API record
+- PATCH /services/data/v{version}/tooling/sobjects/{sObjectName}/{id} — toolingUpdateSObjectRecord: Update a Tooling API record
+- DELETE /services/data/v{version}/tooling/sobjects/{sObjectName}/{id} — toolingDeleteSObjectRecord: Delete a Tooling API record
+- GET /services/data/v{version}/tooling/symbols — toolingGetSymbols: Retrieve Apex type information (Beta)
+- GET /services/data/v{version}/tooling/tests — toolingListTests: Retrieve Apex and flow tests
+
+## UI API: Actions
+- GET /services/data/v{version}/ui-api/actions/flexipage/{flexipageNames} — uiApiGetLightningPageActions: Get Lightning page actions
+- GET /services/data/v{version}/ui-api/actions/global — uiApiGetGlobalActions: Get global actions
+- GET /services/data/v{version}/ui-api/actions/layout/{actionApiName} — uiApiGetQuickActionLayout: Get a quick action layout
+- GET /services/data/v{version}/ui-api/actions/list-view-chart/{objectApiName} — uiApiGetListViewChartActions: Get list view chart actions
+- GET /services/data/v{version}/ui-api/actions/list-view-record/{recordIds} — uiApiGetListViewRecordActions: Get list view record actions
+- GET /services/data/v{version}/ui-api/actions/list-view/{listViewIds} — uiApiGetListViewHeaderActions: Get list view header actions
+- GET /services/data/v{version}/ui-api/actions/lookup/{objectApiNames} — uiApiGetLookupFieldActions: Get lookup field actions
+- GET /services/data/v{version}/ui-api/actions/mru-list/{objectApiNames} — uiApiGetMruListActions: Get MRU list view actions
+- POST /services/data/v{version}/ui-api/actions/perform-quick-action/{actionApiName} — uiApiPerformQuickAction: Perform a quick action
+- PATCH /services/data/v{version}/ui-api/actions/perform-quick-action/{actionApiName} — uiApiUpdateRecordWithQuickAction: Update a record with a quick action
+- GET /services/data/v{version}/ui-api/actions/photo/{recordIds} — uiApiGetPhotoActions: Get photo actions
+- GET /services/data/v{version}/ui-api/actions/record/{recordIds} — uiApiGetRecordActions: Get record detail actions
+- GET /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list — uiApiGetRelatedListActions: Get all related list actions for a record
+- POST /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list — uiApiQueryRelatedListActions: Get all related list actions for a record with a request body
+- GET /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list/batch — uiApiGetAllRelatedListActionsBatch: Get a batch of all related list actions for a record
+- POST /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list/batch — uiApiQueryRelatedListActionsBatch: Get a batch of related list actions with a request body
+- GET /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list/batch/{relatedListIds} — uiApiGetRelatedListActionsBatch: Get a batch of related list actions with URL parameters
+- GET /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list/{relatedListId} — uiApiGetRelatedListActionsById: Get related list actions with URL parameters
+- POST /services/data/v{version}/ui-api/actions/record/{recordIds}/related-list/{relatedListId} — uiApiQueryRelatedListActionsById: Get related list actions with a request body
+- GET /services/data/v{version}/ui-api/actions/record/{recordId}/record-edit — uiApiGetRecordEditActions: Get record edit actions
+- GET /services/data/v{version}/ui-api/actions/record/{recordId}/related-list-record/{relatedListRecordIds} — uiApiGetRelatedListRecordActions: Get related list record actions
+
+## UI API: Apps
+- GET /services/data/v{version}/ui-api/apps — uiApiListApps: Get apps
+- GET /services/data/v{version}/ui-api/apps/selected — uiApiGetSelectedApp: Get last selected app
+- GET /services/data/v{version}/ui-api/apps/{appId} — uiApiGetApp: Get an app
+- PATCH /services/data/v{version}/ui-api/apps/{appId} — uiApiUpdateLastSelectedApp: Update last selected app
+- GET /services/data/v{version}/ui-api/apps/{appId}/user-nav-items — uiApiGetUserNavItems: Get personalized navigation items
+- PUT /services/data/v{version}/ui-api/apps/{appId}/user-nav-items — uiApiUpdateUserNavItems: Update personalized navigation items
+- GET /services/data/v{version}/ui-api/nav-items — uiApiListNavItems: Get all navigation items
+
+## UI API: Duplicates
+- GET /services/data/v{version}/ui-api/duplicates/{objectApiName} — uiApiGetDuplicatesConfiguration: Get duplicate management configuration for an object
+- POST /services/data/v{version}/ui-api/predupe — uiApiCheckDuplicates: Check for duplicate records
+
+## UI API: Favorites
+- GET /services/data/v{version}/ui-api/favorites — uiApiListFavorites: Get favorites
+- POST /services/data/v{version}/ui-api/favorites — uiApiCreateFavorite: Create a favorite
+- PUT /services/data/v{version}/ui-api/favorites/batch — uiApiUpdateFavoritesBatch: Update a batch of favorites
+- GET /services/data/v{version}/ui-api/favorites/{favoriteId} — uiApiGetFavorite: Get a favorite
+- PATCH /services/data/v{version}/ui-api/favorites/{favoriteId} — uiApiUpdateFavorite: Update a favorite
+- DELETE /services/data/v{version}/ui-api/favorites/{favoriteId} — uiApiDeleteFavorite: Delete a favorite
+- PATCH /services/data/v{version}/ui-api/favorites/{favoriteId}/usage — uiApiUpdateFavoriteUsage: Update usage of a favorite
+
+## UI API: Files
+- POST /services/data/v{version}/ui-api/records/content-documents/content-versions — uiApiUploadFile: Upload a file
+- POST /services/data/v{version}/ui-api/records/content-documents/{contentDocumentId}/content-versions — uiApiUploadFileVersion: Upload a new file version
+
+## UI API: Layouts
+- GET /services/data/v{version}/ui-api/layout/{objectApiName} — uiApiGetRecordLayout: Get record layout metadata
+- GET /services/data/v{version}/ui-api/record-ui/{recordIds} — uiApiGetRecordUi: Get record data, layouts, and object metadata
+
+## UI API: List Views
+- GET /services/data/v{version}/ui-api/list-info/batch — uiApiGetListInfoBatch: Get a batch of list view metadata
+- GET /services/data/v{version}/ui-api/list-info/{objectApiName} — uiApiGetListInfoByIdOrObject: Get list views for an object or list view metadata by ID
+- POST /services/data/v{version}/ui-api/list-info/{objectApiName} — uiApiCreateListView: Create a list view for an object
+- GET /services/data/v{version}/ui-api/list-info/{objectApiName}/{listViewApiName} — uiApiGetListInfo: Get list view metadata
+- PATCH /services/data/v{version}/ui-api/list-info/{objectApiName}/{listViewApiName} — uiApiUpdateListInfo: Update list view metadata
+- DELETE /services/data/v{version}/ui-api/list-info/{objectApiName}/{listViewApiName} — uiApiDeleteListInfo: Delete list view metadata
+- GET /services/data/v{version}/ui-api/list-object-info/{objectApiName} — uiApiGetListObjectInfo: Get metadata for a list view object
+- GET /services/data/v{version}/ui-api/list-preferences/{objectApiName}/{listViewApiName} — uiApiGetListPreferences: Get list view preferences
+- PATCH /services/data/v{version}/ui-api/list-preferences/{objectApiName}/{listViewApiName} — uiApiUpdateListPreferences: Update list view preferences
+- GET /services/data/v{version}/ui-api/list-records/{listViewId} — uiApiGetListRecordsById: Get list view records by list view ID
+- GET /services/data/v{version}/ui-api/list-records/{objectApiName}/{listViewApiName} — uiApiGetListRecords: Get list view records with URL parameters
+- POST /services/data/v{version}/ui-api/list-records/{objectApiName}/{listViewApiName} — uiApiQueryListRecords: Get list view records with a request body
+
+## UI API: Lookups
+- POST /services/data/v{version}/ui-api/lookups/{objectApiName}/{fieldApiName} — uiApiGetLookupSuggestions: Get lookup field suggestions
+
+## UI API: Object Info
+- GET /services/data/v{version}/ui-api/object-info — uiApiGetObjectInfoDirectory: Get a directory of supported objects
+- GET /services/data/v{version}/ui-api/object-info/batch/{objectApiNames} — uiApiGetObjectInfoBatch: Get a batch of object metadata
+- GET /services/data/v{version}/ui-api/object-info/{objectApiName} — uiApiGetObjectInfo: Get object metadata
+- GET /services/data/v{version}/ui-api/object-info/{objectApiName}/picklist-values/{recordTypeId} — uiApiGetPicklistValuesByRecordType: Get values for all picklist fields of a record type
+- GET /services/data/v{version}/ui-api/object-info/{objectApiName}/picklist-values/{recordTypeId}/{fieldApiName} — uiApiGetPicklistValues: Get values for a picklist field
+
+## UI API: Record Defaults
+- GET /services/data/v{version}/ui-api/record-defaults/clone/{recordId} — uiApiGetCloneRecordDefaults: Get default values to clone a record
+- GET /services/data/v{version}/ui-api/record-defaults/create/{objectApiName} — uiApiGetCreateRecordDefaults: Get default values to create a record
+- GET /services/data/v{version}/ui-api/record-defaults/template/clone/{recordId} — uiApiGetCloneRecordTemplate: Get default values to clone a record (lightweight)
+- GET /services/data/v{version}/ui-api/record-defaults/template/create/{objectApiName} — uiApiGetCreateRecordTemplate: Get default values to create a record (lightweight)
+
+## UI API: Records
+- POST /services/data/v{version}/ui-api/records — uiApiCreateRecord: Create or clone a record
+- POST /services/data/v{version}/ui-api/records/batch — uiApiBatchRecords: Create, update, or delete a batch of records
+- GET /services/data/v{version}/ui-api/records/batch/{recordIds} — uiApiGetRecordsBatch: Get a batch of records
+- GET /services/data/v{version}/ui-api/records/{recordId} — uiApiGetRecord: Get a record
+- PATCH /services/data/v{version}/ui-api/records/{recordId} — uiApiUpdateRecord: Update a record
+- DELETE /services/data/v{version}/ui-api/records/{recordId} — uiApiDeleteRecord: Delete a record
+- GET /services/data/v{version}/ui-api/records/{recordId}/child-relationships/{relationshipName} — uiApiGetChildRecords: Get child records
+
+## UI API: Related Lists
+- GET /services/data/v{version}/ui-api/related-list-count/batch/{parentRecordId}/{relatedListIds} — uiApiGetRelatedListCountBatch: Get a batch of related list record counts
+- GET /services/data/v{version}/ui-api/related-list-count/{parentRecordId}/{relatedListId} — uiApiGetRelatedListCount: Get related list record count
+- GET /services/data/v{version}/ui-api/related-list-info/batch/{parentObjectApiName}/{relatedListNames} — uiApiGetRelatedListInfoBatch: Get a batch of related list metadata
+- GET /services/data/v{version}/ui-api/related-list-info/{parentObjectApiName} — uiApiGetRelatedListsInfo: Get related lists for an object
+- GET /services/data/v{version}/ui-api/related-list-info/{parentObjectApiName}/{relatedListId} — uiApiGetRelatedListInfo: Get related list metadata
+- PATCH /services/data/v{version}/ui-api/related-list-info/{parentObjectApiName}/{relatedListId} — uiApiUpdateRelatedListInfo: Update related list metadata
+- GET /services/data/v{version}/ui-api/related-list-preferences/batch/{preferencesIds} — uiApiGetRelatedListPreferencesBatch: Get a batch of related list user preferences
+- GET /services/data/v{version}/ui-api/related-list-preferences/{preferencesId} — uiApiGetRelatedListPreferences: Get related list user preferences
+- PATCH /services/data/v{version}/ui-api/related-list-preferences/{preferencesId} — uiApiUpdateRelatedListPreferences: Update related list user preferences
+- POST /services/data/v{version}/ui-api/related-list-records/batch/{parentRecordId} — uiApiQueryRelatedListRecordsBatch: Get a batch of related list records with a request body
+- GET /services/data/v{version}/ui-api/related-list-records/batch/{parentRecordId}/{relatedListIds} — uiApiGetRelatedListRecordsBatch: Get a batch of related list records with URL parameters
+- GET /services/data/v{version}/ui-api/related-list-records/{parentRecordId}/{relatedListId} — uiApiGetRelatedListRecords: Get related list records with URL parameters
+- POST /services/data/v{version}/ui-api/related-list-records/{parentRecordId}/{relatedListId} — uiApiQueryRelatedListRecords: Get related list records with a request body
+
+## UI API: Session and Theme
+- GET /services/data/v{version}/ui-api/session/csrf — uiApiGetSessionCsrfToken: Get the session CSRF token
+- GET /services/data/v{version}/ui-api/themes/active — uiApiGetActiveTheme: Get active theme
 
 ## Users
 - GET /services/data/v{version}/sobjects/SelfServiceUser/{selfServiceUserId}/password — getSelfServiceUserPasswordStatus: Check whether a self-service user’s password has expired
