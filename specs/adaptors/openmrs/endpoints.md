@@ -2,9 +2,12 @@
 
 <!-- derived from openapi.json by `pnpm specs index openmrs` — do not edit by hand -->
 
-base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | auth: http/basic | 554 operations in 99 resources
+base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | auth: http/basic | 579 operations in 111 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
+
+## addresstemplate
+- GET /addresstemplate — getAddressTemplate: Get the address template
 
 ## administrationlinks
 - GET /administrationlinks — getAllAdministrationLinkses: Fetch all non-retired
@@ -102,6 +105,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /caresetting/{uuid} — getCareSetting: Fetch by uuid
 - DELETE /caresetting/{uuid} — deleteCareSetting: Delete or purge resource by uuid
 
+## cleardbcache
+- POST /cleardbcache — clearDbCache: Clear the Hibernate second-level cache
+
+## clobdata
+- POST /clobdata — createClobData: Store a text blob
+- GET /clobdata/{uuid} — getClobData: Fetch a text blob
+- DELETE /clobdata/{uuid} — deleteClobData: Delete a text blob
+
 ## cohort
 - GET /cohort — getAllCohorts: Fetch all non-retired cohort resources or perform search
 - POST /cohort — createCohort: Create with properties in request
@@ -173,6 +184,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /conceptproposal/{uuid} — getConceptProposal: Fetch by uuid
 - POST /conceptproposal/{uuid} — updateConceptProposal: Edit with given uuid, only modifying properties in request
 - DELETE /conceptproposal/{uuid} — deleteConceptProposal: Delete or purge resource by uuid
+
+## conceptreferences
+- GET /conceptreferences — getConceptReferences: Resolve concept references
+- POST /conceptreferences — queryConceptReferences: Resolve concept references (long lists)
 
 ## conceptreferenceterm
 - GET /conceptreferenceterm — getAllConceptReferenceTerms: Fetch all non-retired conceptreferenceterm resources or perform search
@@ -318,6 +333,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /form/{parent-uuid}/formfield/{uuid} — getFormField: Fetch formfield subresources by uuid
 - POST /form/{parent-uuid}/formfield/{uuid} — updateFormField: edit formfield subresource with given uuid, only modifying properties in request
 - DELETE /form/{parent-uuid}/formfield/{uuid} — deleteFormField: Delete or purge resource by uuid
+- GET /form/{uuid}/resource/{resourceUuid}/value — getFormResourceValue: Download a form resource's value
+- POST /form/{uuid}/resource/{resourceUuid}/value — setFormResourceValue: Upload a form resource's value
 
 ## hl7
 - GET /hl7 — getAllHL7Messages: Search for hl7
@@ -349,6 +366,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /idgen/logentry/{uuid} — getLogEntry: Fetch by uuid
 - DELETE /idgen/logentry/{uuid} — deleteLogEntry: Delete or purge resource by uuid
 
+## implementationid
+- GET /implementationid — getImplementationId: Get the implementation id
+- POST /implementationid — setImplementationId: Set the implementation id
+
+## localeandthemeconfiguration
+- GET /localeandthemeconfiguration — getLocaleAndThemeConfiguration: Get the default locale and theme
+- POST /localeandthemeconfiguration — setLocaleAndThemeConfiguration: Set the default locale and theme
+
 ## location
 - GET /location — getAllLocations: Fetch all non-retired location resources or perform search
 - POST /location — createLocation: Create with properties in request
@@ -374,6 +399,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /locationtag/{uuid} — getLocationTag: Fetch by uuid
 - POST /locationtag/{uuid} — updateLocationTag: Edit with given uuid, only modifying properties in request
 - DELETE /locationtag/{uuid} — deleteLocationTag: Delete or purge resource by uuid
+
+## loggedinusers
+- GET /loggedinusers — getLoggedInUsers: List logged-in usernames
 
 ## metadatamapping/metadataset
 - GET /metadatamapping/metadataset — getAllMetadataSets: Fetch all non-retired metadatamapping/metadataset resources or perform search
@@ -414,6 +442,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /obs/{uuid} — getBahmniObs: Fetch by uuid
 - POST /obs/{uuid} — updateBahmniObs: Edit with given uuid, only modifying properties in request
 - DELETE /obs/{uuid} — deleteBahmniObs: Delete or purge resource by uuid
+- GET /obs/{uuid}/value — getObsComplexValue: Download a complex obs's value
 
 ## obstree
 - GET /obstree — getAllObsTrees: Search for obstree
@@ -466,6 +495,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /ordertype/{uuid} — getOrderType: Fetch by uuid
 - POST /ordertype/{uuid} — updateOrderType: Edit with given uuid, only modifying properties in request
 - DELETE /ordertype/{uuid} — deleteOrderType: Delete or purge resource by uuid
+
+## password
+- POST /password — changeOwnPassword: Change your own password
+- POST /password/{userUuid} — changeUserPassword: Set another user's password
+
+## passwordreset
+- POST /passwordreset — requestPasswordReset: Request a password-reset email
+- POST /passwordreset/{activationkey} — resetPassword: Reset a password with an activation key
 
 ## patient
 - GET /patient — getAllPatients: Search for patient
@@ -660,9 +697,17 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /role/{uuid} — updateRole: Edit with given uuid, only modifying properties in request
 - DELETE /role/{uuid} — deleteRole: Delete or purge resource by uuid
 
+## searchindexupdate
+- POST /searchindexupdate — updateSearchIndex: Rebuild the search index
+
 ## serverlog
 - GET /serverlog — getAllServerLogs: Fetch all non-retired
 - GET /serverlog/{uuid} — getServerLog: Fetch by uuid
+
+## session
+- GET /session — getSession: Get the current session
+- POST /session — updateSession: Set the session locale or location
+- DELETE /session — deleteSession: Log out
 
 ## specimen
 - GET /specimen — getAllSpecimens: Search for specimen
@@ -738,6 +783,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /visitattributetype/{uuid} — getVisitAttributeType: Fetch by uuid
 - POST /visitattributetype/{uuid} — updateVisitAttributeType: Edit with given uuid, only modifying properties in request
 - DELETE /visitattributetype/{uuid} — deleteVisitAttributeType: Delete or purge resource by uuid
+
+## visitconfiguration
+- GET /visitconfiguration — getVisitConfiguration: Get the visit configuration
+- POST /visitconfiguration — setVisitConfiguration: Update the visit configuration
 
 ## visittype
 - GET /visittype — getAllVisitTypes: Fetch all non-retired visittype resources or perform search

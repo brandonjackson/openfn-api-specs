@@ -90,3 +90,36 @@ test('every upstream part (a further verbatim vendor file) is committed and stil
   }
   assert.deepEqual(bad, [], `upstream part drift:\n  ${bad.join('\n  ')}`);
 });
+
+test('every agent-authored supplement is committed, declares its sources, and is merged into openapi.json unchanged', () => {
+  const bad: string[] = [];
+  const canon = (v: any): any =>
+    Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v;
+  const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+  for (const a of adaptors) {
+    if (!existsSync(sourcePath(a))) continue;
+    const src = readJson(sourcePath(a)) as SpecSource;
+    const sup = src.supplement;
+    if (!sup) continue;
+    if (/^upstream/.test(sup.file)) bad.push(`${a}: supplement ${sup.file} must not be named like a verbatim upstream file`);
+    if (!sup.from?.length) bad.push(`${a}: supplement declares no sources (from[])`);
+    if (!sup.note) bad.push(`${a}: supplement has no note`);
+    const file = join(ROOT, a, sup.file);
+    if (!existsSync(file)) {
+      bad.push(`${a}: ${sup.file} recorded but not committed`);
+      continue;
+    }
+    const doc = readJson(file);
+    const served = readJson(openapiPath(a));
+    for (const [path, item] of Object.entries<any>(doc.paths ?? {})) {
+      for (const [method, op] of Object.entries<any>(item)) {
+        if (!same(served.paths?.[path]?.[method], op)) bad.push(`${a}: ${method.toUpperCase()} ${path} from ${sup.file} is missing or differs in openapi.json (re-run pnpm specs convert ${a})`);
+      }
+    }
+    for (const [name, schema] of Object.entries<any>(doc.components?.schemas ?? {})) {
+      if (!same(served.components?.schemas?.[name], schema)) bad.push(`${a}: schema ${name} from ${sup.file} is missing or differs in openapi.json`);
+    }
+  }
+  assert.deepEqual(bad, [], `supplement drift:\n  ${bad.join('\n  ')}`);
+});
