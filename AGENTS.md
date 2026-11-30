@@ -121,6 +121,10 @@ specs/adaptors/<adaptor>/
   ],
   "verifiedAgainst": ["ast.json"],  // what the surface was cross-checked against
 
+  "supplement": null,               // optional agent-authored OpenAPI fragment merged after
+                                    // upstream: { file: "supplement.json", from: [urls], note }
+                                    // — operations the vendor spec structurally omits (openmrs)
+
   "modifications": [],              // content edits forced onto a verbatim upstream —
                                     // MUST be empty for a clean copy; each entry is a
                                     // loud, reviewable exception (e.g. a redacted example)
@@ -194,6 +198,15 @@ conformer-matched operation to its group. The storybook shows all three.
      part is committed verbatim as `upstream-<name>.<ext>`, hash-locked under
      `upstream.parts[]`, and merged into `openapi.json` on every derivation; a
      part that redefines a path or component differently fails the merge.
+   - Vendor spec structurally can't describe part of the API (OpenMRS's Swagger
+     generator walks only resource handlers, so its plain Spring controllers are
+     absent from every generated document)? Author just those operations, from
+     vendor source or docs, into `supplement.json` and record it under
+     `source.json` `supplement` (`file`, `from[]`, `note`). `convert` merges it
+     after the upstream and its parts on every derivation; the merge may only
+     add, and fails on any redefinition of an upstream path or schema. It is
+     agent-authored, never hashed as an upstream, and does not by itself earn a
+     `complete` claim.
    - No machine spec → author the full documented API from vendor docs.
      `completeness: best-effort` with a reason.
    - Non-REST → synthesize the full operation surface from the adaptor.

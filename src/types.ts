@@ -47,6 +47,23 @@ export interface SpecUpstreamPart {
   fetchedAt: string;
 }
 
+/**
+ * An agent-authored OpenAPI fragment merged into openapi.json after the
+ * verbatim upstream (and its parts), for operations the vendor's machine spec
+ * structurally cannot describe (OpenMRS's plain Spring controllers, which its
+ * Swagger generator never walks). It is NOT a vendor file: it carries no
+ * contentHash, its provenance is `from`, and the merge may only add: anything
+ * that redefines an upstream path or schema differently fails `convert`.
+ */
+export interface SpecSupplement {
+  /** File name in the adaptor directory, e.g. `supplement.json`. */
+  file: string;
+  /** What the fragment was authored from (vendor source at a commit, docs). */
+  from: string[];
+  /** Why the upstream can't carry these operations. */
+  note: string;
+}
+
 /** One entry in the finding-step decision trail. */
 export interface SpecAttempt {
   /** What kind of source was tried. */
@@ -97,6 +114,8 @@ export interface SpecSource {
   completenessReason?: string;
   /** Present when a machine spec exists (origin found-openapi | converted). */
   upstream?: SpecUpstream;
+  /** Agent-authored operations merged after the upstream (see SpecSupplement). */
+  supplement?: SpecSupplement;
   /** The finding-step decision trail — including the misses, so fallbacks are auditable. */
   attempts?: SpecAttempt[];
   /** What the endpoint/operation surface was cross-checked against (e.g. ['ast.json']). */

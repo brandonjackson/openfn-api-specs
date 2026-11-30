@@ -43,7 +43,7 @@ import {
   sourcePath,
   upstreamPath,
 } from './paths.js';
-import type { FeedbackStatus, SpecSource, SpecUpstreamPart } from './types.js';
+import type { FeedbackStatus, SpecSource, SpecSupplement, SpecUpstreamPart } from './types.js';
 import { readJson } from './util.js';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
@@ -212,6 +212,23 @@ async function applyUpstreamParts(adaptor: string, dir: string, parts: SpecUpstr
 }
 
 /**
+ * Merge the agent-authored `supplement` fragment (if any) into openapi.json,
+ * after the upstream and its parts. mergeOpenapi throws on any redefinition, so
+ * a supplement can only add operations the upstream lacks, never override one.
+ */
+async function applySupplement(adaptor: string, dir: string, supplement: SpecSupplement | undefined): Promise<number> {
+  if (!supplement) return 0;
+  const file = join(dir, supplement.file);
+  if (!existsSync(file)) throw new Error(`${adaptor}: supplement ${supplement.file} is recorded but not committed`);
+  const { doc } = await parseSpec(readFileSync(file, 'utf8'));
+  if (!/^3\./.test(String(doc?.openapi))) throw new Error(`${adaptor}: ${supplement.file} must be an OpenAPI 3.x document`);
+  const openapi = JSON.parse(readFileSync(openapiPath(adaptor), 'utf8'));
+  const { operations } = mergeOpenapi(openapi, doc, supplement.file);
+  writeFileSync(openapiPath(adaptor), JSON.stringify(openapi, null, 2) + '\n');
+  return operations;
+}
+
+/**
  * `convert <adaptor> --url=<specUrl>` — the capture step of the loop. Fetches an
  * upstream machine spec, commits it verbatim as `upstream.<ext>`, derives the
  * full-coverage `openapi.json`, and records the provenance (origin, format,
@@ -317,13 +334,15 @@ async function cmdConvert(argv: string[]): Promise<void> {
       bytes: readFileSync(committed, 'utf8'),
     });
     const fromParts = await applyUpstreamParts(adaptor.name, dir, existing.upstream?.parts);
+    const fromSupplement = await applySupplement(adaptor.name, dir, existing.supplement);
     applySubsetRule(adaptor.name, existing);
     const after = readFileSync(openapiPath(adaptor.name), 'utf8');
     console.log(
       `  ${before === after ? '=' : '~'} ${adaptor.name}: re-derived from ${committed.split('/').pop()}` +
-        `${existing.upstream?.parts?.length ? ` + ${existing.upstream.parts.length} part(s)` : ''} — ` +
+        `${existing.upstream?.parts?.length ? ` + ${existing.upstream.parts.length} part(s)` : ''}` +
+        `${existing.supplement ? ` + ${existing.supplement.file}` : ''} — ` +
         `${before === after ? 'unchanged' : `rebuilt (${before.length} → ${after.length} bytes)`} ` +
-        `(${rebuilt.operations + fromParts} operations)`
+        `(${rebuilt.operations + fromParts + fromSupplement} operations)`
     );
     for (const w of rebuilt.warnings.slice(0, 10)) console.log(`    ! ${w}`);
     if (before !== after) console.log(`    next: pnpm specs data-objects ${adaptor.name} && pnpm specs index ${adaptor.name} && pnpm test`);
@@ -377,6 +396,8 @@ async function cmdConvert(argv: string[]): Promise<void> {
   writeJson(sourcePath(adaptor.name), source);
   const fromParts = await applyUpstreamParts(adaptor.name, dir, source.upstream?.parts);
   if (fromParts) console.log(`  + merged ${fromParts} operation(s) from ${source.upstream!.parts!.length} upstream part(s)`);
+  const fromSupplement = await applySupplement(adaptor.name, dir, source.supplement);
+  if (fromSupplement) console.log(`  + merged ${fromSupplement} agent-authored operation(s) from ${source.supplement!.file}`);
   applySubsetRule(adaptor.name, source);
 
   const schemas = Object.keys(result.openapi.components?.schemas ?? {}).length;

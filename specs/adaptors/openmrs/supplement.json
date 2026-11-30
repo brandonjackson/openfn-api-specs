@@ -1,0 +1,1520 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OpenMRS REST controllers outside the generated Swagger",
+    "version": "ecee807e2eb6",
+    "description": "Agent-authored supplement (not a vendor file). OpenMRS's SwaggerSpecificationCreator documents only DelegatingResourceHandlers, so the plain Spring @Controller endpoints of openmrs-module-webservices.rest are structurally absent from every generated swagger.json. These are those controllers, read from the module source at ecee807e2eb60dc60d64399978c74e9fb35ae493. Paths are relative to /ws/rest/v1, like the upstream's."
+  },
+  "paths": {
+    "/session": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Get the current session",
+        "description": "Whether the caller is authenticated, plus the session's locale, allowed locales and, when authenticated, the user, session location and provider. Sending Basic credentials authenticates and starts a session (JSESSIONID cookie).\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/SessionController1_9.java#L63-L87",
+        "operationId": "getSession",
+        "responses": {
+          "200": {
+            "description": "Session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Set the session locale or location",
+        "description": "Changes the session's locale and/or location, then returns the session as GET does.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/SessionController1_9.java#L89-L126",
+        "operationId": "updateSession",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Log out",
+        "description": "Logs the caller out and invalidates the HTTP session.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/SessionController1_9.java#L128-L137",
+        "operationId": "deleteSession",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/password": {
+      "post": {
+        "tags": [
+          "password"
+        ],
+        "summary": "Change your own password",
+        "description": "Requires an authenticated session; a wrong oldPassword is a 400 validation error.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_8/ChangePasswordController1_8.java#L46-L65",
+        "operationId": "changeOwnPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/password/{userUuid}": {
+      "post": {
+        "tags": [
+          "password"
+        ],
+        "summary": "Set another user's password",
+        "description": "Needs the Edit User Passwords privilege; oldPassword is ignored.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_8/ChangePasswordController1_8.java#L67-L86",
+        "operationId": "changeUserPassword",
+        "parameters": [
+          {
+            "name": "userUuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the user",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passwordreset": {
+      "post": {
+        "tags": [
+          "passwordreset"
+        ],
+        "summary": "Request a password-reset email",
+        "description": "Sets an activation key on the matching user and emails it; always 200, whether or not a user matched. OpenMRS 2.2+.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_2/PasswordResetController2_2.java#L41-L61",
+        "operationId": "requestPasswordReset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passwordreset/{activationkey}": {
+      "post": {
+        "tags": [
+          "passwordreset"
+        ],
+        "summary": "Reset a password with an activation key",
+        "description": "An invalid or expired key is a 400 validation error. OpenMRS 2.2+.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_2/PasswordResetController2_2.java#L63-L75",
+        "operationId": "resetPassword",
+        "parameters": [
+          {
+            "name": "activationkey",
+            "in": "path",
+            "required": true,
+            "description": "The key from the reset email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/implementationid": {
+      "get": {
+        "tags": [
+          "implementationid"
+        ],
+        "summary": "Get the implementation id",
+        "description": "Full representation of the server's ImplementationId.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/ImplementationIdController2_0.java#L34-L42",
+        "operationId": "getImplementationId",
+        "responses": {
+          "200": {
+            "description": "Implementation id (empty when none is set)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ImplementationId"
+                    }
+                  ],
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "implementationid"
+        ],
+        "summary": "Set the implementation id",
+        "description": "Validated by ImplementationIdValidator; an invalid id is a 400.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/ImplementationIdController2_0.java#L44-L55",
+        "operationId": "setImplementationId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImplementationId"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/localeandthemeconfiguration": {
+      "get": {
+        "tags": [
+          "localeandthemeconfiguration"
+        ],
+        "summary": "Get the default locale and theme",
+        "description": "Reads the default_locale and default_theme global properties.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/LocaleAndThemeConfigurationController2_0.java#L32-L45",
+        "operationId": "getLocaleAndThemeConfiguration",
+        "responses": {
+          "200": {
+            "description": "Configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocaleAndThemeConfiguration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "localeandthemeconfiguration"
+        ],
+        "summary": "Set the default locale and theme",
+        "description": "Writes both global properties.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/LocaleAndThemeConfigurationController2_0.java#L47-L56",
+        "operationId": "setLocaleAndThemeConfiguration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocaleAndThemeConfiguration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loggedinusers": {
+      "get": {
+        "tags": [
+          "loggedinusers"
+        ],
+        "summary": "List logged-in usernames",
+        "description": "Sorted usernames of every user with a live session. Needs the Get Users privilege.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/LoggedInUsersController2_0.java#L36-L50",
+        "operationId": "getLoggedInUsers",
+        "responses": {
+          "200": {
+            "description": "Usernames",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/visitconfiguration": {
+      "get": {
+        "tags": [
+          "visitconfiguration"
+        ],
+        "summary": "Get the visit configuration",
+        "description": "Needs the Configure Visits privilege.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/VisitConfigurationController2_0.java#L52-L69",
+        "operationId": "getVisitConfiguration",
+        "responses": {
+          "200": {
+            "description": "Visit configuration (full representation)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitConfiguration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "visitconfiguration"
+        ],
+        "summary": "Update the visit configuration",
+        "description": "Needs the Configure Visits privilege; an unknown encounterVisitsAssignmentHandler is a 400.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/VisitConfigurationController2_0.java#L71-L99",
+        "operationId": "setVisitConfiguration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitConfiguration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK (no body)"
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addresstemplate": {
+      "get": {
+        "tags": [
+          "addresstemplate"
+        ],
+        "summary": "Get the address template",
+        "description": "The server's default address layout template (layout.address.defaults).\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/AddressTemplateController2_0.java#L32-L40",
+        "operationId": "getAddressTemplate",
+        "responses": {
+          "200": {
+            "description": "Address template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressTemplate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/searchindexupdate": {
+      "post": {
+        "tags": [
+          "searchindexupdate"
+        ],
+        "summary": "Rebuild the search index",
+        "description": "With no body, rebuilds the whole Lucene index (optionally async); with resource (and uuid), only that type (or object).\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/SearchIndexController2_0.java#L42-L83",
+        "operationId": "updateSearchIndex",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchIndexUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cleardbcache": {
+      "post": {
+        "tags": [
+          "cleardbcache"
+        ],
+        "summary": "Clear the Hibernate second-level cache",
+        "description": "With no body, evicts every region; with resource (and uuid), only that type (or object).\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs2_0/ClearDbCacheController2_0.java#L49-L95",
+        "operationId": "clearDbCache",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourceTarget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/obs/{uuid}/value": {
+      "get": {
+        "tags": [
+          "obs"
+        ],
+        "summary": "Download a complex obs's value",
+        "description": "The bytes of a complex observation (an image, PDF, ...), served with the handler's mime type and a Content-Disposition filename. A non-complex obs is a 400.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_8/ObsComplexValueController1_8.java#L40-L77",
+        "operationId": "getObsComplexValue",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the obs",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "ComplexObsHandler view",
+            "schema": {
+              "type": "string",
+              "default": "RAW_VIEW"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The value's bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clobdata": {
+      "post": {
+        "tags": [
+          "clobdata"
+        ],
+        "summary": "Store a text blob",
+        "description": "Stores the uploaded file's text as a ClobDatatypeStorage and returns its uuid as plain text.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/ClobDatatypeStorageController.java#L39-L50",
+        "operationId": "createClobData",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "uuid of the stored blob",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clobdata/{uuid}": {
+      "get": {
+        "tags": [
+          "clobdata"
+        ],
+        "summary": "Fetch a text blob",
+        "description": "Source: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/ClobDatatypeStorageController.java#L52-L77",
+        "operationId": "getClobData",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the blob",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored text",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No blob with that uuid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "clobdata"
+        ],
+        "summary": "Delete a text blob",
+        "description": "200 when deleted, 204 when there was nothing to delete.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/ClobDatatypeStorageController.java#L79-L88",
+        "operationId": "deleteClobData",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the blob",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "204": {
+            "description": "No blob with that uuid"
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/conceptreferences": {
+      "get": {
+        "tags": [
+          "conceptreferences"
+        ],
+        "summary": "Resolve concept references",
+        "description": "Looks up several concepts at once by uuid or SOURCE:CODE mapping.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/ConceptReferenceController1_9.java#L45-L49",
+        "operationId": "getConceptReferences",
+        "parameters": [
+          {
+            "name": "references",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated concept uuids and/or SOURCE:CODE mappings",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "v",
+            "in": "query",
+            "required": false,
+            "description": "The representation to return (ref, default, full or custom)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved concepts by reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptReferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "conceptreferences"
+        ],
+        "summary": "Resolve concept references (long lists)",
+        "description": "The same lookup for lists too long for a query string: a JSON body, or a form field named references.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/ConceptReferenceController1_9.java#L51-L61",
+        "operationId": "queryConceptReferences",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": false,
+            "description": "The representation to return (ref, default, full or custom)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptReferencesQuery"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "references": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "references": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resolved concepts by reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptReferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/form/{uuid}/resource/{resourceUuid}/value": {
+      "get": {
+        "tags": [
+          "form"
+        ],
+        "summary": "Download a form resource's value",
+        "description": "The resource's clob content as text, with Content-Disposition set to the resource name.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/FormResourceController1_9.java#L59-L67",
+        "operationId": "getFormResourceValue",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the form",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceUuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the form resource",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resource value",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "form"
+        ],
+        "summary": "Upload a form resource's value",
+        "description": "Stores the file as a clob and points the form resource at it; returns the form resource.\n\nSource: https://github.com/openmrs/openmrs-module-webservices.rest/blob/ecee807e2eb60dc60d64399978c74e9fb35ae493/omod/src/main/java/org/openmrs/module/webservices/rest/web/v1_0/controller/openmrs1_9/FormResourceController1_9.java#L39-L57",
+        "operationId": "setFormResourceValue",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the form",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceUuid",
+            "in": "path",
+            "required": true,
+            "description": "uuid of the form resource",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated form resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormResourceGet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope (RestUtil.wrapErrorResponse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RestErrorResponse": {
+        "type": "object",
+        "description": "The webservices.rest error envelope every controller and resource returns on failure.",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "globalErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "fieldErrors": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "SessionUser": {
+        "type": "object",
+        "description": "The authenticated user, in SessionController1_9.USER_CUSTOM_REP.",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "systemId": {
+            "type": "string"
+          },
+          "userProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "person": {
+            "$ref": "#/components/schemas/RefObject"
+          },
+          "privileges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefObject"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefObject"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestLink"
+            }
+          }
+        }
+      },
+      "RestLink": {
+        "type": "object",
+        "properties": {
+          "rel": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "resourceAlias": {
+            "type": "string"
+          }
+        }
+      },
+      "RefObject": {
+        "type": "object",
+        "description": "A ref representation: uuid, display and links.",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestLink"
+            }
+          }
+        }
+      },
+      "NamedRefObject": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "required": [
+          "authenticated"
+        ],
+        "description": "GET /session. user, sessionLocation and currentProvider are present only when authenticated.",
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "locale": {
+            "type": "string",
+            "example": "en_GB"
+          },
+          "allowedLocales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "user": {
+            "$ref": "#/components/schemas/SessionUser"
+          },
+          "sessionLocation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefObject"
+              }
+            ],
+            "nullable": true
+          },
+          "currentProvider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefObject"
+              }
+            ],
+            "nullable": true
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Returned by module versions before 2.x; current versions rely on the JSESSIONID cookie instead."
+          }
+        }
+      },
+      "SessionUpdate": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "description": "Must be one of allowedLocales"
+          },
+          "sessionLocation": {
+            "type": "string",
+            "description": "Location uuid"
+          }
+        }
+      },
+      "PasswordChange": {
+        "type": "object",
+        "required": [
+          "newPassword"
+        ],
+        "properties": {
+          "oldPassword": {
+            "type": "string",
+            "description": "Required when changing your own password"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "required": [
+          "usernameOrEmail"
+        ],
+        "properties": {
+          "usernameOrEmail": {
+            "type": "string"
+          }
+        }
+      },
+      "PasswordResetConfirm": {
+        "type": "object",
+        "required": [
+          "newPassword"
+        ],
+        "properties": {
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "ImplementationId": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "implementationId": {
+            "type": "string"
+          },
+          "passphrase": {
+            "type": "string"
+          }
+        }
+      },
+      "LocaleAndThemeConfiguration": {
+        "type": "object",
+        "properties": {
+          "defaultLocale": {
+            "type": "string"
+          },
+          "defaultTheme": {
+            "type": "string"
+          }
+        }
+      },
+      "VisitConfiguration": {
+        "type": "object",
+        "properties": {
+          "encounterVisitsAssignmentHandler": {
+            "type": "string",
+            "description": "Fully qualified class name of an EncounterVisitHandler; required when enableVisits is true"
+          },
+          "enableVisits": {
+            "type": "boolean"
+          },
+          "startAutoCloseVisitsTask": {
+            "type": "boolean"
+          },
+          "visitTypesToAutoClose": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefObject"
+            },
+            "description": "Visit types; on update only each uuid is read"
+          }
+        }
+      },
+      "AddressTemplate": {
+        "type": "object",
+        "description": "LayoutTemplateRepresentation, default representation.",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "codeName": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "lineByLineFormat": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nameMappings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "sizeMappings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "elementDefaults": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "elementRegex": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "elementRegexFormats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "requiredElements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ResourceTarget": {
+        "type": "object",
+        "description": "Narrows the operation to one resource type (and optionally one object); omit the body to apply it to everything.",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "example": "patient"
+          },
+          "subResource": {
+            "type": "string",
+            "example": "identifier"
+          },
+          "uuid": {
+            "type": "string"
+          }
+        }
+      },
+      "SearchIndexUpdate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResourceTarget"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "async": {
+                "type": "boolean",
+                "description": "Rebuild the whole index asynchronously (only when resource is omitted)"
+              }
+            }
+          }
+        ]
+      },
+      "ConceptReferences": {
+        "type": "object",
+        "description": "Map from each requested reference (a concept uuid or SOURCE:CODE mapping) that resolved, to the concept in the requested representation. Unresolved references are omitted.",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ConceptGet"
+        }
+      },
+      "ConceptReferencesQuery": {
+        "type": "object",
+        "properties": {
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "CIEL:1234",
+              "5089AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
