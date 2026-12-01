@@ -705,6 +705,164 @@
         }
       }
     },
+    "/a/{domain}/api/form/v1/bulk-action/": {
+      "post": {
+        "tags": [
+          "Form"
+        ],
+        "summary": "Start a bulk form action",
+        "operationId": "startBulkFormAction",
+        "description": "Archive, unarchive or delete forms in bulk (`docs/api/bulk-form-action.rst`). API key in the `Authorization` header only; needs the Edit Data and Access APIs permissions and the API Access and Data Cleanup privileges, and is unavailable to location-restricted users. Behind the BULK_FORM_ACTIONS_API feature flag: where it is off the endpoint answers 404 \"Not found\". Returns immediately with a job to poll.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkFormActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The job was queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkFormActionJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, unknown action, or bad form_ids",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "Missing permission or privilege, or a location-restricted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The feature is not enabled for this project space"
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the `Retry-After` header's number of seconds (empty body)"
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/form/v1/bulk-action/{job_id}/": {
+      "get": {
+        "tags": [
+          "Form"
+        ],
+        "summary": "Get a bulk form action job",
+        "operationId": "getBulkFormAction",
+        "description": "Archive, unarchive or delete forms in bulk (`docs/api/bulk-form-action.rst`). API key in the `Authorization` header only; needs the Edit Data and Access APIs permissions and the API Access and Data Cleanup privileges, and is unavailable to location-restricted users. Behind the BULK_FORM_ACTIONS_API feature flag: where it is off the endpoint answers 404 \"Not found\".",
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Job id returned when the job was started."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkFormActionJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "Missing permission or privilege, or a location-restricted user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such job in this project space",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; retry after the `Retry-After` header's number of seconds (empty body)"
+          }
+        }
+      }
+    },
     "/a/{domain}/api/v0.5/form/": {
       "get": {
         "tags": [
@@ -4287,6 +4445,516 @@
         }
       }
     },
+    "/a/{domain}/api/lookup_table_item/v2/": {
+      "get": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "List lookup table rows (v2)",
+        "operationId": "listLookupTableItemsV2",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List lookup table rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItemList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Create a lookup table row (v2)",
+        "operationId": "createLookupTableItemV2",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The created row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupTableItem"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/lookup_table_item/v2/{lookup_table_item_id}/": {
+      "get": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Get a lookup table row (v2)",
+        "operationId": "getLookupTableItemV2",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get a lookup table row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Update a lookup table row (v2)",
+        "operationId": "updateLookupTableItemV2",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The updated row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupTableItem"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Delete a lookup table row (v2)",
+        "operationId": "deleteLookupTableItemV2",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete a lookup table row"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/v0.6/lookup_table_item/": {
+      "get": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "List lookup table rows (v2)",
+        "operationId": "listLookupTableItemsV2V06",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List lookup table rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItemList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Create a lookup table row (v2)",
+        "operationId": "createLookupTableItemV2V06",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The created row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupTableItem"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/": {
+      "get": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Get a lookup table row (v2)",
+        "operationId": "getLookupTableItemV2V06",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get a lookup table row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Update a lookup table row (v2)",
+        "operationId": "updateLookupTableItemV2V06",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The updated row",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupTableItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupTableItem"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Lookup table"
+        ],
+        "summary": "Delete a lookup table row (v2)",
+        "operationId": "deleteLookupTableItemV2V06",
+        "description": "Rows of a lookup table, v2: identical to v1 except that create and update return the saved row.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "lookup_table_item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lookup table row id."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete a lookup table row"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/a/{domain}/api/location/v1/": {
       "get": {
         "tags": [
@@ -4294,7 +4962,7 @@
         ],
         "summary": "List locations",
         "operationId": "listLocations",
-        "description": "Organisation locations, Location API v1.",
+        "description": "Organisation locations, Location API v1 (read-only; Location API v2 at `/api/location/v2/` adds create, update and bulk upsert).",
         "parameters": [
           {
             "$ref": "#/components/parameters/domain"
@@ -4315,8 +4983,60 @@
           },
           {
             "in": "query",
-            "name": "parent_id",
-            "description": "Only children of this location UUID.",
+            "name": "external_id",
+            "description": "Only the location with this external identifier.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_at",
+            "description": "Exact creation time. Tastypie also accepts the `created_at__gt`, `__gte`, `__lt` and `__lte` lookups.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified",
+            "description": "Exact last-modified time. Tastypie also accepts the `last_modified__gt`, `__gte`, `__lt` and `__lte` lookups.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified__gte",
+            "description": "Locations modified on or after this time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified__lt",
+            "description": "Locations modified before this time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "latitude",
+            "description": "Exact latitude (range lookups as for `last_modified`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "longitude",
+            "description": "Exact longitude (range lookups as for `last_modified`).",
             "schema": {
               "type": "string"
             }
@@ -4350,57 +5070,6 @@
             "description": "The account may not use this resource in this project space"
           }
         }
-      },
-      "post": {
-        "tags": [
-          "Location"
-        ],
-        "summary": "Create a location",
-        "operationId": "createLocation",
-        "description": "Organisation locations, Location API v1.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/domain"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Create a location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Location"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication failed"
-          },
-          "403": {
-            "description": "The account may not use this resource in this project space"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Location"
-              }
-            }
-          }
-        }
       }
     },
     "/a/{domain}/api/location/v1/{location_id}/": {
@@ -4410,7 +5079,7 @@
         ],
         "summary": "Get a location",
         "operationId": "getLocation",
-        "description": "Organisation locations, Location API v1.",
+        "description": "One organisation location, Location API v1 (read-only).",
         "parameters": [
           {
             "$ref": "#/components/parameters/domain"
@@ -4449,66 +5118,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Location"
-        ],
-        "summary": "Update a location",
-        "operationId": "updateLocation",
-        "description": "Organisation locations, Location API v1.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/domain"
-          },
-          {
-            "in": "path",
-            "name": "location_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Location UUID."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Update a location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Location"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication failed"
-          },
-          "403": {
-            "description": "The account may not use this resource in this project space"
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Location"
               }
             }
           }
@@ -4522,7 +5131,7 @@
         ],
         "summary": "List locations",
         "operationId": "listLocationsV05",
-        "description": "Organisation locations, Location API v1.\n\nLegacy URL. CommCare serves every `/api/v0.5/<resource>/` path as `/api/<resource>/v1/` too; prefer the newer form in new integrations.",
+        "description": "Organisation locations, Location API v1 (read-only; Location API v2 at `/api/location/v2/` adds create, update and bulk upsert).",
         "parameters": [
           {
             "$ref": "#/components/parameters/domain"
@@ -4543,8 +5152,60 @@
           },
           {
             "in": "query",
-            "name": "parent_id",
-            "description": "Only children of this location UUID.",
+            "name": "external_id",
+            "description": "Only the location with this external identifier.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_at",
+            "description": "Exact creation time. Tastypie also accepts the `created_at__gt`, `__gte`, `__lt` and `__lte` lookups.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified",
+            "description": "Exact last-modified time. Tastypie also accepts the `last_modified__gt`, `__gte`, `__lt` and `__lte` lookups.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified__gte",
+            "description": "Locations modified on or after this time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified__lt",
+            "description": "Locations modified before this time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "latitude",
+            "description": "Exact latitude (range lookups as for `last_modified`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "longitude",
+            "description": "Exact longitude (range lookups as for `last_modified`).",
             "schema": {
               "type": "string"
             }
@@ -4578,57 +5239,6 @@
             "description": "The account may not use this resource in this project space"
           }
         }
-      },
-      "post": {
-        "tags": [
-          "Location"
-        ],
-        "summary": "Create a location",
-        "operationId": "createLocationV05",
-        "description": "Organisation locations, Location API v1.\n\nLegacy URL. CommCare serves every `/api/v0.5/<resource>/` path as `/api/<resource>/v1/` too; prefer the newer form in new integrations.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/domain"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Create a location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Location"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication failed"
-          },
-          "403": {
-            "description": "The account may not use this resource in this project space"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Location"
-              }
-            }
-          }
-        }
       }
     },
     "/a/{domain}/api/v0.5/location/{location_id}/": {
@@ -4638,7 +5248,7 @@
         ],
         "summary": "Get a location",
         "operationId": "getLocationV05",
-        "description": "Organisation locations, Location API v1.\n\nLegacy URL. CommCare serves every `/api/v0.5/<resource>/` path as `/api/<resource>/v1/` too; prefer the newer form in new integrations.",
+        "description": "One organisation location, Location API v1 (read-only).",
         "parameters": [
           {
             "$ref": "#/components/parameters/domain"
@@ -4681,14 +5291,251 @@
             }
           }
         }
-      },
-      "put": {
+      }
+    },
+    "/a/{domain}/api/location/v2/": {
+      "get": {
         "tags": [
           "Location"
         ],
-        "summary": "Update a location",
-        "operationId": "updateLocationV05",
-        "description": "Organisation locations, Location API v1.\n\nLegacy URL. CommCare serves every `/api/v0.5/<resource>/` path as `/api/<resource>/v1/` too; prefer the newer form in new integrations.",
+        "summary": "List locations (Location API v2)",
+        "operationId": "listLocationsV2",
+        "description": "Organisation locations, Location API v2. Up to 5000 per page.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          },
+          {
+            "in": "query",
+            "name": "site_code",
+            "description": "Only the location with this site code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "description": "Only locations with this name (case sensitive).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_type_code",
+            "description": "Only locations of this location type code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_location_id",
+            "description": "Only direct children of this location UUID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.gte",
+            "description": "Locations modified on or after this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.gt",
+            "description": "Locations modified after this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.lt",
+            "description": "Locations modified before this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.lte",
+            "description": "Locations modified on or before this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order_by",
+            "description": "Sort by `last_modified` (oldest first) or `-last_modified` (newest first).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "last_modified",
+                "-last_modified"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of locations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2List"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Create a location (Location API v2)",
+        "operationId": "createLocationV2",
+        "description": "Organisation locations, Location API v2. `name` and `location_type_code` are required; a `site_code` is generated when omitted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LocationV2Input"
+                  }
+                ],
+                "required": [
+                  "name",
+                  "location_type_code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Create or update locations in bulk (Location API v2)",
+        "operationId": "bulkUpsertLocationsV2",
+        "description": "Organisation locations, Location API v2. Atomic: if any item fails validation, nothing is created or updated.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationV2BulkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted; the ids of the locations created or updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2BulkResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/location/v2/{location_id}/": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Get a location (Location API v2)",
+        "operationId": "getLocationV2",
+        "description": "Organisation locations, Location API v2.",
         "parameters": [
           {
             "$ref": "#/components/parameters/domain"
@@ -4705,11 +5552,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Update a location",
+            "description": "The location",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Location"
+                  "$ref": "#/components/schemas/LocationV2"
                 }
               }
             }
@@ -4730,13 +5577,430 @@
               }
             }
           }
-        },
+        }
+      },
+      "put": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Update a location (Location API v2)",
+        "operationId": "updateLocationV2",
+        "description": "Organisation locations, Location API v2. Only the fields sent are changed; a failed validation changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Location UUID."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Location"
+                "$ref": "#/components/schemas/LocationV2Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/v0.6/location/": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "List locations (Location API v2)",
+        "operationId": "listLocationsV2V06",
+        "description": "Organisation locations, Location API v2. Up to 5000 per page.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/offset"
+          },
+          {
+            "in": "query",
+            "name": "site_code",
+            "description": "Only the location with this site code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "description": "Only locations with this name (case sensitive).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_type_code",
+            "description": "Only locations of this location type code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parent_location_id",
+            "description": "Only direct children of this location UUID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.gte",
+            "description": "Locations modified on or after this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.gt",
+            "description": "Locations modified after this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.lt",
+            "description": "Locations modified before this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "last_modified.lte",
+            "description": "Locations modified on or before this date or datetime.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order_by",
+            "description": "Sort by `last_modified` (oldest first) or `-last_modified` (newest first).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "last_modified",
+                "-last_modified"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of locations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2List"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Create a location (Location API v2)",
+        "operationId": "createLocationV2V06",
+        "description": "Organisation locations, Location API v2. `name` and `location_type_code` are required; a `site_code` is generated when omitted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LocationV2Input"
+                  }
+                ],
+                "required": [
+                  "name",
+                  "location_type_code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Create or update locations in bulk (Location API v2)",
+        "operationId": "bulkUpsertLocationsV2V06",
+        "description": "Organisation locations, Location API v2. Atomic: if any item fails validation, nothing is created or updated.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationV2BulkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted; the ids of the locations created or updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2BulkResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          }
+        }
+      }
+    },
+    "/a/{domain}/api/v0.6/location/{location_id}/": {
+      "get": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Get a location (Location API v2)",
+        "operationId": "getLocationV2V06",
+        "description": "Organisation locations, Location API v2.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Location UUID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Location"
+        ],
+        "summary": "Update a location (Location API v2)",
+        "operationId": "updateLocationV2V06",
+        "description": "Organisation locations, Location API v2. Only the fields sent are changed; a failed validation changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Location UUID."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationV2Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "The account may not use this resource in this project space"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -13180,19 +14444,14 @@
             "type": "string",
             "description": "Short code for the location."
           },
-          "external_id": {
-            "type": "string",
-            "description": "External identifier.",
-            "nullable": true
-          },
           "latitude": {
             "type": "string",
-            "description": "Latitude.",
+            "description": "Latitude (decimal, serialised as a string).",
             "nullable": true
           },
           "longitude": {
             "type": "string",
-            "description": "Longitude.",
+            "description": "Longitude (decimal, serialised as a string).",
             "nullable": true
           },
           "location_data": {
@@ -13211,7 +14470,7 @@
           },
           "parent_location_id": {
             "type": "string",
-            "description": "UUID of the parent location.",
+            "description": "UUID of the parent location; an empty string for a top-level location.",
             "nullable": true
           },
           "last_modified": {
@@ -13243,7 +14502,7 @@
       },
       "LocationV2Input": {
         "type": "object",
-        "description": "Create or update payload for a location (Location API v2).",
+        "description": "Create or update payload for a location (Location API v2). Any other field is rejected with 400 \"Invalid fields were included in request\".",
         "properties": {
           "name": {
             "type": "string",
@@ -13269,10 +14528,6 @@
             "type": "string",
             "description": "Longitude."
           },
-          "external_id": {
-            "type": "string",
-            "description": "External identifier."
-          },
           "location_data": {
             "type": "object",
             "description": "Custom location data fields.",
@@ -13280,7 +14535,7 @@
             "additionalProperties": true
           }
         },
-        "additionalProperties": true
+        "additionalProperties": false
       },
       "LocationType": {
         "type": "object",
@@ -14224,6 +15479,160 @@
             "description": "Server traceback, when debugging is enabled."
           }
         },
+        "additionalProperties": true
+      },
+      "LocationV2BulkInput": {
+        "type": "object",
+        "description": "Bulk create/update payload (Location API v2 PATCH). Items with `location_id` update that location; items without one are created. At most 100 items; the request is atomic.",
+        "properties": {
+          "objects": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "Locations to create or update.",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/LocationV2Input"
+                }
+              ],
+              "type": "object",
+              "properties": {
+                "location_id": {
+                  "type": "string",
+                  "description": "UUID of an existing location to update; omit to create."
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "objects"
+        ]
+      },
+      "LocationV2BulkResult": {
+        "type": "array",
+        "description": "The `location_id` of every location created or updated, in request order.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "BulkFormActionRequest": {
+        "type": "object",
+        "description": "Start a bulk archive, unarchive or delete job over a list of forms.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "delete"
+            ],
+            "description": "What to do to each form. A form must be archived before it can be deleted."
+          },
+          "form_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5000,
+            "items": {
+              "type": "string"
+            },
+            "description": "Form ids; duplicates are collapsed."
+          }
+        },
+        "required": [
+          "action",
+          "form_ids"
+        ],
+        "additionalProperties": false
+      },
+      "BulkFormActionJob": {
+        "type": "object",
+        "description": "A bulk form action job and its progress.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Job id (32 hex characters)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "unarchive",
+              "delete"
+            ],
+            "description": "The requested action."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "complete",
+              "failed"
+            ],
+            "description": "`complete` means the job finished, not that every form succeeded."
+          },
+          "requested_by": {
+            "type": "string",
+            "description": "Username of the API user who started the job."
+          },
+          "requested": {
+            "type": "integer",
+            "description": "Number of distinct form ids requested."
+          },
+          "processed": {
+            "type": "integer",
+            "description": "Number of forms processed so far."
+          },
+          "succeeded": {
+            "type": "integer",
+            "description": "Number of forms the action was applied to."
+          },
+          "skipped": {
+            "type": "object",
+            "description": "Form ids not acted on, grouped by reason (`not_found`, `not_archived`, `unexpected_error`). Empty until the job completes.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the job was created."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When processing started."
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When processing finished."
+          },
+          "status_url": {
+            "type": "string",
+            "description": "URL to poll for progress (creation response only)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable note (creation response only)."
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "status",
+          "requested",
+          "processed",
+          "succeeded",
+          "skipped"
+        ],
         "additionalProperties": true
       }
     },

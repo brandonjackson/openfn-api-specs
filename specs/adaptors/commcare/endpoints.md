@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index commcare` — do not edit by hand -->
 
-base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 181 operations in 17 resources
+base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 199 operations in 17 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -53,6 +53,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## Form
 - GET /a/{domain}/api/form/v1/ — listForms: List form submissions
 - GET /a/{domain}/api/form/v1/{form_id}/ — getForm: Get a form submission
+- POST /a/{domain}/api/form/v1/bulk-action/ — startBulkFormAction: Start a bulk form action
+- GET /a/{domain}/api/form/v1/bulk-action/{job_id}/ — getBulkFormAction: Get a bulk form action job
 - GET /a/{domain}/api/v0.5/form/ — listFormsV05: List form submissions
 - GET /a/{domain}/api/v0.5/form/{form_id}/ — getFormV05: Get a form submission
 - GET /a/{domain}/api/form_attachment/v1/{instance_id}/{attachment_id} — getFormAttachment: Download a form attachment
@@ -81,13 +83,19 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Location
 - GET /a/{domain}/api/location/v1/ — listLocations: List locations
-- POST /a/{domain}/api/location/v1/ — createLocation: Create a location
 - GET /a/{domain}/api/location/v1/{location_id}/ — getLocation: Get a location
-- PUT /a/{domain}/api/location/v1/{location_id}/ — updateLocation: Update a location
 - GET /a/{domain}/api/v0.5/location/ — listLocationsV05: List locations
-- POST /a/{domain}/api/v0.5/location/ — createLocationV05: Create a location
 - GET /a/{domain}/api/v0.5/location/{location_id}/ — getLocationV05: Get a location
-- PUT /a/{domain}/api/v0.5/location/{location_id}/ — updateLocationV05: Update a location
+- GET /a/{domain}/api/location/v2/ — listLocationsV2: List locations (Location API v2)
+- POST /a/{domain}/api/location/v2/ — createLocationV2: Create a location (Location API v2)
+- PATCH /a/{domain}/api/location/v2/ — bulkUpsertLocationsV2: Create or update locations in bulk (Location API v2)
+- GET /a/{domain}/api/location/v2/{location_id}/ — getLocationV2: Get a location (Location API v2)
+- PUT /a/{domain}/api/location/v2/{location_id}/ — updateLocationV2: Update a location (Location API v2)
+- GET /a/{domain}/api/v0.6/location/ — listLocationsV2V06: List locations (Location API v2)
+- POST /a/{domain}/api/v0.6/location/ — createLocationV2V06: Create a location (Location API v2)
+- PATCH /a/{domain}/api/v0.6/location/ — bulkUpsertLocationsV2V06: Create or update locations in bulk (Location API v2)
+- GET /a/{domain}/api/v0.6/location/{location_id}/ — getLocationV2V06: Get a location (Location API v2)
+- PUT /a/{domain}/api/v0.6/location/{location_id}/ — updateLocationV2V06: Update a location (Location API v2)
 - GET /a/{domain}/api/location_type/v1/ — listLocationTypes: List location types
 - GET /a/{domain}/api/location_type/v1/{id}/ — getLocationType: Get a location type
 - GET /a/{domain}/api/v0.5/location_type/ — listLocationTypesV05: List location types
@@ -126,6 +134,16 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/lookup_table_item/{lookup_table_item_id}/ — getLookupTableItemV05: Get a lookup table row
 - PUT /a/{domain}/api/v0.5/lookup_table_item/{lookup_table_item_id}/ — updateLookupTableItemV05: Update a lookup table row
 - DELETE /a/{domain}/api/v0.5/lookup_table_item/{lookup_table_item_id}/ — deleteLookupTableItemV05: Delete a lookup table row
+- GET /a/{domain}/api/lookup_table_item/v2/ — listLookupTableItemsV2: List lookup table rows (v2)
+- POST /a/{domain}/api/lookup_table_item/v2/ — createLookupTableItemV2: Create a lookup table row (v2)
+- GET /a/{domain}/api/lookup_table_item/v2/{lookup_table_item_id}/ — getLookupTableItemV2: Get a lookup table row (v2)
+- PUT /a/{domain}/api/lookup_table_item/v2/{lookup_table_item_id}/ — updateLookupTableItemV2: Update a lookup table row (v2)
+- DELETE /a/{domain}/api/lookup_table_item/v2/{lookup_table_item_id}/ — deleteLookupTableItemV2: Delete a lookup table row (v2)
+- GET /a/{domain}/api/v0.6/lookup_table_item/ — listLookupTableItemsV2V06: List lookup table rows (v2)
+- POST /a/{domain}/api/v0.6/lookup_table_item/ — createLookupTableItemV2V06: Create a lookup table row (v2)
+- GET /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — getLookupTableItemV2V06: Get a lookup table row (v2)
+- PUT /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — updateLookupTableItemV2V06: Update a lookup table row (v2)
+- DELETE /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — deleteLookupTableItemV2V06: Delete a lookup table row (v2)
 
 ## Messaging
 - GET /a/{domain}/api/messaging-event/v1/ — listMessagingEvents: List messaging events
