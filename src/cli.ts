@@ -165,7 +165,6 @@ async function cmdIndex(argv: string[]): Promise<void> {
     ? adaptors.filter((a) => has(openapiPath(a.name)))
     : selectTargets(adaptors, argv);
   if (targets.length === 0) throw new Error('Specify adaptor name(s) or --all.');
-  const keepDate = argv.includes('--keep-date');
 
   for (const a of targets) {
     const p = openapiPath(a.name);
