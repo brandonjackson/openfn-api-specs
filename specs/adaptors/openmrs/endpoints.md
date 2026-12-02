@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openmrs` — do not edit by hand -->
 
-base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | auth: http/basic | 579 operations in 111 resources
+base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | auth: http/basic | 718 operations in 136 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -297,6 +297,195 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## extension
 - GET /extension — getAllExtensions: Search for extension
 - GET /extension/{uuid} — getExtension: Fetch by uuid
+
+## fhir2 (server)
+- GET /ws/fhir2/R4/metadata — getFhirCapabilityStatement: capabilities: the FHIR2 module's CapabilityStatement
+- GET /ws/fhir2/R4 — getFhirSearchPage: Fetch another page of a search result
+
+## fhir2 AllergyIntolerance
+- GET /ws/fhir2/R4/AllergyIntolerance/{id} — getFhirAllergyIntolerance: read: fetch one AllergyIntolerance by id
+- PUT /ws/fhir2/R4/AllergyIntolerance/{id} — updateFhirAllergyIntolerance: update: replace a AllergyIntolerance
+- PATCH /ws/fhir2/R4/AllergyIntolerance/{id} — patchFhirAllergyIntolerance: patch: change part of a AllergyIntolerance
+- DELETE /ws/fhir2/R4/AllergyIntolerance/{id} — deleteFhirAllergyIntolerance: delete: delete a AllergyIntolerance
+- GET /ws/fhir2/R4/AllergyIntolerance — searchFhirAllergyIntolerances: search-type: search AllergyIntolerance resources
+- POST /ws/fhir2/R4/AllergyIntolerance — createFhirAllergyIntolerance: create: create a AllergyIntolerance
+- POST /ws/fhir2/R4/AllergyIntolerance/_search — searchFhirAllergyIntolerancesByPost: search-type: search AllergyIntolerance resources with a form body
+
+## fhir2 CarePlan
+- GET /ws/fhir2/R4/CarePlan/{id} — getFhirCarePlan: read: fetch one CarePlan by id
+- PUT /ws/fhir2/R4/CarePlan/{id} — updateFhirCarePlan: update: replace a CarePlan
+- DELETE /ws/fhir2/R4/CarePlan/{id} — deleteFhirCarePlan: delete: delete a CarePlan
+- GET /ws/fhir2/R4/CarePlan — searchFhirCarePlans: search-type: search CarePlan resources
+- POST /ws/fhir2/R4/CarePlan — createFhirCarePlan: create: create a CarePlan
+- POST /ws/fhir2/R4/CarePlan/_search — searchFhirCarePlansByPost: search-type: search CarePlan resources with a form body
+
+## fhir2 Condition
+- GET /ws/fhir2/R4/Condition/{id} — getFhirCondition: read: fetch one Condition by id
+- PUT /ws/fhir2/R4/Condition/{id} — updateFhirCondition: update: replace a Condition
+- PATCH /ws/fhir2/R4/Condition/{id} — patchFhirCondition: patch: change part of a Condition
+- DELETE /ws/fhir2/R4/Condition/{id} — deleteFhirCondition: delete: delete a Condition
+- GET /ws/fhir2/R4/Condition — searchFhirConditions: search-type: search Condition resources
+- POST /ws/fhir2/R4/Condition — createFhirCondition: create: create a Condition
+- POST /ws/fhir2/R4/Condition/_search — searchFhirConditionsByPost: search-type: search Condition resources with a form body
+
+## fhir2 DiagnosticReport
+- GET /ws/fhir2/R4/DiagnosticReport/{id} — getFhirDiagnosticReport: read: fetch one DiagnosticReport by id
+- PUT /ws/fhir2/R4/DiagnosticReport/{id} — updateFhirDiagnosticReport: update: replace a DiagnosticReport
+- PATCH /ws/fhir2/R4/DiagnosticReport/{id} — patchFhirDiagnosticReport: patch: change part of a DiagnosticReport
+- DELETE /ws/fhir2/R4/DiagnosticReport/{id} — deleteFhirDiagnosticReport: delete: delete a DiagnosticReport
+- GET /ws/fhir2/R4/DiagnosticReport — searchFhirDiagnosticReports: search-type: search DiagnosticReport resources
+- POST /ws/fhir2/R4/DiagnosticReport — createFhirDiagnosticReport: create: create a DiagnosticReport
+- POST /ws/fhir2/R4/DiagnosticReport/_search — searchFhirDiagnosticReportsByPost: search-type: search DiagnosticReport resources with a form body
+
+## fhir2 Encounter
+- GET /ws/fhir2/R4/Encounter/{id} — getFhirEncounter: read: fetch one Encounter by id
+- PUT /ws/fhir2/R4/Encounter/{id} — updateFhirEncounter: update: replace a Encounter
+- PATCH /ws/fhir2/R4/Encounter/{id} — patchFhirEncounter: patch: change part of a Encounter
+- DELETE /ws/fhir2/R4/Encounter/{id} — deleteFhirEncounter: delete: delete a Encounter
+- GET /ws/fhir2/R4/Encounter — searchFhirEncounters: search-type: search Encounter resources
+- POST /ws/fhir2/R4/Encounter — createFhirEncounter: create: create a Encounter
+- POST /ws/fhir2/R4/Encounter/_search — searchFhirEncountersByPost: search-type: search Encounter resources with a form body
+- GET /ws/fhir2/R4/Encounter/{id}/$everything — getFhirEncounterEverything: $everything: Everything about one Encounter
+- POST /ws/fhir2/R4/Encounter/{id}/$everything — postFhirEncounterEverything: $everything: Everything about one Encounter (POST)
+
+## fhir2 EpisodeOfCare
+- GET /ws/fhir2/R4/EpisodeOfCare/{id} — getFhirEpisodeOfCare: read: fetch one EpisodeOfCare by id
+
+## fhir2 Flag
+- GET /ws/fhir2/R4/Flag/{id} — getFhirFlag: read: fetch one Flag by id
+- GET /ws/fhir2/R4/Flag — searchFhirFlags: search-type: search Flag resources
+- POST /ws/fhir2/R4/Flag/_search — searchFhirFlagsByPost: search-type: search Flag resources with a form body
+
+## fhir2 Group
+- GET /ws/fhir2/R4/Group/{id} — getFhirGroup: read: fetch one Group by id
+- PUT /ws/fhir2/R4/Group/{id} — updateFhirGroup: update: replace a Group
+- DELETE /ws/fhir2/R4/Group/{id} — deleteFhirGroup: delete: delete a Group
+- GET /ws/fhir2/R4/Group — searchFhirGroups: search-type: search Group resources
+- POST /ws/fhir2/R4/Group — createFhirGroup: create: create a Group
+- POST /ws/fhir2/R4/Group/_search — searchFhirGroupsByPost: search-type: search Group resources with a form body
+- GET /ws/fhir2/R4/Group/{id}/$members — getFhirGroupMembers: $members: The members of the group (the patients in the cohort)
+- POST /ws/fhir2/R4/Group/{id}/$members — postFhirGroupMembers: $members: The members of the group (the patients in the cohort) (POST)
+
+## fhir2 Immunization
+- GET /ws/fhir2/R4/Immunization/{id} — getFhirImmunization: read: fetch one Immunization by id
+- PUT /ws/fhir2/R4/Immunization/{id} — updateFhirImmunization: update: replace a Immunization
+- PATCH /ws/fhir2/R4/Immunization/{id} — patchFhirImmunization: patch: change part of a Immunization
+- DELETE /ws/fhir2/R4/Immunization/{id} — deleteFhirImmunization: delete: delete a Immunization
+- GET /ws/fhir2/R4/Immunization — searchFhirImmunizations: search-type: search Immunization resources
+- POST /ws/fhir2/R4/Immunization — createFhirImmunization: create: create a Immunization
+- POST /ws/fhir2/R4/Immunization/_search — searchFhirImmunizationsByPost: search-type: search Immunization resources with a form body
+
+## fhir2 Invoice
+- GET /ws/fhir2/R4/Invoice/{id} — getFhirInvoice: read: fetch one Invoice by id
+
+## fhir2 Location
+- GET /ws/fhir2/R4/Location/{id} — getFhirLocation: read: fetch one Location by id
+- PUT /ws/fhir2/R4/Location/{id} — updateFhirLocation: update: replace a Location, or create it with this id
+- PATCH /ws/fhir2/R4/Location/{id} — patchFhirLocation: patch: change part of a Location
+- DELETE /ws/fhir2/R4/Location/{id} — deleteFhirLocation: delete: delete a Location
+- GET /ws/fhir2/R4/Location — searchFhirLocations: search-type: search Location resources
+- POST /ws/fhir2/R4/Location — createFhirLocation: create: create a Location
+- POST /ws/fhir2/R4/Location/_search — searchFhirLocationsByPost: search-type: search Location resources with a form body
+
+## fhir2 Medication
+- GET /ws/fhir2/R4/Medication/{id} — getFhirMedication: read: fetch one Medication by id
+- PUT /ws/fhir2/R4/Medication/{id} — updateFhirMedication: update: replace a Medication, or create it with this id
+- PATCH /ws/fhir2/R4/Medication/{id} — patchFhirMedication: patch: change part of a Medication
+- DELETE /ws/fhir2/R4/Medication/{id} — deleteFhirMedication: delete: delete a Medication
+- GET /ws/fhir2/R4/Medication — searchFhirMedications: search-type: search Medication resources
+- POST /ws/fhir2/R4/Medication — createFhirMedication: create: create a Medication
+- POST /ws/fhir2/R4/Medication/_search — searchFhirMedicationsByPost: search-type: search Medication resources with a form body
+
+## fhir2 MedicationDispense
+- GET /ws/fhir2/R4/MedicationDispense/{id} — getFhirMedicationDispense: read: fetch one MedicationDispense by id
+- PUT /ws/fhir2/R4/MedicationDispense/{id} — updateFhirMedicationDispense: update: replace a MedicationDispense
+- PATCH /ws/fhir2/R4/MedicationDispense/{id} — patchFhirMedicationDispense: patch: change part of a MedicationDispense
+- DELETE /ws/fhir2/R4/MedicationDispense/{id} — deleteFhirMedicationDispense: delete: delete a MedicationDispense
+- GET /ws/fhir2/R4/MedicationDispense — searchFhirMedicationDispenses: search-type: search MedicationDispense resources
+- POST /ws/fhir2/R4/MedicationDispense — createFhirMedicationDispense: create: create a MedicationDispense
+- POST /ws/fhir2/R4/MedicationDispense/_search — searchFhirMedicationDispensesByPost: search-type: search MedicationDispense resources with a form body
+
+## fhir2 MedicationRequest
+- GET /ws/fhir2/R4/MedicationRequest/{id} — getFhirMedicationRequest: read: fetch one MedicationRequest by id
+- PATCH /ws/fhir2/R4/MedicationRequest/{id} — patchFhirMedicationRequest: patch: change part of a MedicationRequest
+- GET /ws/fhir2/R4/MedicationRequest — searchFhirMedicationRequests: search-type: search MedicationRequest resources
+- POST /ws/fhir2/R4/MedicationRequest/_search — searchFhirMedicationRequestsByPost: search-type: search MedicationRequest resources with a form body
+
+## fhir2 Observation
+- GET /ws/fhir2/R4/Observation/{id} — getFhirObservation: read: fetch one Observation by id
+- PUT /ws/fhir2/R4/Observation/{id} — updateFhirObservation: update: replace a Observation
+- PATCH /ws/fhir2/R4/Observation/{id} — patchFhirObservation: patch: change part of a Observation
+- DELETE /ws/fhir2/R4/Observation/{id} — deleteFhirObservation: delete: delete a Observation
+- GET /ws/fhir2/R4/Observation — searchFhirObservations: search-type: search Observation resources
+- POST /ws/fhir2/R4/Observation — createFhirObservation: create: create a Observation
+- POST /ws/fhir2/R4/Observation/_search — searchFhirObservationsByPost: search-type: search Observation resources with a form body
+- GET /ws/fhir2/R4/Observation/$lastn — getFhirObservationLastn: $lastn: The most recent `max` observations per code for the matched patient(s)
+- POST /ws/fhir2/R4/Observation/$lastn — postFhirObservationLastn: $lastn: The most recent `max` observations per code for the matched patient(s) (POST)
+- GET /ws/fhir2/R4/Observation/$lastn-encounters — getFhirObservationLastnEncounters: $lastn-encounters: The observations recorded in the most recent `max` encounters, per code, for the matched pa
+- POST /ws/fhir2/R4/Observation/$lastn-encounters — postFhirObservationLastnEncounters: $lastn-encounters: The observations recorded in the most recent `max` encounters, per code, for the matched pa (POST)
+
+## fhir2 OperationDefinition
+- GET /ws/fhir2/R4/OperationDefinition/{id} — getFhirOperationDefinition: read: fetch one OperationDefinition by id
+
+## fhir2 Patient
+- GET /ws/fhir2/R4/Patient/{id} — getFhirPatient: read: fetch one Patient by id
+- PUT /ws/fhir2/R4/Patient/{id} — updateFhirPatient: update: replace a Patient
+- PATCH /ws/fhir2/R4/Patient/{id} — patchFhirPatient: patch: change part of a Patient
+- DELETE /ws/fhir2/R4/Patient/{id} — deleteFhirPatient: delete: delete a Patient
+- GET /ws/fhir2/R4/Patient — searchFhirPatients: search-type: search Patient resources
+- POST /ws/fhir2/R4/Patient — createFhirPatient: create: create a Patient
+- POST /ws/fhir2/R4/Patient/_search — searchFhirPatientsByPost: search-type: search Patient resources with a form body
+- GET /ws/fhir2/R4/Patient/{id}/$everything — getFhirPatientEverything: $everything: Everything about one Patient
+- POST /ws/fhir2/R4/Patient/{id}/$everything — postFhirPatientEverything: $everything: Everything about one Patient (POST)
+- GET /ws/fhir2/R4/Patient/$everything — getAllFhirPatientsEverything: $everything: Everything about every Patient the caller can see
+- POST /ws/fhir2/R4/Patient/$everything — postAllFhirPatientsEverything: $everything: Everything about every Patient the caller can see (POST)
+
+## fhir2 Person
+- GET /ws/fhir2/R4/Person/{id} — getFhirPerson: read: fetch one Person by id
+- PUT /ws/fhir2/R4/Person/{id} — updateFhirPerson: update: replace a Person
+- PATCH /ws/fhir2/R4/Person/{id} — patchFhirPerson: patch: change part of a Person
+- DELETE /ws/fhir2/R4/Person/{id} — deleteFhirPerson: delete: delete a Person
+- GET /ws/fhir2/R4/Person — searchFhirPeople: search-type: search Person resources
+- POST /ws/fhir2/R4/Person — createFhirPerson: create: create a Person
+- POST /ws/fhir2/R4/Person/_search — searchFhirPeopleByPost: search-type: search Person resources with a form body
+
+## fhir2 PlanDefinition
+- GET /ws/fhir2/R4/PlanDefinition/{id} — getFhirPlanDefinition: read: fetch one PlanDefinition by id
+- GET /ws/fhir2/R4/PlanDefinition — searchFhirPlanDefinitions: search-type: search PlanDefinition resources
+- POST /ws/fhir2/R4/PlanDefinition/_search — searchFhirPlanDefinitionsByPost: search-type: search PlanDefinition resources with a form body
+
+## fhir2 Practitioner
+- GET /ws/fhir2/R4/Practitioner/{id} — getFhirPractitioner: read: fetch one Practitioner by id
+- PUT /ws/fhir2/R4/Practitioner/{id} — updateFhirPractitioner: update: replace a Practitioner, or create it with this id
+- PATCH /ws/fhir2/R4/Practitioner/{id} — patchFhirPractitioner: patch: change part of a Practitioner
+- DELETE /ws/fhir2/R4/Practitioner/{id} — deleteFhirPractitioner: delete: delete a Practitioner
+- GET /ws/fhir2/R4/Practitioner — searchFhirPractitioners: search-type: search Practitioner resources
+- POST /ws/fhir2/R4/Practitioner — createFhirPractitioner: create: create a Practitioner
+- POST /ws/fhir2/R4/Practitioner/_search — searchFhirPractitionersByPost: search-type: search Practitioner resources with a form body
+
+## fhir2 RelatedPerson
+- GET /ws/fhir2/R4/RelatedPerson/{id} — getFhirRelatedPerson: read: fetch one RelatedPerson by id
+- GET /ws/fhir2/R4/RelatedPerson — searchFhirRelatedPersons: search-type: search RelatedPerson resources
+- POST /ws/fhir2/R4/RelatedPerson/_search — searchFhirRelatedPersonsByPost: search-type: search RelatedPerson resources with a form body
+
+## fhir2 ServiceRequest
+- GET /ws/fhir2/R4/ServiceRequest/{id} — getFhirServiceRequest: read: fetch one ServiceRequest by id
+- GET /ws/fhir2/R4/ServiceRequest — searchFhirServiceRequests: search-type: search ServiceRequest resources
+- POST /ws/fhir2/R4/ServiceRequest/_search — searchFhirServiceRequestsByPost: search-type: search ServiceRequest resources with a form body
+
+## fhir2 Task
+- GET /ws/fhir2/R4/Task/{id} — getFhirTask: read: fetch one Task by id
+- PUT /ws/fhir2/R4/Task/{id} — updateFhirTask: update: replace a Task, or create it with this id
+- PATCH /ws/fhir2/R4/Task/{id} — patchFhirTask: patch: change part of a Task
+- DELETE /ws/fhir2/R4/Task/{id} — deleteFhirTask: delete: delete a Task
+- GET /ws/fhir2/R4/Task — searchFhirTasks: search-type: search Task resources
+- POST /ws/fhir2/R4/Task — createFhirTask: create: create a Task
+- POST /ws/fhir2/R4/Task/_search — searchFhirTasksByPost: search-type: search Task resources with a form body
+
+## fhir2 ValueSet
+- GET /ws/fhir2/R4/ValueSet/{id} — getFhirValueSet: read: fetch one ValueSet by id
+- GET /ws/fhir2/R4/ValueSet — searchFhirValueSets: search-type: search ValueSet resources
+- POST /ws/fhir2/R4/ValueSet/_search — searchFhirValueSetsByPost: search-type: search ValueSet resources with a form body
 
 ## field
 - GET /field — getAllFields: Fetch all non-retired field resources or perform search

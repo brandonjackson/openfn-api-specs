@@ -599,22 +599,32 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   // `/ws/rest/v1/patient` against a spec whose server is
   // `https://demo.openmrs.org/openmrs/ws/rest/v1` and whose path is `/patient`.
   // So every trailing sub-path of a derived server prefix is tried too.
+  const optPrefixes = (opts.serverPrefixes ?? []).map((p) => {
+    const n = normalizePath(p);
+    return n === '/' ? '' : n;
+  });
   const prefixes = Array.from(
-    new Set([
-      '',
-      ...serverPathPrefixes(openapi).flatMap(trailingSubPaths),
-      ...(opts.serverPrefixes ?? []).map((p) => {
-        const n = normalizePath(p);
-        return n === '/' ? '' : n;
-      }),
-    ])
+    new Set(['', ...serverPathPrefixes(openapi).flatMap(trailingSubPaths), ...optPrefixes])
   );
+
+  // OpenAPI lets a path item (or one operation) override the document's
+  // servers: OpenMRS's FHIR2 servlet sits at `/openmrs/ws/fhir2/R4`, beside the
+  // REST module's `/openmrs/ws/rest/v1`, not under it. Such an operation is
+  // matched under its own servers' prefixes instead of the document's.
+  const prefixesFor = (op: ParsedOperation): string[] => {
+    const item = openapi?.paths?.[op.path];
+    const local = item?.[op.method.toLowerCase()]?.servers ?? item?.servers;
+    if (!Array.isArray(local) || local.length === 0) return prefixes;
+    return Array.from(
+      new Set(['', ...serverPathPrefixes({ servers: local }).flatMap(trailingSubPaths), ...optPrefixes])
+    );
+  };
 
   const matchers: Matcher[] = [];
   for (const op of parsed.operations) {
     const key = `${op.method} ${op.path}`;
     const t = compileTemplate(op.path, greedyParams(openapi, op));
-    for (const prefix of prefixes) {
+    for (const prefix of prefixesFor(op)) {
       const p = prefix ? compileTemplate(prefix) : { src: '', literals: 0, params: 0 };
       matchers.push({
         op,
