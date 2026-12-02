@@ -46,6 +46,11 @@ function envelopeInner(node: any, deref: (n: any) => any): string[] {
   // 2. Paginated wrapper with a resource-named array property (e.g. DHIS2's
   //    { pager, organisationUnits: [OrganisationUnit] }): unwrap array-of-$ref
   //    props only when a pagination sibling confirms this is a list wrapper.
+  //    A FHIR resource is never a list wrapper, though every one carries
+  //    `meta` and many a `link`: without this, Patient is unwrapped into
+  //    HumanName, Address, Identifier... and is itself dropped. (Bundle is a
+  //    wrapper, and is already unwrapped above through `entry`.)
+  if (props.resourceType) return [];
   const keys = Object.keys(props);
   const paginated = keys.some((k) => PAGINATION_HINTS.includes(k));
   if (!paginated) return [];

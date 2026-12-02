@@ -83,3 +83,42 @@ test('refs to non-existent components are dropped', () => {
   // back to all component schemas.
   assert.deepEqual([...responseResourceNames(spec)], ['Real']);
 });
+
+test('a FHIR resource is the resource, not a list wrapper, despite meta and link', () => {
+  const spec = specWith(
+    { $ref: '#/components/schemas/Patient' },
+    {
+      Patient: {
+        type: 'object',
+        properties: {
+          resourceType: { enum: ['Patient'] },
+          meta: { $ref: '#/components/schemas/Meta' },
+          name: { type: 'array', items: { $ref: '#/components/schemas/HumanName' } },
+          link: { type: 'array', items: { $ref: '#/components/schemas/Patient_Link' } },
+        },
+      },
+      Meta: { type: 'object' },
+      HumanName: { type: 'object' },
+      Patient_Link: { type: 'object' },
+    }
+  );
+  assert.deepEqual([...responseResourceNames(spec)], ['Patient']);
+});
+
+test('a FHIR Bundle still unwraps through entry', () => {
+  const spec = specWith(
+    { $ref: '#/components/schemas/Bundle' },
+    {
+      Bundle: {
+        type: 'object',
+        properties: {
+          resourceType: { enum: ['Bundle'] },
+          meta: { type: 'object' },
+          entry: { type: 'array', items: { $ref: '#/components/schemas/Bundle_Entry' } },
+        },
+      },
+      Bundle_Entry: { type: 'object', properties: { fullUrl: { type: 'string' } } },
+    }
+  );
+  assert.deepEqual([...responseResourceNames(spec)], ['Bundle_Entry']);
+});

@@ -630,3 +630,26 @@ test('a non-JSON request body (multipart upload) is not checked against the JSON
     'request-schema'
   );
 });
+
+test('path-level servers override the document servers when matching', () => {
+  const spec = {
+    openapi: '3.0.3',
+    servers: [{ url: 'https://demo.openmrs.org/openmrs/ws/rest/v1' }],
+    paths: {
+      '/patient': { get: { responses: { '200': { description: 'ok' } } } },
+      '/ws/fhir2/R4/Patient': {
+        servers: [{ url: 'https://demo.openmrs.org/openmrs' }],
+        get: { responses: { '200': { description: 'ok' } } },
+      },
+    },
+  };
+  const c = createConformer(spec);
+  assert.equal(c.match('GET', '/openmrs/ws/fhir2/R4/Patient')?.path, '/ws/fhir2/R4/Patient');
+  assert.equal(c.match('GET', '/ws/fhir2/R4/Patient')?.path, '/ws/fhir2/R4/Patient');
+  // not under the document's server path, which the path item replaced
+  assert.equal(c.match('GET', '/openmrs/ws/rest/v1/ws/fhir2/R4/Patient'), undefined);
+  assert.equal(c.match('GET', '/ws/rest/v1/patient')?.path, '/patient');
+  // a mount option still applies to both
+  const mounted = createConformer(spec, { serverPrefixes: ['/mock'] });
+  assert.equal(mounted.match('GET', '/mock/ws/fhir2/R4/Patient')?.path, '/ws/fhir2/R4/Patient');
+});

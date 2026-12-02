@@ -125,6 +125,7 @@ async function cmdDataObjects(argv: string[]): Promise<void> {
     ? adaptors.filter((a) => has(openapiPath(a.name)))
     : selectTargets(adaptors, argv);
   if (targets.length === 0) throw new Error('Specify adaptor name(s) or --all.');
+  const keepDate = argv.includes('--keep-date');
 
   for (const a of targets) {
     const p = openapiPath(a.name);
@@ -133,7 +134,12 @@ async function cmdDataObjects(argv: string[]): Promise<void> {
       continue;
     }
     const raw = JSON.parse(readFileSync(p, 'utf8'));
-    const { objects, index } = extractDataObjects(raw, a.name, today());
+    // `--keep-date`: after an extractor change the spec is the same spec, so keep
+    // the committed capture date instead of restamping every file with today's.
+    const committed = keepDate && has(dataSchemasIndexPath(a.name))
+      ? JSON.parse(readFileSync(dataSchemasIndexPath(a.name), 'utf8')).capturedAt
+      : undefined;
+    const { objects, index } = extractDataObjects(raw, a.name, committed ?? today());
 
     // Rewrite the folder from scratch so a shrunk object set leaves no stragglers.
     const dir = dataSchemasDir(a.name);
@@ -159,6 +165,7 @@ async function cmdIndex(argv: string[]): Promise<void> {
     ? adaptors.filter((a) => has(openapiPath(a.name)))
     : selectTargets(adaptors, argv);
   if (targets.length === 0) throw new Error('Specify adaptor name(s) or --all.');
+  const keepDate = argv.includes('--keep-date');
 
   for (const a of targets) {
     const p = openapiPath(a.name);
@@ -500,6 +507,7 @@ const USAGE = `Usage: pnpm specs <command>
                                 coverage:subset adaptor with a subsetRule in source.json
                                 serves that rule applied to the upstream (src/subset.ts).
   data-objects <a…|--all>       Extract standalone data-object schemas into data-schemas/.
+                                --keep-date keeps the committed capture date (after an extractor change).
   index <a…|--all>              Write endpoints.md: one line per operation, grouped by resource.
   manifest                      Rebuild specs/adaptors/manifest.json.
   site [--out=<dir>] [--stale=<days>] [--refresh]
