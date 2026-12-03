@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index primero` — do not edit by hand -->
 
-base: https://{host} | auth: http/bearer (JWT) | 217 operations in 36 resources
+base: https://{host} | auth: http/bearer (JWT) | 224 operations in 37 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -33,14 +33,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## attachments
 - POST /api/v2/cases/{case_id}/attachments — createCaseAttachment: Attach a file to a case
-- GET /api/v2/cases/{case_id}/attachments/{id} — getCaseAttachment: Fetch one attachment of a case
+- GET /api/v2/cases/{case_id}/attachments/{id} — getCaseAttachment: Download one attachment of a case
+- PATCH /api/v2/cases/{case_id}/attachments/{id} — updateCaseAttachment: Update the metadata of a case attachment
 - DELETE /api/v2/cases/{case_id}/attachments/{id} — deleteCaseAttachment: Detach a file from a case
 - POST /api/v2/incidents/{incident_id}/attachments — createIncidentAttachment: Attach a file to an incident
-- GET /api/v2/incidents/{incident_id}/attachments/{id} — getIncidentAttachment: Fetch one attachment of an incident
+- GET /api/v2/incidents/{incident_id}/attachments/{id} — getIncidentAttachment: Download one attachment of an incident
 - DELETE /api/v2/incidents/{incident_id}/attachments/{id} — deleteIncidentAttachment: Detach a file from an incident
 - POST /api/v2/tracing_requests/{tracing_request_id}/attachments — createTracingRequestAttachment: Attach a file to a tracing request
-- GET /api/v2/tracing_requests/{tracing_request_id}/attachments/{id} — getTracingRequestAttachment: Fetch one attachment of a tracing request
+- GET /api/v2/tracing_requests/{tracing_request_id}/attachments/{id} — getTracingRequestAttachment: Download one attachment of a tracing request
 - DELETE /api/v2/tracing_requests/{tracing_request_id}/attachments/{id} — deleteTracingRequestAttachment: Detach a file from a tracing request
+- GET /api/v2/cases/{case_id}/attachments/{id}/{preview_type} — getCaseAttachmentPreview: Download the PDF preview of a case attachment
+- GET /api/v2/incidents/{incident_id}/attachments/{id}/{preview_type} — getIncidentAttachmentPreview: Download the PDF preview of an incident attachment
+- GET /api/v2/tracing_requests/{tracing_request_id}/attachments/{id}/{preview_type} — getTracingRequestAttachmentPreview: Download the PDF preview of a tracing request attachment
 
 ## audit_logs
 - GET /api/v2/audit_logs — getAuditLogs: Query the audit log
@@ -54,11 +58,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PATCH /api/v2/cases/{case_id}/case_relationships/{id} — updateCaseRelationship: Update a case relationship
 - DELETE /api/v2/cases/{case_id}/case_relationships/{id} — deleteCaseRelationship: Remove a case relationship
 - GET /api/v2/cases/{case_id}/incidents — getCaseIncidents: List the incidents recorded against a case
-- POST /api/v2/cases/{case_id}/incidents — createCaseIncidents: Create or update the incidents of a case in bulk
+- POST /api/v2/cases/{case_id}/incidents — linkCaseIncidents: Link existing incidents to a case
 - POST /api/v2/cases/{case_id}/sync — createCaseWebhookSync: Push a case to the configured webhook receivers
 - GET /api/v2/cases/{id} — getCase: Fetch one case
 - PATCH /api/v2/cases/{id} — updateCase: Update a case
 - DELETE /api/v2/cases/{id} — deleteCase: Disable a case
+- GET /api/v2/cases/{case_id}/incidents/new — newCaseIncident: Pre-fill a new incident from a case
 
 ## configurations
 - GET /api/v2/configurations — getConfigurations: Query configurations
@@ -114,6 +119,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v2/forms/{id} — getFormSection: Fetch one form section
 - PATCH /api/v2/forms/{id} — updateFormSection: Update a form section
 - DELETE /api/v2/forms/{id} — deleteFormSection: Delete a form section
+
+## health
+- GET /health — getHealth: Check that Primero's database and Solr are reachable
+- GET /health/{id} — getHealthBackend: Check one backend
 
 ## identity_providers
 - GET /api/v2/identity_providers — getIdentityProviders: List the configured single sign-on identity providers

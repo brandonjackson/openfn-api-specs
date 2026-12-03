@@ -170,6 +170,10 @@
     {
       "name": "webhooks",
       "description": "Outbound webhooks."
+    },
+    {
+      "name": "health",
+      "description": "Unauthenticated liveness probes for the database, Solr and the app server."
     }
   ],
   "paths": {
@@ -1372,7 +1376,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Primero's Attachments#create. The response is the attachment (`data`) plus, under `data.record`, the record's id and every field the attach changed (with `last_updated_at`)."
       }
     },
     "/api/v2/cases/{case_id}/attachments/{id}": {
@@ -1381,7 +1386,7 @@
         "tags": [
           "attachments"
         ],
-        "summary": "Fetch one attachment of a case",
+        "summary": "Download one attachment of a case",
         "parameters": [
           {
             "name": "case_id",
@@ -1405,14 +1410,18 @@
         ],
         "responses": {
           "200": {
-            "description": "The attachment record.",
+            "description": "The attached file.",
             "content": {
-              "application/json": {
+              "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttachmentResponse"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
+          },
+          "204": {
+            "description": "The attachment row exists but its stored file is gone (ActiveStorage::FileNotFoundError)."
           },
           "403": {
             "description": "The user is not authorised for this action.",
@@ -1434,7 +1443,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204. A user who may only preview the record (can_preview?) may still fetch it."
       },
       "delete": {
         "operationId": "deleteCaseAttachment",
@@ -1479,6 +1489,87 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateCaseAttachment",
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Update the metadata of a case attachment",
+        "description": "Attachments#update (cases only: the incidents and tracing-requests routes omit `update`). Only `description`, `is_current`, `date`, `comments` and `signature_provided_by` may change; sending `attachment`, `attachment_type`, `field_name` or `file_name` is refused with 422 'Invalid Attachment JSON' listing the offending keys in `detail`.",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Primero id of the case."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Attachment id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated attachment, with the case's changed fields under `data.record`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body tried to replace the file or change its field, type or name.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2042,11 +2133,11 @@
         }
       },
       "post": {
-        "operationId": "createCaseIncidents",
+        "operationId": "linkCaseIncidents",
         "tags": [
           "cases"
         ],
-        "summary": "Create or update the incidents of a case in bulk",
+        "summary": "Link existing incidents to a case",
         "parameters": [
           {
             "name": "case_id",
@@ -2064,21 +2155,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecordRequest"
+                "$ref": "#/components/schemas/LinkIncidentsRequest"
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "The incidents now linked to the case.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IncidentList"
-                }
-              }
-            }
+          "204": {
+            "description": "The incidents are now linked to the case. No body."
           },
           "403": {
             "description": "The user is not authorised for this action.",
@@ -2100,7 +2184,8 @@
               }
             }
           }
-        }
+        },
+        "description": "ChildrenIncidents#update_bulk: sets incident_case_id on every incident in `data.incident_ids` (in one transaction). Requires read on the case (or search_owned_by_others) and link_incident_to_case on each incident. Renders no body."
       }
     },
     "/api/v2/cases/{case_id}/potential_matches": {
@@ -5986,7 +6071,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Primero's Attachments#create. The response is the attachment (`data`) plus, under `data.record`, the record's id and every field the attach changed (with `last_updated_at`)."
       }
     },
     "/api/v2/incidents/{incident_id}/attachments/{id}": {
@@ -5995,7 +6081,7 @@
         "tags": [
           "attachments"
         ],
-        "summary": "Fetch one attachment of an incident",
+        "summary": "Download one attachment of an incident",
         "parameters": [
           {
             "name": "incident_id",
@@ -6019,14 +6105,18 @@
         ],
         "responses": {
           "200": {
-            "description": "The attachment record.",
+            "description": "The attached file.",
             "content": {
-              "application/json": {
+              "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttachmentResponse"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
+          },
+          "204": {
+            "description": "The attachment row exists but its stored file is gone (ActiveStorage::FileNotFoundError)."
           },
           "403": {
             "description": "The user is not authorised for this action.",
@@ -6048,7 +6138,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204. A user who may only preview the record (can_preview?) may still fetch it."
       },
       "delete": {
         "operationId": "deleteIncidentAttachment",
@@ -9914,7 +10005,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Primero's Attachments#create. The response is the attachment (`data`) plus, under `data.record`, the record's id and every field the attach changed (with `last_updated_at`)."
       }
     },
     "/api/v2/tracing_requests/{tracing_request_id}/attachments/{id}": {
@@ -9923,7 +10015,7 @@
         "tags": [
           "attachments"
         ],
-        "summary": "Fetch one attachment of a tracing request",
+        "summary": "Download one attachment of a tracing request",
         "parameters": [
           {
             "name": "tracing_request_id",
@@ -9947,14 +10039,18 @@
         ],
         "responses": {
           "200": {
-            "description": "The attachment record.",
+            "description": "The attached file.",
             "content": {
-              "application/json": {
+              "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttachmentResponse"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
+          },
+          "204": {
+            "description": "The attachment row exists but its stored file is gone (ActiveStorage::FileNotFoundError)."
           },
           "403": {
             "description": "The user is not authorised for this action.",
@@ -9976,7 +10072,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204. A user who may only preview the record (can_preview?) may still fetch it."
       },
       "delete": {
         "operationId": "deleteTracingRequestAttachment",
@@ -11948,6 +12045,363 @@
           }
         }
       }
+    },
+    "/api/v2/cases/{case_id}/attachments/{id}/{preview_type}": {
+      "get": {
+        "operationId": "getCaseAttachmentPreview",
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Download the PDF preview of a case attachment",
+        "description": "The optional `(:preview_type)` segment of the attachment member route. With `pdf` Primero sends the attachment's generated PDF preview (Word documents are converted by ConvertDocumentJob and the attachment's `preview_url` points here); any other value sends the original file. The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204.",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Primero id of the case."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Attachment id."
+          },
+          {
+            "name": "preview_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf"
+              ]
+            },
+            "description": "`pdf` selects the converted PDF preview."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The preview (or original) file.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The stored file is gone."
+          },
+          "403": {
+            "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/incidents/{incident_id}/attachments/{id}/{preview_type}": {
+      "get": {
+        "operationId": "getIncidentAttachmentPreview",
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Download the PDF preview of an incident attachment",
+        "description": "The optional `(:preview_type)` segment of the attachment member route. With `pdf` Primero sends the attachment's generated PDF preview (Word documents are converted by ConvertDocumentJob and the attachment's `preview_url` points here); any other value sends the original file. The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204.",
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Primero id of the incident."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Attachment id."
+          },
+          {
+            "name": "preview_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf"
+              ]
+            },
+            "description": "`pdf` selects the converted PDF preview."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The preview (or original) file.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The stored file is gone."
+          },
+          "403": {
+            "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/tracing_requests/{tracing_request_id}/attachments/{id}/{preview_type}": {
+      "get": {
+        "operationId": "getTracingRequestAttachmentPreview",
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Download the PDF preview of a tracing request attachment",
+        "description": "The optional `(:preview_type)` segment of the attachment member route. With `pdf` Primero sends the attachment's generated PDF preview (Word documents are converted by ConvertDocumentJob and the attachment's `preview_url` points here); any other value sends the original file. The stored file itself, sent inline (Content-Disposition: inline; filename=...) with the attachment's own content type, not a JSON envelope: Attachments#show calls send_data on the ActiveStorage blob. A deleted blob yields an empty 204.",
+        "parameters": [
+          {
+            "name": "tracing_request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Primero id of the tracing request."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Attachment id."
+          },
+          {
+            "name": "preview_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf"
+              ]
+            },
+            "description": "`pdf` selects the converted PDF preview."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The preview (or original) file.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The stored file is gone."
+          },
+          "403": {
+            "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/cases/{case_id}/incidents/new": {
+      "get": {
+        "operationId": "newCaseIncident",
+        "tags": [
+          "cases"
+        ],
+        "summary": "Pre-fill a new incident from a case",
+        "description": "ChildrenIncidents#new: an unsaved incident built by IncidentCreationService.incident_from_case, carrying the case fields the module's field map copies across (e.g. age, sex) and status `open`. Nothing is persisted; POST it to /api/v2/incidents to create it.",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Primero id of the case."
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The pre-filled, unsaved incident (no id).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "health"
+        ],
+        "summary": "Check that Primero's database and Solr are reachable",
+        "description": "HealthController (outside the api/v2 namespace, no authentication). 204 when both the database and Solr answer.",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Healthy. No body."
+          },
+          "503": {
+            "description": "A backend is unreachable. No body."
+          }
+        }
+      }
+    },
+    "/health/{id}": {
+      "get": {
+        "operationId": "getHealthBackend",
+        "tags": [
+          "health"
+        ],
+        "summary": "Check one backend",
+        "description": "HealthController (outside the api/v2 namespace, no authentication). Unknown backends answer 503 with `Retry-After: 60`.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "database",
+                "solr",
+                "server",
+                "api"
+              ]
+            },
+            "description": "Backend to probe."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The backend is healthy. No body."
+          },
+          "503": {
+            "description": "Unhealthy or unknown backend. No body.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (60)."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13341,12 +13795,31 @@
             "nullable": true
           },
           "record": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordIdentifier"
+            "type": "object",
+            "nullable": true,
+            "description": "The record the attachment changed: its id plus the fields the attach/update/detach modified and last_updated_at.",
+            "properties": {
+              "id": {
+                "type": "string"
               }
-            ],
+            },
+            "additionalProperties": true
+          },
+          "field_name": {
+            "type": "string",
+            "description": "Form field the file belongs to."
+          },
+          "file_name": {
+            "type": "string",
             "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "preview_url": {
+            "type": "string",
+            "description": "Relative URL of the generated PDF preview (present once a Word document has been converted)."
           }
         },
         "additionalProperties": true
@@ -15166,11 +15639,12 @@
                   "image",
                   "audio",
                   "document"
-                ]
+                ],
+                "description": "Documented in doc/api/attachments/post.md but not permitted by the controller; send `attachment_type`."
               },
               "content_type": {
                 "type": "string",
-                "description": "MIME type. Optional but strongly recommended."
+                "description": "Documented but not permitted by the controller; ActiveStorage infers the type from the bytes and `file_name`."
               },
               "date": {
                 "type": "string",
@@ -15189,9 +15663,32 @@
                 "type": "string",
                 "format": "byte",
                 "description": "The file, base64-encoded."
+              },
+              "attachment_type": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "audio",
+                  "document",
+                  "signature"
+                ],
+                "description": "Kind of attachment. Required by the model (the docs' `type` is not read by the controller)."
+              },
+              "file_name": {
+                "type": "string",
+                "description": "File name to store the upload under."
+              },
+              "signature_provided_by": {
+                "type": "string",
+                "description": "For a `signature` attachment: who signed."
               }
             },
-            "additionalProperties": true
+            "additionalProperties": true,
+            "required": [
+              "field_name",
+              "attachment_type",
+              "attachment"
+            ]
           }
         },
         "required": [
@@ -17111,6 +17608,65 @@
           }
         },
         "additionalProperties": true
+      },
+      "AttachmentUpdateRequest": {
+        "type": "object",
+        "description": "Metadata edits to an existing attachment.",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "is_current": {
+                "type": "boolean"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "comments": {
+                "type": "string"
+              },
+              "signature_provided_by": {
+                "type": "string",
+                "description": "Who provided a signature attachment."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "LinkIncidentsRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "incident_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Incidents to link to the case."
+              }
+            },
+            "required": [
+              "incident_ids"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
       }
     }
   }
