@@ -1,0 +1,172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KoboToolbox KPI: operations the generated schema excludes",
+    "version": "b06a5e5cde"
+  },
+  "paths": {
+    "/api/v2/assets/{uid_asset}/": {
+      "put": {
+        "operationId": "api_v2_assets_update",
+        "description": "## Replace an asset (full update)\n\nThe same AssetSerializer update the PATCH runs, but non-partial: DRF validates the body as a whole, so the serializer's required `asset_type` must be sent. Fields the body omits are kept (AssetSerializer.update only writes validated fields), so in practice it behaves like a PATCH that also carries `asset_type`.\n\nKPI serves this method (AssetViewSet extends AuditLoggedModelViewSet, which mixes in DRF's UpdateModelMixin) but hides it from its generated schema with `update=extend_schema(exclude=True)`. Source: https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/views/v2/asset.py#L319 and https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/serializers/v2/asset.py#L399",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uid_asset",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "Manage projects and library content"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetPutRequest"
+              },
+              "examples": {
+                "ReplacingAnAsset": {
+                  "summary": "Replacing an asset",
+                  "value": {
+                    "asset_type": "survey",
+                    "name": "string",
+                    "settings": {
+                      "description": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BasicAuth": []
+          },
+          {
+            "TokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidation"
+                },
+                "examples": {
+                  "BadRequest": {
+                    "value": {
+                      "field_name": [
+                        "Error message"
+                      ]
+                    },
+                    "summary": "Bad request"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "examples": {
+                  "NotAuthenticated": {
+                    "value": {
+                      "detail": "Authentication credentials were not provided."
+                    },
+                    "summary": "Not authenticated"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "examples": {
+                  "NotFound": {
+                    "value": {
+                      "detail": "Not found."
+                    },
+                    "summary": "Not Found"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssetPutRequest": {
+        "type": "object",
+        "required": [
+          "asset_type"
+        ],
+        "description": "AssetSerializer, non-partial. Only asset_type is required; every other writable field is optional and kept when omitted.",
+        "properties": {
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "empty",
+              "question",
+              "block",
+              "survey",
+              "template",
+              "collection"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "content": {
+            "description": "XLSForm-style content (survey, choices, settings) as an object or a JSON string"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "data_sharing": {
+            "type": "object"
+          },
+          "tag_string": {
+            "type": "string"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

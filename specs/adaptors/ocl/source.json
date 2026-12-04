@@ -10,19 +10,25 @@
   "upstream": {
     "specUrl": "https://api.openconceptlab.org/swagger/?format=openapi",
     "format": "swagger-2.0",
-    "contentHash": "sha256:96ba5800a64db7236cdae0ff9ed3313b88ae428c532b4b700f9a40dff8843864",
-    "fetchedAt": "2026-09-03"
+    "contentHash": "sha256:8aa5f67ada5dd6a4a8a232162f3e95e5af912f41bd50ee7b16641150fb8ab956",
+    "fetchedAt": "2026-12-04"
   },
   "attempts": [
+    {
+      "kind": "openapi",
+      "url": "no OpenAPI 3.x endpoint; OCL serves Swagger 2.0 from drf-yasg",
+      "result": "not-found"
+    },
     {
       "kind": "swagger",
       "url": "https://api.openconceptlab.org/swagger/?format=openapi",
       "result": "used"
     },
     {
-      "kind": "openapi",
-      "url": "no OpenAPI 3.x endpoint; OCL serves Swagger 2.0 from drf-yasg",
-      "result": "not-found"
+      "kind": "swagger",
+      "url": "https://fhir.openconceptlab.org/swagger/?format=openapi",
+      "result": "rejected",
+      "note": "2026-12-04: OCL's FHIR R4 terminology service, split out of the main document in 2.3.2xx; Swagger 2.0 on its own host, which `convert --add-part` cannot take (parts must be OpenAPI 3.x). Candidate for a future part once the tool converts Swagger parts."
     }
   ],
   "verifiedAgainst": [
@@ -32,9 +38,10 @@
   "modifications": [],
   "sources": [
     "https://api.openconceptlab.org/swagger/?format=openapi",
-    "https://docs.openconceptlab.org/en/latest/oclapi/apireference/"
+    "https://docs.openconceptlab.org/en/latest/oclapi/apireference/",
+    "https://fhir.openconceptlab.org/swagger/?format=openapi"
   ],
-  "capturedAt": "2026-09-03",
-  "lastCheckedAt": "2026-09-03",
-  "notes": "Full coverage of the Open Concept Lab API (build 2.3.201), converted from the Swagger 2.0 document OCL generates from its live URL configuration and serves at /swagger/?format=openapi, committed verbatim as upstream.json \u2014 the conversion is 1:1 (1966 operations and 84 definitions in, 1966 operations and 84 component schemas out) over 968 paths (concepts, mappings, sources, collections, orgs, users, repos, expansions, exports, bulk import, pins, subscriptions, client configs) and 84 component schemas. Replaces a 17 KiB hand-authored spec covering a handful of endpoints. NOTE: the upstream reuses operationIds across routes (drf-yasg names them per view, not per route), which OpenAPI forbids; the 1526 duplicated ids are regenerated from method+path in openapi.json and the upstream id is preserved on each operation as x-upstream-operation-id. Known inaccuracy inherited from the upstream document: drf-yasg describes every list endpoint as returning DRF's default pagination envelope ({count, next, previous, results}), but OCL serializes a list as a bare JSON array and paginates in response headers (num_found / num_returned / pages / page_number) \u2014 see ListWithHeadersMixin.serialize_list in OpenConceptLab/oclapi2. Traffic checked against these operations will report 'must be object'; the payload is right and the upstream spec is wrong."
+  "capturedAt": "2026-12-04",
+  "lastCheckedAt": "2026-12-04",
+  "notes": "Full coverage of the Open Concept Lab API (build 2.3.279-b78fdbbc, re-captured 2026-12-04; previously 2.3.201), converted from the Swagger 2.0 document OCL generates from its live URL configuration and serves at /swagger/?format=openapi, committed verbatim as upstream.json — the conversion is 1:1 (1522 operations as of 2.3.279; 1966 in 2.3.201) (concepts, mappings, sources, collections, orgs, users, repos, expansions, exports, bulk import, pins, subscriptions, client configs) Replaces a 17 KiB hand-authored spec covering a handful of endpoints. NOTE: the upstream reuses operationIds across routes (drf-yasg names them per view, not per route), which OpenAPI forbids; the duplicated ids (1056 in 2.3.279) are regenerated from method+path in openapi.json and the upstream id is preserved on each operation as x-upstream-operation-id. Known inaccuracy inherited from the upstream document: drf-yasg describes every list endpoint as returning DRF's default pagination envelope ({count, next, previous, results}), but OCL serializes a list as a bare JSON array and paginates in response headers (num_found / num_returned / pages / page_number) — see ListWithHeadersMixin.serialize_list in OpenConceptLab/oclapi2. Traffic checked against these operations will report 'must be object'; the payload is right and the upstream spec is wrong. 2.3.279 vs 2.3.201: the FHIR terminology routes (/fhir/*, /orgs/{org}/{CodeSystem,ValueSet,ConceptMap}..., /users/{user}/...; 154 ops in 2.3.201, many of them drf-yasg artifacts such as DELETE on $lookup) left this document for a separate FHIR R4 Swagger 2.0 document at https://fhir.openconceptlab.org/swagger/?format=openapi (78 ops, host fhir.openconceptlab.org); 2 concepts/lookup and 2 /user/orgs/* creates were also dropped, and capacity/capabilities overrides, reference conversions, PATCH /orgs/{org}/ and task rerun were added. The FHIR document is not merged yet: `convert --add-part` accepts only OpenAPI 3.x parts and it declares its own host, so this spec covers the api.openconceptlab.org surface only."
 }
