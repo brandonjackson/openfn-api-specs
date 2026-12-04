@@ -2,9 +2,12 @@
 
 <!-- derived from openapi.json by `pnpm specs index kobotoolbox` — do not edit by hand -->
 
-base: not declared | auth: http/basic, http/bearer, apiKey (header Authorization) | 280 operations in 13 resources
+base: not declared | auth: http/basic, http/bearer, apiKey (header Authorization) | 278 operations in 14 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
+
+## Authentication
+- POST /api/v2/social-accounts/provisioning/ — api_v2_social_accounts_provisioning_create: ## Check social account provisioning status Polls whether background SCIM user provisioning has completed for an ongoing single sign-on (SS…
 
 ## Authentication (Allauth Headless)
 - GET /api/v2/allauth/browser/v1/config — api_v2_allauth_browser_v1_config_get: Get configuration
@@ -48,16 +51,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /api/v2/allauth/browser/v1/account/providers — api_v2_allauth_browser_v1_account_providers_delete: Disconnect a third-party provider account
 - GET /api/v2/allauth/app/v1/account/providers — api_v2_allauth_app_v1_account_providers_get: List the connected third-party provider accounts
 - DELETE /api/v2/allauth/app/v1/account/providers — api_v2_allauth_app_v1_account_providers_delete: Disconnect a third-party provider account
-- GET /api/v2/allauth/browser/v1/account/email — api_v2_allauth_browser_v1_account_email_get: List email addresses
-- POST /api/v2/allauth/browser/v1/account/email — api_v2_allauth_browser_v1_account_email_post: Add/Change email address
-- PUT /api/v2/allauth/browser/v1/account/email — api_v2_allauth_browser_v1_account_email_put: Request email verification
-- PATCH /api/v2/allauth/browser/v1/account/email — api_v2_allauth_browser_v1_account_email_patch: Change primary email address
-- DELETE /api/v2/allauth/browser/v1/account/email — api_v2_allauth_browser_v1_account_email_delete: Remove an email address
-- GET /api/v2/allauth/app/v1/account/email — api_v2_allauth_app_v1_account_email_get: List email addresses
-- POST /api/v2/allauth/app/v1/account/email — api_v2_allauth_app_v1_account_email_post: Add/Change email address
-- PUT /api/v2/allauth/app/v1/account/email — api_v2_allauth_app_v1_account_email_put: Request email verification
-- PATCH /api/v2/allauth/app/v1/account/email — api_v2_allauth_app_v1_account_email_patch: Change primary email address
-- DELETE /api/v2/allauth/app/v1/account/email — api_v2_allauth_app_v1_account_email_delete: Remove an email address
 - GET /api/v2/allauth/browser/v1/account/phone — api_v2_allauth_browser_v1_account_phone_get: Get the phone number
 - POST /api/v2/allauth/browser/v1/account/phone — api_v2_allauth_browser_v1_account_phone_post: Change the phone number
 - GET /api/v2/allauth/app/v1/account/phone — api_v2_allauth_app_v1_account_phone_get: Get the phone number
@@ -79,8 +72,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v2/allauth/app/v1/auth/session — api_v2_allauth_app_v1_auth_session_get: Get authentication status
 - DELETE /api/v2/allauth/app/v1/auth/session — api_v2_allauth_app_v1_auth_session_delete: Logout
 - POST /api/v2/allauth/app/v1/tokens/refresh — api_v2_allauth_app_v1_tokens_refresh_post: Refresh the access token
-- POST /api/v2/allauth/browser/v1/account/password/change — api_v2_allauth_browser_v1_account_password_change_post: Change password
-- POST /api/v2/allauth/app/v1/account/password/change — api_v2_allauth_app_v1_account_password_change_post: Change password
 - GET /api/v2/allauth/browser/v1/auth/sessions — api_v2_allauth_browser_v1_auth_sessions_get: List sessions
 - DELETE /api/v2/allauth/browser/v1/auth/sessions — api_v2_allauth_browser_v1_auth_sessions_delete: End one or more sessions
 - GET /api/v2/allauth/app/v1/auth/sessions — api_v2_allauth_app_v1_auth_sessions_get: List sessions
@@ -130,6 +121,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v2/assets/ — api_v2_assets_list: ## Get user's assets Search can be made with `q` parameter.
 - POST /api/v2/assets/ — api_v2_assets_create: ## Create or clone an asset When cloning an asset, you must provide: - the name (as a string), - the `clone_from` (the uid representing the…
 - GET /api/v2/assets/{uid_asset}/ — api_v2_assets_retrieve: ## Get a user's current asset
+- PUT /api/v2/assets/{uid_asset}/ — api_v2_assets_update: ## Replace an asset (full update) The same AssetSerializer update the PATCH runs, but non-partial: DRF validates the body as a whole, so th…
 - PATCH /api/v2/assets/{uid_asset}/ — api_v2_assets_partial_update: ## Update or connect a user's asset Updates a project or connect project's data from this project to other projects When `Data sharing`: `f…
 - DELETE /api/v2/assets/{uid_asset}/ — api_v2_assets_destroy: ## Delete a user's asset
 - GET /api/v2/assets/{uid_asset}/counts/ — api_v2_assets_counts_list: ## Count the daily amount of submissions Returns up to the last 31 days of daily counts and total counts of submissions to a survey.
@@ -157,7 +149,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Other
 - GET /api/v2/languages/ — api_v2_languages_list: ## List the languages accessible to requesting (authenticated) user.
-- GET /api/v2/languages/{code}/ — api_v2_languages_retrieve: ## Retrieve one language * `code` - is the unique identifier of a specific language
+- GET /api/v2/languages/{code}/ — api_v2_languages_retrieve: ## Retrieve one language * `code` - is the unique identifier of a specific language The services of a language are ordered by `priority` (l…
 - GET /api/v2/permissions/ — api_v2_permissions_list: ## List all assignable permissions for `Asset` The `implied` property of a given permission shows which additional permissions are automati…
 - GET /api/v2/permissions/{codename}/ — api_v2_permissions_retrieve: ## Retrieve a codename's permissions
 - GET /api/v2/stripe/addons/ — api_v2_stripe_addons_list: Lists the one-time add-ons for the authenticated user's organization.
@@ -291,18 +283,26 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v2/organizations/{uid_organization}/members/{username}/ — api_v2_organizations_members_retrieve: ## Retrieve Member Details Retrieves the details of a specific member within an organization by username.
 - PATCH /api/v2/organizations/{uid_organization}/members/{username}/ — api_v2_organizations_members_partial_update: ## Update Member Role Updates the role of a member within the organization to `admin` or `member`.
 - DELETE /api/v2/organizations/{uid_organization}/members/{username}/ — api_v2_organizations_members_destroy: ## Remove Member Delete an organization member.
+- GET /api/v2/organizations/{uid_organization}/ownership-transfers/ — api_v2_organizations_ownership_transfers_list: ## List Organization Ownership Transfers * List ownership transfers for the current user and organization.
+- POST /api/v2/organizations/{uid_organization}/ownership-transfers/ — api_v2_organizations_ownership_transfers_create: ## Initiate Organization Ownership Transfer * Initiate a request to transfer organization ownership to another administrator.
+- GET /api/v2/organizations/{uid_organization}/ownership-transfers/{uid}/ — api_v2_organizations_ownership_transfers_retrieve: ## Retrieve Organization Ownership Transfer * Retrieve the details of an organization ownership transfer by UID.
+- PATCH /api/v2/organizations/{uid_organization}/ownership-transfers/{uid}/accept/ — api_v2_organizations_ownership_transfers_accept_partial_update: ## Accept Organization Ownership Transfer * Accept an organization ownership transfer request.
+- PATCH /api/v2/organizations/{uid_organization}/ownership-transfers/{uid}/cancel/ — api_v2_organizations_ownership_transfers_cancel_partial_update: ## Cancel Organization Ownership Transfer * Cancel a pending organization ownership transfer request.
+- PATCH /api/v2/organizations/{uid_organization}/ownership-transfers/{uid}/decline/ — api_v2_organizations_ownership_transfers_decline_partial_update: ## Decline Organization Ownership Transfer * Decline a pending organization ownership transfer request.
+- POST /api/v2/organizations/{uid_organization}/ownership-transfers/{uid}/resend/ — api_v2_organizations_ownership_transfers_resend_create: ## Resend Organization Ownership Transfer Invitation * Resend the invitation email for a pending organization ownership transfer.
 - GET /api/v2/organizations/{uid_organization}/service_usage/ — api_v2_organizations_service_usage_retrieve: ## Organization Usage Tracker - Tracks the total usage of different services for each account in an organization - Tracks the submissions a…
 - GET /api/v2/project-views/ — api_v2_project_views_list: ## List project views for current user
 - GET /api/v2/project-views/{uid_project_view}/ — api_v2_project_views_retrieve: ## Retrieve project view of a shared project to current user
 - GET /api/v2/project-views/{uid_project_view}/{obj_type}/export/ — api_v2_project_views_export_retrieve: ## Retrieve an export for the requested object * Note: `{obj_type}` can either be `users` or `assets`
 - POST /api/v2/project-views/{uid_project_view}/{obj_type}/export/ — api_v2_project_views_export_create: ## Create an export for the requested object * Note: `{obj_type}` can either be `users` or `assets`
-- GET /api/v2/project-views/{uid_project_view}/assets/ — api_v2_project_views_assets_retrieve: ## Retrieve assets available in project view
+- GET /api/v2/project-views/{uid_project_view}/assets/ — api_v2_project_views_assets_retrieve: ## Retrieve assets available in project view Superusers can add `?extra_fields=on` to get, for each project, its sharing `status`, its `sum…
 - GET /api/v2/project-views/{uid_project_view}/assets/counts/ — api_v2_project_views_assets_counts_retrieve: ## Return counts of deployed, archived, and draft assets in the project view
 - GET /api/v2/project-views/{uid_project_view}/assets/minimal-list/ — api_v2_project_views_assets_minimal_list_retrieve: ## Return a minimal listing of assets in a project view Returns a paginated list of assets visible within the project view, including only…
 - GET /api/v2/project-views/{uid_project_view}/users/ — api_v2_project_views_users_retrieve: ## Retrieve users available in project view
 - GET /api/v2/service_usage/ — api_v2_service_usage_list: ⚠️ Deprecated ## Track Service Usage Tracks the total usage of different services for the logged-in user.
 - GET /api/v2/users/ — api_v2_users_list: ## List users ⚠️ _Only available to superusers_ Search can be made with `q` parameter.
 - GET /api/v2/users/{username}/ — api_v2_users_retrieve: ## Retrieve a user ⚠️ _Regular users have access to active users only_
+- POST /logout/ — logout_create: ## Log out current user session Log out the current user session and return a redirect URL if any was configured for the IdP used to log in.
 - GET /me/ — me_retrieve: ## Retrieve current user profile
 - PATCH /me/ — me_partial_update: ## Update current user infos
 - DELETE /me/ — me_destroy: ## Delete current user > Payload Example: > > { > "confirm": "user__extra_details__uid", > } ### !!

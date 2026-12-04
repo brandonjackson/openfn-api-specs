@@ -9,10 +9,10 @@
   "completenessReason": null,
   "modifications": [],
   "upstream": {
-    "specUrl": "https://raw.githubusercontent.com/kobotoolbox/kpi/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/static/openapi/schema_v2.json",
+    "specUrl": "https://raw.githubusercontent.com/kobotoolbox/kpi/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/static/openapi/schema_v2.json",
     "format": "openapi-3.1",
-    "contentHash": "sha256:835fd5d4faac6f6510e7f7b4252c007e2d1b091b1a99ce00d2a7f700b47a7fcb",
-    "fetchedAt": "2026-11-02"
+    "contentHash": "sha256:f8e91c10fc4c80d448410ce0fcefece5144c1187b7ab244a38f16dede40d3460",
+    "fetchedAt": "2026-12-04"
   },
   "attempts": [
     {
@@ -23,18 +23,36 @@
     {
       "kind": "openapi",
       "url": "https://raw.githubusercontent.com/kobotoolbox/kpi/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/static/openapi/schema_v2.json",
-      "result": "used"
+      "result": "rejected",
+      "note": "Superseded 2026-12-04 by the b06a5e5cde capture: the committed schema had moved (ownership transfers, social-account provisioning and POST /logout added; the allauth account/email and password/change operations removed)."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://raw.githubusercontent.com/kobotoolbox/kpi/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/static/openapi/schema_v2.json",
+      "result": "used",
+      "note": "KPI HEAD on 2026-12-04; static/openapi/schema_v2.json as committed there, verbatim."
     }
   ],
   "verifiedAgainst": [
-    "openfn-mocker guide traffic"
+    "openfn-mocker guide traffic",
+    "vendor source (kpi views/serializers)"
   ],
   "sources": [
+    "https://raw.githubusercontent.com/kobotoolbox/kpi/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/static/openapi/schema_v2.json",
     "https://raw.githubusercontent.com/kobotoolbox/kpi/bcb83887a120c7ca85cedfa749bf7e994cc0a9e1/static/openapi/schema_v2.json",
     "https://kf.kobotoolbox.org/api/v2/schema/?format=json",
     "https://github.com/OpenFn/adaptors/tree/main/packages/kobotoolbox"
   ],
-  "capturedAt": "2026-11-02",
-  "lastCheckedAt": "2026-11-02",
-  "notes": "Complete, verbatim copy of the KoboToolbox KPI (/api/v2) OpenAPI 3.1 schema. Whole published API; no subsetting or renaming. Captured from the copy KPI commits at static/openapi/schema_v2.json (regenerated from the code by KPI's own generate_openapi_schema command and CI), pinned to commit bcb83887a1 (2026-11-02); the live endpoint kf.kobotoolbox.org/api/v2/schema/ serves the same generated document. This refresh resolves the annotation lag the 2026-07 capture had (settings.country, permissions, access_types, summary.*, deployed_versions.next/previous typed too narrowly), which openfn-mocker conformance runs had surfaced and verified against KPI's source."
+  "capturedAt": "2026-12-04",
+  "lastCheckedAt": "2026-12-04",
+  "notes": "Complete, verbatim copy of the KoboToolbox KPI (/api/v2) OpenAPI 3.1 schema. Whole published API; no subsetting or renaming. Captured from the copy KPI commits at static/openapi/schema_v2.json (regenerated from the code by KPI's own generate_openapi_schema command and CI), pinned to commit b06a5e5cde (2026-12-04; previously bcb83887a1, 2026-11-02); the live endpoint kf.kobotoolbox.org/api/v2/schema/ serves the same generated document. This refresh resolves the annotation lag the 2026-07 capture had (settings.country, permissions, access_types, summary.*, deployed_versions.next/previous typed too narrowly), which openfn-mocker conformance runs had surfaced and verified against KPI's source. Since 2026-12-04 supplement.json adds the one operation KPI serves but excludes from its own schema (PUT on an asset), so served operations are 278.",
+  "supplement": {
+    "file": "supplement.json",
+    "from": [
+      "https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/views/v2/asset.py",
+      "https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kobo/apps/audit_log/base_views.py",
+      "https://github.com/kobotoolbox/kpi/blob/b06a5e5cde3ae6f73da6755f397ddbc955c2a589/kpi/serializers/v2/asset.py"
+    ],
+    "note": "PUT /api/v2/assets/{uid_asset}/ (api_v2_assets_update). KPI serves it: AssetViewSet extends AuditLoggedModelViewSet, which mixes in DRF's UpdateModelMixin; but AssetViewSet declares update=extend_schema(exclude=True), so the generated schema_v2.json never contains it. openfn-mocker's kobotoolbox mock routes it (http.put) and its ledger reported it as unknown-operation. Request body AssetPutRequest is AssetSerializer non-partial: asset_type (ChoiceField over kpi/constants.py ASSET_TYPES) required, everything else optional. Responses copy the upstream PATCH operation's."
+  }
 }

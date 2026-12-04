@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index dhis2` — do not edit by hand -->
 
-base: http://play.im.dhis2.org/stable-2-43-2-1/ | auth: http/basic | 2575 operations in 182 resources
+base: http://play.im.dhis2.org/stable-2-43-2-1/ | auth: http/basic | 2609 operations in 186 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -937,6 +937,17 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/email/notification#sendEmailNotification — Email.sendEmailNotification
 - POST /api/email/test — Email.sendTestEmail
 
+## enrollments
+- GET /api/enrollments/ — LegacyEnrollment.getEnrollments: List enrollments (deprecated)
+- POST /api/enrollments/ — LegacyEnrollment.postEnrollments: Import enrollments (deprecated)
+- GET /api/enrollments/{id} — LegacyEnrollment.getEnrollment: Get an enrollment (deprecated)
+- PUT /api/enrollments/{id} — LegacyEnrollment.updateEnrollment: Update an enrollment (deprecated)
+- DELETE /api/enrollments/{id} — LegacyEnrollment.deleteEnrollment: Delete an enrollment (deprecated)
+- POST /api/enrollments/{id}/note — LegacyEnrollment.postEnrollmentNote: Add a note to an enrollment (deprecated)
+- PUT /api/enrollments/{id}/cancelled — LegacyEnrollment.cancelEnrollment: Cancel an enrollment (deprecated)
+- PUT /api/enrollments/{id}/completed — LegacyEnrollment.completeEnrollment: Complete an enrollment (deprecated)
+- PUT /api/enrollments/{id}/incompleted — LegacyEnrollment.re-openEnrollment: Re-open (mark incomplete) an enrollment (deprecated)
+
 ## eventFilters
 - GET /api/eventFilters/ — EventFilter.getObjectList: List all EventFilters
 - POST /api/eventFilters/ — EventFilter.postJsonObject
@@ -1014,6 +1025,19 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/eventVisualizations/{uid}/{property}/gist.csv — EventVisualization.getObjectPropertyGistAsCsv
 - POST /api/eventVisualizations/{uid}/{property}/{itemId} — EventVisualization.addCollectionItem
 - DELETE /api/eventVisualizations/{uid}/{property}/{itemId} — EventVisualization.deleteCollectionItem
+
+## events
+- GET /api/events/ — LegacyEvent.getEvents: List events (deprecated)
+- POST /api/events/ — LegacyEvent.postEvents: Import events (deprecated)
+- GET /api/events/query — LegacyEvent.queryEvents: Query events as a grid (deprecated)
+- GET /api/events/eventRows — LegacyEvent.getEventRows: List event rows (one row per event, attributes flattened) (deprecated)
+- GET /api/events/files — LegacyEvent.getEventDataValueFile: Download an event's file data value (deprecated)
+- GET /api/events/{uid} — LegacyEvent.getEvent: Get an event (deprecated)
+- PUT /api/events/{uid} — LegacyEvent.putEvent: Update an event (deprecated)
+- DELETE /api/events/{uid} — LegacyEvent.deleteEvent: Delete an event (deprecated)
+- POST /api/events/{uid}/note — LegacyEvent.postEventNote: Add a note to an event (deprecated)
+- PUT /api/events/{uid}/eventDate — LegacyEvent.putEventDate: Update an event's date (deprecated)
+- PUT /api/events/{uid}/{dataElementUid} — LegacyEvent.putEventDataValue: Update one data value of an event (deprecated)
 
 ## expressionDimensionItems
 - GET /api/expressionDimensionItems/ — ExpressionDimensionItem.getObjectList: List all ExpressionDimensionItems
@@ -2278,6 +2302,13 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/relationshipTypes/{uid}/{property}/{itemId} — RelationshipType.addCollectionItem
 - DELETE /api/relationshipTypes/{uid}/{property}/{itemId} — RelationshipType.deleteCollectionItem
 
+## relationships
+- GET /api/relationships/ — LegacyRelationship.getRelationships: List relationships of a TEI, enrollment or event (deprecated)
+- POST /api/relationships/ — LegacyRelationship.postRelationships: Import relationships (deprecated)
+- GET /api/relationships/{id} — LegacyRelationship.getRelationship: Get a relationship (deprecated)
+- PUT /api/relationships/{id} — LegacyRelationship.updateRelationship: Update a relationship (deprecated)
+- DELETE /api/relationships/{id} — LegacyRelationship.deleteRelationship: Delete a relationship (deprecated)
+
 ## relativePeriods
 - GET /api/relativePeriods/{relativePeriod} — RelativePeriods.getRelativePeriods
 
@@ -2640,6 +2671,17 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/trackedEntityInstanceFilters/{uid}/{property}/gist.csv — TrackedEntityFilter.getObjectPropertyGistAsCsv
 - POST /api/trackedEntityInstanceFilters/{uid}/{property}/{itemId} — TrackedEntityFilter.addCollectionItem
 - DELETE /api/trackedEntityInstanceFilters/{uid}/{property}/{itemId} — TrackedEntityFilter.deleteCollectionItem
+
+## trackedEntityInstances
+- GET /api/trackedEntityInstances/ — LegacyTrackedEntityInstance.getTrackedEntityInstances: List tracked entity instances (deprecated)
+- POST /api/trackedEntityInstances/ — LegacyTrackedEntityInstance.postTrackedEntityInstances: Import tracked entity instances (deprecated)
+- GET /api/trackedEntityInstances/query — LegacyTrackedEntityInstance.queryTrackedEntityInstances: Query tracked entity instances as a grid (deprecated)
+- GET /api/trackedEntityInstances/count — LegacyTrackedEntityInstance.getTrackedEntityInstanceCount: Count tracked entity instances (deprecated)
+- GET /api/trackedEntityInstances/{id} — LegacyTrackedEntityInstance.getTrackedEntityInstance: Get a tracked entity instance (deprecated)
+- PUT /api/trackedEntityInstances/{id} — LegacyTrackedEntityInstance.updateTrackedEntityInstance: Update a tracked entity instance (deprecated)
+- DELETE /api/trackedEntityInstances/{id} — LegacyTrackedEntityInstance.deleteTrackedEntityInstance: Delete a tracked entity instance (deprecated)
+- GET /api/trackedEntityInstances/{teiId}/{attributeId}/image — LegacyTrackedEntityInstance.getAttributeImage: Download a tracked entity attribute's image (deprecated)
+- GET /api/trackedEntityInstances/{teiId}/{attributeId}/file — LegacyTrackedEntityInstance.getAttributeFile: Download a tracked entity attribute's file (deprecated)
 
 ## trackedEntityTypes
 - GET /api/trackedEntityTypes/ — TrackedEntityType.getObjectList: List all TrackedEntityTypes
