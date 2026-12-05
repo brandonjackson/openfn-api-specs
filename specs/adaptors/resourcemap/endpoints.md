@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index resourcemap` — do not edit by hand -->
 
-base: https://resourcemap.instedd.org, https://{host} | auth: http/basic | 37 operations in 7 resources
+base: https://resourcemap.instedd.org, https://{host} | auth: http/basic | 51 operations in 9 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -21,10 +21,28 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/collections/{id}/sample_csv.csv — getCollectionSampleCsv: Download a sample CSV import template for a collection
 - GET /api/histogram/{field_id}.json — getFieldHistogram: Count sites bucketed by the values of one field
 
+## csd
+- POST /plugin/csd_api/collections/{collection_id}/csd_api/get_directory_modifications — getCsdDirectoryModifications: IHE CSD: facilities modified since a timestamp
+- POST /plugin/csd_api/collections/{collection_id}/csd_api/get_service_modifications — getCsdServiceModifications: IHE CSD: services modified since a timestamp
+
 ## fields
 - POST /api/collections/{collection_id}/layers/{layer_id}/fields.json — createLayerFields: Add fields to a layer
 - GET /api/collections/{collection_id}/fields.json — listCollectionFields: List the layers and fields visible to the caller
 - GET /api/collections/{collection_id}/fields/mapping.json — getFieldMapping: List every field's name, code and kind
+- GET /collections/{collection_id}/fields/{id}.json — getField: Fetch one field definition (legacy, marked obsolete on the wiki) (deprecated)
+- GET /collections/{collection_id}/fields/{id}/hierarchy.json — getFieldHierarchy: Fetch a hierarchy field's tree, or query it (legacy, marked obsolete on the wiki) (deprecated)
+
+## fred
+- GET /collections/{collection_id}/fred_api/v1/facilities.json — listFredFacilities: Query a collection's sites as FRED facilities
+- POST /collections/{collection_id}/fred_api/v1/facilities.json — createFredFacility: Create a site through the FRED API
+- GET /collections/{collection_id}/fred_api/v1/facilities/{id}.json — getFredFacility: Fetch one site as a FRED facility
+- PUT /collections/{collection_id}/fred_api/v1/facilities/{id}.json — updateFredFacility: Update a site through the FRED API
+- DELETE /collections/{collection_id}/fred_api/v1/facilities/{id}.json — deleteFredFacility: Delete a site through the FRED API
+- GET /plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities.json — listFredFacilitiesViaPlugin: Query a collection's sites as FRED facilities (plugin-mounted route)
+- POST /plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities.json — createFredFacilityViaPlugin: Create a site through the FRED API (plugin-mounted route)
+- GET /plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities/{id}.json — getFredFacilityViaPlugin: Fetch one site as a FRED facility (plugin-mounted route)
+- PUT /plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities/{id}.json — updateFredFacilityViaPlugin: Update a site through the FRED API (plugin-mounted route)
+- DELETE /plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities/{id}.json — deleteFredFacilityViaPlugin: Delete a site through the FRED API (plugin-mounted route)
 
 ## layers
 - GET /api/collections/{collection_id}/layers.json — listCollectionLayers: List a collection's layers and their field definitions
