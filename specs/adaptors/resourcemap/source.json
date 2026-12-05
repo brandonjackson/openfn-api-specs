@@ -47,10 +47,22 @@
       "url": "https://github.com/instedd/resourcemap/blob/master/config/routes.rb",
       "result": "used",
       "note": "Rails routes file used as the authoritative inventory of the api namespace, including endpoints the wiki omits (collection create/delete, sample_csv, fields, histogram, invitable users, tokens)."
+    },
+    {
+      "kind": "docs",
+      "url": "https://github.com/instedd/resourcemap/wiki",
+      "result": "used",
+      "note": "2026-12-05: cloned the vendor wiki (resourcemap.wiki.git). Besides REST_API it documents three more machine surfaces the spec lacked: the Facility Registry (FRED) API v1 per collection (Using-the-Facility-Registry-API-in-ResourceMap), the IHE CSD SOAP endpoint (IHE-CSD) and the legacy single-field / hierarchy metadata routes (API for Metadata queries, marked obsolete). Routes and shapes were taken from config/routes.rb, plugins/fred_api, plugins/csd_api and FieldsController."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://resourcemap.instedd.org/api/openapi.json",
+      "result": "not-found",
+      "note": "2026-12-05 re-probe: still 404. instedd/resourcemap master is still c5dcff36 (2024-02-27), so the /api route table is unchanged."
     }
   ],
 
-  "verifiedAgainst": ["ast.json", "adaptor-source", "vendor-source"],
+  "verifiedAgainst": ["ast.json", "adaptor-source", "vendor-source", "vendor-docs"],
 
   "modifications": [],
 
@@ -63,11 +75,19 @@
     "https://github.com/instedd/resourcemap/blob/master/app/helpers/api/geo_json_helper.rb",
     "https://github.com/instedd/resourcemap/blob/master/app/serializers/api/collection_serializer.rb",
     "https://github.com/instedd/resourcemap/blob/master/db/schema.rb",
-    "https://cdn.jsdelivr.net/npm/@openfn/language-resourcemap/dist/index.cjs"
+    "https://cdn.jsdelivr.net/npm/@openfn/language-resourcemap/dist/index.cjs",
+    "https://github.com/instedd/resourcemap/wiki/Using-the-Facility-Registry-API-in-ResourceMap",
+    "https://github.com/instedd/resourcemap/wiki/IHE-CSD",
+    "https://github.com/instedd/resourcemap/wiki/API-for-Metadata-queries",
+    "https://github.com/instedd/resourcemap/wiki/Changes-Feed",
+    "https://github.com/instedd/resourcemap/blob/master/plugins/fred_api/controllers/fred_api_controller.rb",
+    "https://github.com/instedd/resourcemap/blob/master/plugins/fred_api/plugin.rb",
+    "https://github.com/instedd/resourcemap/blob/master/plugins/csd_api/controllers/csd_api_controller.rb",
+    "https://github.com/instedd/resourcemap/blob/master/app/controllers/fields_controller.rb"
   ],
 
-  "capturedAt": "2026-09-13",
-  "lastCheckedAt": "2026-09-13",
+  "capturedAt": "2026-12-05",
+  "lastCheckedAt": "2026-12-05",
 
-  "notes": "InSTEDD Resource Map maps facilities and resources as sites grouped into collections; each collection defines its own layers of fields, and layer membership is also the unit of read/write permission. No machine spec exists, so this OpenAPI 3.0.3 document was authored from the vendor's REST_API wiki plus the Rails source of the open-source app - config/routes.rb for the exact routes and format suffixes, the api controllers and Api::JsonHelper/Api::GeoJsonHelper for the response envelopes, db/schema.rb and Api::CollectionSerializer for field names and types. 'Full' means the whole /api namespace: 37 operations over 30 paths (collections, sites and their histories, layers, fields, memberships, the activity feed and API tokens), up from 13. Routes carry a format suffix, so .json paths are modelled as such, with the .csv and .rss representations the server actually renders documented alongside. Two shapes of site are returned and both are modelled: Site is the query-API projection (id, name, createdAt/updatedAt, lat/long, properties) and SiteRecord is the raw record returned by the write endpoints (collection_id, lat/lng, uuid, version, location_mode). Known gaps: property values are keyed by field code in query responses and by internal es_code in write responses, so property shapes stay open; POST /api/collections/:collection_id/memberships/:id/set_layer_access.json is documented on the wiki and implemented in the controller but is not declared in the current routes.rb, so its availability is deployment-specific; and the GeoRSS/CSV representations are described rather than schematised. Conformance notes against the OpenFn mocker: the mock serves GET /api/collections/:id/sites.json, which is not a Resource Map route - the api namespace declares only POST on that member path, and the equivalent read is GET /api/collections/:id.json, which returns { name, count, totalPages, sites }. The mock also answers submitSite with 201 where Api::SitesController#create renders status 200. Both are mock defects, not spec gaps, and were left uncovered rather than invented into the spec."
+  "notes": "InSTEDD Resource Map maps facilities and resources as sites grouped into collections; each collection defines its own layers of fields, and layer membership is also the unit of read/write permission. No machine spec exists, so this OpenAPI 3.0.3 document was authored from the vendor's REST_API wiki plus the Rails source of the open-source app - config/routes.rb for the exact routes and format suffixes, the api controllers and Api::JsonHelper/Api::GeoJsonHelper for the response envelopes, db/schema.rb and Api::CollectionSerializer for field names and types. 'Full' means the whole /api namespace plus the other machine APIs the vendor documents on its wiki: 51 operations over 38 paths. The /api namespace is 37 operations (collections, sites and their histories, layers, fields, memberships, the activity feed and API tokens). Added 2026-12-05 from the wiki and the plugin source: the Facility Registry (FRED) API v1, five operations at the wiki-documented /collections/{collection_id}/fred_api/v1/facilities(.json) and five more at the same routes mounted under /plugin/fred_api (FredFacility uses FRED's own field names: coordinates as [lng, lat], identifiers as {agency, context, id}, extended properties keyed by field code; the list body is { facilities } with offset/limit paging and no metadata); the two IHE CSD SOAP queries under /plugin/csd_api (text/xml in and out, so no data objects); and the legacy GET /collections/{collection_id}/fields/{id}.json and .../hierarchy.json web routes, marked deprecated because the wiki lists them as obsolete. Other web-UI routes (import wizard, snapshots, gateways, thresholds, reminders) are not documented as API and are left out. Routes carry a format suffix, so .json paths are modelled as such, with the .csv and .rss representations the server actually renders documented alongside. Two shapes of site are returned and both are modelled: Site is the query-API projection (id, name, createdAt/updatedAt, lat/long, properties) and SiteRecord is the raw record returned by the write endpoints (collection_id, lat/lng, uuid, version, location_mode). Known gaps: property values are keyed by field code in query responses and by internal es_code in write responses, so property shapes stay open; POST /api/collections/:collection_id/memberships/:id/set_layer_access.json is documented on the wiki and implemented in the controller but is not declared in the current routes.rb, so its availability is deployment-specific; and the GeoRSS/CSV representations are described rather than schematised. Conformance notes against the OpenFn mocker: the mock serves GET /api/collections/:id/sites.json, which is not a Resource Map route - the api namespace declares only POST on that member path, and the equivalent read is GET /api/collections/:id.json, which returns { name, count, totalPages, sites }. The mock also answers submitSite with 201 where Api::SitesController#create renders status 200. Both are mock defects, not spec gaps, and were left uncovered rather than invented into the spec."
 }

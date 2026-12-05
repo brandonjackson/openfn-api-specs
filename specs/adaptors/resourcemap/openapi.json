@@ -3,7 +3,7 @@
   "info": {
     "title": "InSTEDD Resource Map REST API",
     "version": "1.0",
-    "description": "Resource Map (InSTEDD) maps facilities and resources as *sites* grouped into *collections*; each collection defines its own *layers* of *fields*, and layer membership is also the unit of read/write permission. This document covers the whole `/api` surface of the open-source Rails application. Routes carry a format suffix (`.json`, and `.rss`/`.csv` where the server renders them). The OpenFn resourcemap adaptor reaches this API over HTTP Basic auth; its one named operation, `submitSite`, posts to `/api/collections/{id}/sites.json`, and its inherited generic builders can reach every other endpoint here.",
+    "description": "Resource Map (InSTEDD) maps facilities and resources as *sites* grouped into *collections*; each collection defines its own *layers* of *fields*, and layer membership is also the unit of read/write permission. This document covers the whole `/api` surface of the open-source Rails application, plus the other machine APIs the vendor documents on its wiki: the Facility Registry (FRED) API v1 and the IHE CSD SOAP endpoint, both exposed per collection by bundled plugins, and the legacy field-metadata routes. Routes carry a format suffix (`.json`, and `.rss`/`.csv` where the server renders them). The OpenFn resourcemap adaptor reaches this API over HTTP Basic auth; its one named operation, `submitSite`, posts to `/api/collections/{id}/sites.json`, and its inherited generic builders can reach every other endpoint here.",
     "x-openfn-adaptor": "resourcemap",
     "contact": {
       "name": "InSTEDD Resource Map",
@@ -62,6 +62,14 @@
     {
       "name": "tokens",
       "description": "API authentication tokens."
+    },
+    {
+      "name": "fred",
+      "description": "Facility Registry (FRED) API v1, served per collection by the fred_api plugin."
+    },
+    {
+      "name": "csd",
+      "description": "IHE Care Services Directory (CSD) SOAP endpoint, served per collection by the csd_api plugin."
     }
   ],
   "paths": {
@@ -2764,6 +2772,1269 @@
           }
         }
       }
+    },
+    "/collections/{collection_id}/fred_api/v1/facilities.json": {
+      "get": {
+        "operationId": "listFredFacilities",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Query a collection's sites as FRED facilities",
+        "description": "Facility Registry API v1 `GET /facilities`, scoped to one collection. Any other query parameter filters by extended property (an optional `properties.` prefix is stripped). Requires collection-admin rights. A `.xml` suffix returns the same result as FRED XML.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Number of facilities to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "25"
+            },
+            "description": "Page size, or `off` for no limit."
+          },
+          {
+            "name": "sortAsc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort ascending by this property (one field only)."
+          },
+          {
+            "name": "sortDesc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort descending by this property (one field only)."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Projection, e.g. `name,id,properties:numBeds`."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uuid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "coordinates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "[lng, lat]; matches facilities within 1 km."
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`false` always returns no facilities (every facility is active)."
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only facilities updated since this timestamp."
+          },
+          {
+            "name": "identifiers.id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "identifiers.agency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "identifiers.context",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching facilities.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacilityList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createFredFacility",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Create a site through the FRED API",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FredFacilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; `Location` points at the new facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicated facility: UUID already taken in this collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/fred_api/v1/facilities/{id}.json": {
+      "get": {
+        "operationId": "getFredFacility",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Fetch one site as a FRED facility",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The site does not belong to the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateFredFacility",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Update a site through the FRED API",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FredFacilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The site does not belong to the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFredFacility",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Delete a site through the FRED API",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted (see FredDeleteResult for the not-in-collection quirk).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredDeleteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities.json": {
+      "get": {
+        "operationId": "listFredFacilitiesViaPlugin",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Query a collection's sites as FRED facilities (plugin-mounted route)",
+        "description": "Facility Registry API v1 `GET /facilities`, scoped to one collection. Any other query parameter filters by extended property (an optional `properties.` prefix is stripped). Requires collection-admin rights. A `.xml` suffix returns the same result as FRED XML.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Number of facilities to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "25"
+            },
+            "description": "Page size, or `off` for no limit."
+          },
+          {
+            "name": "sortAsc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort ascending by this property (one field only)."
+          },
+          {
+            "name": "sortDesc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort descending by this property (one field only)."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Projection, e.g. `name,id,properties:numBeds`."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uuid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "coordinates",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "[lng, lat]; matches facilities within 1 km."
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`false` always returns no facilities (every facility is active)."
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only facilities updated since this timestamp."
+          },
+          {
+            "name": "identifiers.id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "identifiers.agency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "identifiers.context",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching facilities.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacilityList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createFredFacilityViaPlugin",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Create a site through the FRED API (plugin-mounted route)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FredFacilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; `Location` points at the new facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicated facility: UUID already taken in this collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugin/fred_api/collections/{collection_id}/fred_api/v1/facilities/{id}.json": {
+      "get": {
+        "operationId": "getFredFacilityViaPlugin",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Fetch one site as a FRED facility (plugin-mounted route)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The site does not belong to the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateFredFacilityViaPlugin",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Update a site through the FRED API (plugin-mounted route)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FredFacilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated facility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredFacility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The site does not belong to the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFredFacilityViaPlugin",
+        "tags": [
+          "fred"
+        ],
+        "summary": "Delete a site through the FRED API (plugin-mounted route)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Site (facility) id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted (see FredDeleteResult for the not-in-collection quirk).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredDeleteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or record invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FredError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugin/csd_api/collections/{collection_id}/csd_api/get_directory_modifications": {
+      "post": {
+        "operationId": "getCsdDirectoryModifications",
+        "tags": [
+          "csd"
+        ],
+        "summary": "IHE CSD: facilities modified since a timestamp",
+        "description": "Care Services Directory 'Query for Updated Services' (IHE ITI CSD 3.74.4.1) for one collection. Resource Map acts as a facility directory; fields are mapped to the CSD facility schema through field metadata (CSDType, CSDAddress, ...). Documented on the vendor wiki page IHE-CSD.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "SOAP 1.2 envelope with a WS-Addressing `MessageID` header and a `csd:lastModified` timestamp in the body.",
+          "content": {
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SOAP response envelope (text/xml) listing every entity created, modified or deleted since `lastModified`.",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SOAP fault (text/xml).",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plugin/csd_api/collections/{collection_id}/csd_api/get_service_modifications": {
+      "post": {
+        "operationId": "getCsdServiceModifications",
+        "tags": [
+          "csd"
+        ],
+        "summary": "IHE CSD: services modified since a timestamp",
+        "description": "CSD service-directory variant of the same SOAP query (CsdApiController#get_service_modifications). Declared in the csd_api plugin's routes; not described on the wiki.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "SOAP 1.2 envelope with a WS-Addressing `MessageID` header and a `csd:lastModified` timestamp in the body.",
+          "content": {
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SOAP response envelope (text/xml) listing every entity created, modified or deleted since `lastModified`.",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SOAP fault (text/xml).",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/fields/{id}.json": {
+      "get": {
+        "operationId": "getField",
+        "tags": [
+          "fields"
+        ],
+        "deprecated": true,
+        "summary": "Fetch one field definition (legacy, marked obsolete on the wiki)",
+        "description": "Web-app route (FieldsController#show) that the vendor's 'API for Metadata queries' wiki page lists under 'Single field - OBSOLETE'. Requires collection-admin rights. An optional locale segment may precede the path.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Field id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Field"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/fields/{id}/hierarchy.json": {
+      "get": {
+        "operationId": "getFieldHierarchy",
+        "tags": [
+          "fields"
+        ],
+        "deprecated": true,
+        "summary": "Fetch a hierarchy field's tree, or query it (legacy, marked obsolete on the wiki)",
+        "description": "FieldsController#hierarchy. With no query parameters returns the field definition including its hierarchy config. With `under` returns the list of node ids below that node; with `under` and `node` returns whether `node` is below `under` (a bare boolean); with `node` and `type` returns the node's ascendants of that type. A `.csv` suffix exports the hierarchy as CSV. Non-hierarchy fields and unknown nodes answer 422.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/collectionId"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Field id."
+          },
+          {
+            "name": "under",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Node id to list descendants of."
+          },
+          {
+            "name": "node",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Node id to test (with `under`) or to find ascendants of (with `type`)."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ascendant type to return (with `node`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The field, a list of node ids, or a boolean, depending on the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Field"
+                    },
+                    {
+                      "type": "array",
+                      "items": {}
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an admin of the collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not a hierarchy field, or invalid node.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3827,6 +5098,141 @@
           },
           "error_object": {
             "description": "Validation details, when available."
+          }
+        }
+      },
+      "FredIdentifier": {
+        "type": "object",
+        "description": "A facility identifier: the value of one identifier-kind field, with the agency and context configured on that field.",
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "FredFacility": {
+        "type": "object",
+        "description": "A Resource Map site rendered in the Facility Registry (FRED) API v1 format (FredApiController#fred_facility_format_from_ES). Extended properties are keyed by field code.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[longitude, latitude]. Absent when the site has no location."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Always true: Resource Map has no logical deletion."
+          },
+          "href": {
+            "type": "string",
+            "description": "URL of this facility in the FRED API."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FredIdentifier"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Extended properties keyed by field code."
+          }
+        }
+      },
+      "FredFacilityList": {
+        "type": "object",
+        "description": "FRED API facility query result. Paged with `offset`/`limit` query parameters; the body carries no pagination metadata.",
+        "properties": {
+          "facilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FredFacility"
+            }
+          }
+        }
+      },
+      "FredFacilityInput": {
+        "type": "object",
+        "description": "Facility body for create/update. `id`, `url`, `createdAt` and `updatedAt` (and `uuid` on update) are rejected with 400; `active` is ignored. Every `properties` key and every identifier's agency/context pair must match a field in the collection, or the request is rejected with 400.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Accepted on create only."
+          },
+          "coordinates": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[longitude, latitude]."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FredIdentifier"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Extended properties keyed by field code."
+          }
+        }
+      },
+      "FredDeleteResult": {
+        "type": "object",
+        "description": "Body of a FRED delete. Note that deleting a site that is not in the collection also answers HTTP 200, with code \"404 Not Found\" in the body.",
+        "properties": {
+          "code": {
+            "description": "200 on success, or the string \"404 Not Found\"."
+          },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "FredError": {
+        "type": "object",
+        "description": "FRED API error body. `code` is a number (401, 403) or a string such as \"400 Record Invalid\", \"404 Not Found\", \"409 Conflict\".",
+        "properties": {
+          "code": {
+            "description": "HTTP status as a number or a descriptive string."
+          },
+          "message": {
+            "type": "string"
           }
         }
       }

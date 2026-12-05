@@ -2,9 +2,15 @@
 
 <!-- derived from openapi.json by `pnpm specs index opencrvs` — do not edit by hand -->
 
-base: https://{service}.{domain} | auth: http/bearer | 24 operations in 11 resources
+base: https://{service}.{domain} | auth: http/bearer | 31 operations in 12 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
+
+## Administrative areas
+- GET /api/events/administrative-areas — administrativeAreas-list: List administrative areas
+- POST /api/events/administrative-areas — administrativeAreas-create: Create an administrative area
+- PUT /api/events/administrative-areas/{id} — administrativeAreas-update: Update an administrative area
+- DELETE /api/events/administrative-areas/{id}/versions/{versionId} — administrativeAreas-withdrawVersion: Withdraw a pending administrative area version
 
 ## Attachments
 - POST /api/events/attachments — attachments-upload: Upload a file attachment
@@ -45,6 +51,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Locations
 - GET /api/events/locations — locations-list: List locations
+- POST /api/events/locations — locations-create: Create a location
+- PUT /api/events/locations/{id} — locations-update: Update a location
+- DELETE /api/events/locations/{id}/versions/{versionId} — locations-withdrawVersion: Withdraw a pending location version
 
 ## Notification
 - POST /notification — createEventNotification: Submit a FHIR birth or death notification bundle
