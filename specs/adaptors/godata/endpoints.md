@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index godata` — do not edit by hand -->
 
-base: https://{host}/api, http://localhost:3000/api | auth: apiKey (query access_token), apiKey (header Authorization) | 507 operations in 30 resources
+base: https://{host}/api, http://localhost:3000/api | auth: apiKey (query access_token), apiKey (header Authorization) | 508 operations in 31 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -501,6 +501,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## security-questions
 - GET /security-questions — getQuestions: Return Security Questions
+
+## status
+- GET /status — getServerStatus: Get server status.
 
 ## sync
 - POST /sync — sync: Synchronize the instance with upstream servers

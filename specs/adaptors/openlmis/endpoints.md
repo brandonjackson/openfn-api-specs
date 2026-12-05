@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openlmis` — do not edit by hand -->
 
-base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 456 operations in 87 resources
+base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 461 operations in 87 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -21,7 +21,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /availableRequisitionColumns — getAvailableRequisitionColumns: Get page of Available Requisition Columns.
 
 ## bottomUpQuantifications
-- GET /bottomUpQuantifications — getBottomUpQuantifications: Get all bottom-up quantifications that match the given parameters.
+- GET /bottomUpQuantifications — getBottomUpQuantifications: Get the bottom-up quantifications that match the given parameters, among those of the programs and facilities the user …
 - GET /bottomUpQuantifications/{id} — getBottomUpQuantificationsById: Get chosen bottom-up quantification.
 - PUT /bottomUpQuantifications/{id} — updateBottomUpQuantificationsById: Update existing bottom-up quantification. Do not change invariants – id, createdDate, facilityId, + programId, process…
 - DELETE /bottomUpQuantifications/{id} — deleteBottomUpQuantificationsById: Completely removes bottom-up quantification. This action is not recoverable.
@@ -33,7 +33,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /bottomUpQuantifications/{id}/approve — createBottomUpQuantificationsApprove: Approve existing bottom-up quantification.
 - POST /bottomUpQuantifications/{id}/submit — createBottomUpQuantificationsSubmit: Submit bottomUpQuantification
 - POST /bottomUpQuantifications/prepare — createBottomUpQuantificationsPrepare: Prepare bottom-up quantification.
-- POST /bottomUpQuantifications/finalApprove — createBottomUpQuantificationsFinalApprove: Final approve bottomUpQuantification
+- POST /bottomUpQuantifications/finalApprove — createBottomUpQuantificationsFinalApprove: Final approve bottomUpQuantifications. Nothing is approved unless the user may approve every one of them.
+- GET /bottomUpQuantifications/forApproval — getBottomUpQuantificationsForApproval: Get bottom-up quantifications of the given program that wait for approval at the user's supervisory nodes.
 - GET /bottomUpQuantifications/approveFacilityForecastingStats — getBottomUpQuantificationsApproveFacilityForecastingStats: Get statistics for approve facility forecasting. This includes the number of all facilities, the number and percentage…
 - GET /bottomUpQuantifications/forFinalApproval — getBottomUpQuantificationsForFinalApproval: Get bottom-up quantifications to be approved by NQT.
 - GET /bottomUpQuantifications/supervisedGeographicZones — getBottomUpQuantificationsSupervisedGeographicZones: Get geographic zones supervised by current user.
@@ -188,7 +189,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /lots/{id}/auditLog — getLotsAuditLog: Returns all or part of the resource's audit log
 
 ## notifications
-- GET /notifications — getNotifications: Get notifications.
+- GET /notifications — getNotifications: Get notifications. A user without the USERS_MANAGE right gets only their own notifications, so must pass their own id a…
 - POST /notifications — createNotifications: Send a notification to the given user with provided messages.
 
 ## oauth
@@ -347,7 +348,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /reports/templates/fulfillment/{id} — getReportsTemplatesFulfillmentById: Get chosen template.
 - PUT /reports/templates/fulfillment/{id} — updateReportsTemplatesFulfillmentById: Update existing template.
 - DELETE /reports/templates/fulfillment/{id} — deleteReportsTemplatesFulfillmentById: Delete chosen template.
-- POST /reports/generate — createReportsGenerate: Generates a Jasper report using a provided JSON data source and template payload.
+- POST /reports/generate — createReportsGenerate: Generates a Jasper report using a provided JSON data source and template payload. The payload contains a pre-compiled, …
 - GET /reports/requisitions/{id}/print — getReportsRequisitionsPrint: Print requisition to a pdf file.
 - GET /reports/districts — getReportsDistricts: Get all districts.
 - GET /reports/programs — getReportsPrograms: Get all programs.
@@ -540,7 +541,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /supervisoryNodes/{id} — getSupervisoryNodesById: Get chosen supervisoryNode.
 - PUT /supervisoryNodes/{id} — updateSupervisoryNodesById: Update existing supervisoryNode.
 - DELETE /supervisoryNodes/{id} — deleteSupervisoryNodesById: [AVOID USING] Completely removes supervisory node. This action is not recoverable.
-- GET /supervisoryNodes/{id}/supervisingUsers — getSupervisoryNodesSupervisingUsers: Get supervising users based on the provided parameters.
+- GET /supervisoryNodes/{id}/supervisingUsers — getSupervisoryNodesSupervisingUsers: Get supervising users based on the provided parameters. Inactive users are never returned.
 - GET /supervisoryNodes/{id}/facilities — getSupervisoryNodesFacilities: Get supervising facilities based on the provided parameters.
 - GET /supervisoryNodes/{id}/auditLog — getSupervisoryNodesAuditLog: Returns all or part of the resource's audit log
 
@@ -586,6 +587,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /userContactDetails/{id}/verifications — getUserContactDetailsVerifications: Get pending verification for a user.
 - POST /userContactDetails/{id}/verifications — createUserContactDetailsVerifications: Resend verification for the current user.
 - GET /userContactDetails/{id}/verifications/{token} — getUserContactDetailsVerificationsByToken: Verifies the given email address
+- DELETE /userContactDetails/batch — deleteUserContactDetailsBatch: Delete contact details and email verification tokens of the users with the given ids. Requires the USERS_MANAGE right o…
 
 ## users
 - GET /users — getUsers: Retrieve all users in the system or search users, matching all parameters specified. Returns paginated user list. For …
@@ -601,7 +603,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /users/{userId}/facilities — getUsersFacilities: Gets all supervision facilities associated with a user. To determine which facilities work with which right and progra…
 - GET /users/{id}/auditLog — getUsersAuditLog: Returns all or part of the resource's audit log
 - POST /users/search — searchUsers: Search users, matching all parameters specified. Search parameters are passed in the request body, in JSON format. The…
-- GET /users/rightSearch — getUsersRightSearch: Search users that have the given right assigned. This searches for users with role assignments matching all the parame…
+- GET /users/rightSearch — getUsersRightSearch: Search users that have the given right assigned. This searches for users with role assignments matching all the paramet…
 - POST /users/auth — createUsersAuth: Save user.
 - GET /users/auth/{id} — getUsersAuthById: Get a user by the given ID value.
 - POST /users/auth/passwordReset — createUsersAuthPasswordReset: Reset user's password.
@@ -610,6 +612,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /users/auth/passwordResetToken — createUsersAuthPasswordResetToken: Create token which can be used to change user's password.
 - POST /users/auth/logout — createUsersAuthLogout: Logout user.
 - POST /users/auth/unlock — createUsersAuthUnlock: Bulk-unlocks the given users. For each user the lockout flag is cleared and the failed-attempt counter is reset, in it…
+- GET /users/auth/batch — getUsersAuthBatch: Get auth details of all users. Requires the USERS_MANAGE right or a service token. WARNING: For security reasons the re…
+- POST /users/auth/batch — createUsersAuthBatch: Create or update auth details of the given users. Requires the USERS_MANAGE right or a service token.
+- DELETE /users/auth/batch — deleteUsersAuthBatch: Delete auth details of the given users. Requires the USERS_MANAGE right or a service token.
 - GET /users/search/findOneByUsername — getUsersSearchFindOneByUsername: Find User by username.
 - GET /users/{id}/subscriptions — getUsersSubscriptions: Get user subscriptions.
 - POST /users/{id}/subscriptions — createUsersSubscriptions: Create user subscriptions.
