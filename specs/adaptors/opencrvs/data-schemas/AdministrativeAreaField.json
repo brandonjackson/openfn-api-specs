@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "opencrvs",
   "x-source": {
     "openapi": "#/components/schemas/AdministrativeAreaField",
-    "capturedAt": "2026-09-13"
+    "capturedAt": "2026-12-05"
   },
   "type": "object",
   "properties": {
@@ -110,9 +110,16 @@
       }
     },
     "secured": {
-      "description": "Indicates whether the field is secured. Secured fields are not indexed for search and are only visible when explicitly assigned.",
+      "description": "Indicates whether the field is secured, either always (boolean) or conditionally, evaluated against the event (a JSONSchema conditional, e.g. flag('sealed')). Secured fields are not indexed for search and are only visible when explicitly assigned.",
       "default": false,
-      "type": "boolean"
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "Conditional.json"
+        }
+      ]
     },
     "placeholder": {
       "$ref": "TranslationConfigOutput.json"
@@ -331,6 +338,7 @@
                         "record.edit",
                         "record.reject",
                         "record.archive",
+                        "record.unarchive",
                         "record.review-duplicates",
                         "record.register",
                         "record.print-certified-copies",
@@ -338,20 +346,22 @@
                         "record.correct",
                         "record.unassign-others",
                         "record.custom-action",
+                        "record.action.accept",
+                        "record.action.reject",
                         "bypassratelimit",
                         "record.reindex",
                         "user.data-seeding",
                         "integration.create",
+                        "integration.audit.read",
                         "record.import",
                         "config.update-all",
+                        "location.edit",
                         "attachment.upload",
                         "profile.electronic-signature",
                         "user.read-only-my-audit",
                         "performance.read",
                         "performance.read-dashboards",
                         "performance.vital-statistics-export",
-                        "record.confirm-registration",
-                        "record.reject-registration",
                         "workqueue",
                         "dashboard.view"
                       ]
@@ -361,10 +371,16 @@
                       "enum": [
                         "event",
                         "placeOfEvent",
+                        "createdBy",
+                        "createdIn",
+                        "notifiedIn",
+                        "notifiedBy",
                         "declaredIn",
                         "declaredBy",
+                        "status",
                         "registeredIn",
                         "registeredBy",
+                        "flags",
                         "accessLevel",
                         "role",
                         "ids"
@@ -384,6 +400,14 @@
             "$jurisdiction"
           ],
           "additionalProperties": false
+        },
+        "activeOnly": {
+          "description": "Offer only locations that are active at the resolved anchor date (today, or the date of event when anchorToDateOfEvent is set); inactive or not-yet-effective versions are excluded.",
+          "type": "boolean"
+        },
+        "anchorToDateOfEvent": {
+          "description": "Resolve selectable/displayed versions against the event's date of event (falling back to the record's creation date when empty) instead of today. Does not by itself exclude inactive versions; combine with activeOnly for that.",
+          "type": "boolean"
         }
       },
       "required": [
