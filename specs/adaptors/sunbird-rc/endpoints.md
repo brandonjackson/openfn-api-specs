@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index sunbird-rc` — do not edit by hand -->
 
-base: https://sunbirdrc.dev/api/v1, https://{registryHost} | auth: apiKey (header Token) | 70 operations in 14 resources
+base: https://sunbirdrc.dev/api/v1, https://{registryHost} | auth: apiKey (header Token) | 101 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -11,6 +11,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /credential-schema — createCredentialSchema: Create credential schema
 - GET /credential-schema/{id} — getCredentialSchema: Get credential schema by id
 - PUT /credential-schema/{id} — updateCredentialSchema: Update credential schema by id
+- GET /credential-schema/oid4vci-configs — getOid4vciSchemaConfigs: List published schemas opted into OID4VCI
+- GET /credential-schema/{id}/{ver} — getCredentialSchemaByIdAndVersion: Get one version of a credential schema
+- PUT /credential-schema/{id}/{ver} — updateCredentialSchemaVersion: Update one version of a credential schema
+- PUT /credential-schema/deprecate/{id}/{ver} — deprecateCredentialSchema: Deprecate a credential schema version
+- PUT /credential-schema/revoke/{id}/{ver} — revokeCredentialSchema: Revoke a credential schema version
+- PUT /credential-schema/publish/{id}/{ver} — publishCredentialSchema: Publish a credential schema version
 
 ## Health
 - GET /health — AppController_checkHealth
@@ -18,12 +24,33 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## Identity
 - POST /did/generate — DidController_generateDID: Generate a new DID
 - GET /did/resolve/{id} — DidController_resolveDID: Resolve a DID ID
+- GET /.well-known/jwks.json — WellKnownController_getJwks: Public JWKS for all DIDs holding JWK verification methods
+- GET /{id}/did.json — DidController_resolveWebDID: Resolve a did:web DID document
 
 ## Issuing
 - POST /credentials/issue — credentialIssue: Credential claim API
 - GET /credentials/{id} — getCredentialsById: Get credentials by id
 - DELETE /credentials/{id} — revokeCredentialsById: Revoke credentials by id
 - POST /credentials/search — searchCredentials: Search credentials by issuer and subject
+- GET /credentials — getCredentialsByTags: List credentials by tags
+
+## OID4VCI
+- POST /oid4vc/offer — oid4vcCreateOffer: Create a credential offer
+- GET /oid4vc/offer/{id} — oid4vcGetOffer: Dereference a credential offer
+- POST /oid4vc/token — oid4vcToken: Token endpoint (pre-authorized_code grant)
+- POST /oid4vc/nonce — oid4vcNonce: Issue a single-use c_nonce
+- POST /oid4vc/credential — oid4vcCredential: Credential endpoint
+- POST /oid4vc/deferred — oid4vcDeferred: Deferred credential endpoint
+- POST /oid4vc/notification — oid4vcNotification: Wallet notification
+- GET /.well-known/openid-credential-issuer — oid4vcIssuerMetadata: OID4VCI issuer metadata
+- GET /.well-known/openid-configuration — oid4vcAuthorizationServerMetadata: OAuth 2.0 authorization-server metadata
+- GET /oid4vc-jwks.json — oid4vcJwks: Public JWKS of the OID4VC issuer
+
+## OID4VP
+- POST /vp/request — oid4vpCreateRequest: Create a presentation request (DCQL)
+- GET /vp/request-object/{id} — oid4vpGetRequestObject: Fetch a presentation request object
+- POST /vp/response — oid4vpSubmitResponse: Submit a VP token (direct_post)
+- GET /vp/status/{id} — oid4vpGetStatus: Poll a presentation's verification result
 
 ## Registry
 - GET /api/v1/{entityName} — registryListOwnEntities: List the caller's records
@@ -96,10 +123,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Revocation
 - GET /credentials/revocation-list — Complete list of revoked credentials (Need to be discussed)
+- GET /credentials/status-list/{id} — getStatusListCredential: Get a status-list credential
 
 ## Utils
 - POST /utils/sign — VcController_sign: Sign an unsigned VC
 - POST /utils/verify — VcController_verify: Verify a signed VC
+- POST /utils/sign-jwt — VcController_signJwt: Sign a payload as a compact JWS/JWT (ES256)
+- POST /utils/verify-jwt — VcController_verifyJwt: Verify a compact JWS/JWT against a DID document
+- POST /utils/sign-sd-jwt — VcController_signSdJwt: Sign an SD-JWT with selectively disclosable claims
+- POST /utils/verify-sd-jwt — VcController_verifySdJwt: Verify an SD-JWT and reconstruct disclosed claims
+- POST /utils/sign-mdoc — VcController_signMdoc: Sign an mso_mdoc (ISO/IEC 18013-5) credential
+- POST /utils/verify-mdoc — VcController_verifyMdoc: Verify a standalone mso_mdoc credential
 
 ## Verifying
 - GET /credentials/{id}/verify — Verifies a verifiableCredential and returns a verificationResult in the response body.
+- POST /credentials/verify — verifyCredential: Verify a credential passed in the body

@@ -83,6 +83,14 @@
     {
       "name": "Registry (legacy)",
       "description": "Sunbird RC registry service (authored from the registry's Spring controllers)"
+    },
+    {
+      "name": "OID4VCI",
+      "description": "OpenID for Verifiable Credential Issuance (oid4vc-service: issuer metadata, offers, token, credential)"
+    },
+    {
+      "name": "OID4VP",
+      "description": "OpenID for Verifiable Presentations (oid4vc-service: verifier requests and wallet responses)"
     }
   ],
   "paths": {
@@ -4201,6 +4209,1744 @@
         },
         "deprecated": true
       }
+    },
+    "/credential-schema/oid4vci-configs": {
+      "get": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "getOid4vciSchemaConfigs",
+        "summary": "List published schemas opted into OID4VCI",
+        "description": "Every PUBLISHED schema whose oid4vciConfig has oid4vciEnabled: true, as the OID4VC service polls it for issuer metadata and offers. Not cached. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Oid4vciSchemaConfig"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credential-schema/{id}/{ver}": {
+      "get": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "getCredentialSchemaByIdAndVersion",
+        "summary": "Get one version of a credential schema",
+        "description": "Reads a single schema version by its (id, version) key. Note that GET /credential-schema/{id} returns every version of the id. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema id (did:schema:...)"
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema semver, e.g. 1.0.0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/credentialSchemaItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "The record has not been found."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "updateCredentialSchemaVersion",
+        "summary": "Update one version of a credential schema",
+        "description": "The service's current update route (the published schema-api.yaml still documents PUT /credential-schema/{id}). Changing the schema body creates a new semver and deprecates the old one (deprecatedId); a metadata-only change (tags, status) keeps the version. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema id (did:schema:...)"
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema semver, e.g. 1.0.0"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/credentialSchemaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/credentialSchemaItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "The record with the passed id has not been found."
+          }
+        }
+      }
+    },
+    "/credential-schema/deprecate/{id}/{ver}": {
+      "put": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "deprecateCredentialSchema",
+        "summary": "Deprecate a credential schema version",
+        "description": "Sets the schema version's status to DEPRECATED. No request body. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema id (did:schema:...)"
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema semver, e.g. 1.0.0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/credentialSchemaItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credential-schema/revoke/{id}/{ver}": {
+      "put": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "revokeCredentialSchema",
+        "summary": "Revoke a credential schema version",
+        "description": "Sets the schema version's status to REVOKED. No request body. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema id (did:schema:...)"
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema semver, e.g. 1.0.0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/credentialSchemaItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credential-schema/publish/{id}/{ver}": {
+      "put": {
+        "tags": [
+          "Credential Schemas"
+        ],
+        "operationId": "publishCredentialSchema",
+        "summary": "Publish a credential schema version",
+        "description": "Sets the schema version's status to PUBLISHED. No request body. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema id (did:schema:...)"
+          },
+          {
+            "name": "ver",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Schema semver, e.g. 1.0.0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/credentialSchemaItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credentials": {
+      "get": {
+        "tags": [
+          "Issuing"
+        ],
+        "operationId": "getCredentialsByTags",
+        "summary": "List credentials by tags",
+        "description": "Issued credentials carrying any of the given tags, newest issuanceDate first; each is the signed VC with its id. Source: credentials-service/src/credentials/credentials.controller.ts. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "tags",
+            "in": "query",
+            "required": true,
+            "description": "A comma separated string of tags to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, default 1",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, default 10",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/verifiableCredential"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credentials/verify": {
+      "post": {
+        "tags": [
+          "Verifying"
+        ],
+        "operationId": "verifyCredential",
+        "summary": "Verify a credential passed in the body",
+        "description": "Verifies a full verifiable credential (signature, expiry and revocation status) without it having to be stored by this service. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "verifiableCredential"
+                ],
+                "properties": {
+                  "verifiableCredential": {
+                    "$ref": "#/components/schemas/verifiableCredential"
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "challenge": {
+                        "type": "string"
+                      },
+                      "domain": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/verifyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/credentials/status-list/{id}": {
+      "get": {
+        "tags": [
+          "Revocation"
+        ],
+        "operationId": "getStatusListCredential",
+        "summary": "Get a status-list credential",
+        "description": "Returns the signed StatusList/RevocationList2020 credential that issued credentials point at in their credentialStatus. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Status-list id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/verifiableCredential"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "Status list not found"
+          }
+        }
+      }
+    },
+    "/utils/sign-jwt": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_signJwt",
+        "summary": "Sign a payload as a compact JWS/JWT (ES256)",
+        "description": "alg and kid are set by the service from the DID's P-256 key. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "DID",
+                  "payload"
+                ],
+                "properties": {
+                  "DID": {
+                    "type": "string",
+                    "description": "The unique DID id of the issuer."
+                  },
+                  "payload": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "header": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Extra protected-header fields, e.g. { typ: 'JWT' }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed JWT returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "jwt"
+                  ],
+                  "properties": {
+                    "jwt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/utils/verify-jwt": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_verifyJwt",
+        "summary": "Verify a compact JWS/JWT against a DID document",
+        "description": "Verification failures are reported in the 200 body (verified: false, error), not as an HTTP error. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jwt"
+                ],
+                "properties": {
+                  "jwt": {
+                    "type": "string"
+                  },
+                  "DID": {
+                    "type": "string",
+                    "description": "Signer DID. Defaults to the DID part of the kid header."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JwtVerifyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/utils/sign-sd-jwt": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_signSdJwt",
+        "summary": "Sign an SD-JWT with selectively disclosable claims",
+        "description": "(Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "DID",
+                  "payload"
+                ],
+                "properties": {
+                  "DID": {
+                    "type": "string",
+                    "description": "The unique DID id of the issuer."
+                  },
+                  "payload": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "disclosable": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Top-level claim names to make selectively disclosable"
+                  },
+                  "header": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SD-JWT returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sdJwt"
+                  ],
+                  "properties": {
+                    "sdJwt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/utils/verify-sd-jwt": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_verifySdJwt",
+        "summary": "Verify an SD-JWT and reconstruct disclosed claims",
+        "description": "(Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sdJwt"
+                ],
+                "properties": {
+                  "sdJwt": {
+                    "type": "string",
+                    "description": "issuer-jws~disclosure~...~[kb-jwt]"
+                  },
+                  "DID": {
+                    "type": "string"
+                  },
+                  "keyBinding": {
+                    "type": "object",
+                    "properties": {
+                      "nonce": {
+                        "type": "string"
+                      },
+                      "audience": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JwtVerifyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/utils/sign-mdoc": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_signMdoc",
+        "summary": "Sign an mso_mdoc (ISO/IEC 18013-5) credential",
+        "description": "(Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "DID",
+                  "docType",
+                  "namespaces"
+                ],
+                "properties": {
+                  "DID": {
+                    "type": "string",
+                    "description": "The unique DID id of the issuer."
+                  },
+                  "docType": {
+                    "type": "string",
+                    "example": "org.iso.18013.5.1.mDL"
+                  },
+                  "namespaces": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "deviceKeyJwk": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "base64url-encoded CBOR MDoc returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "mdoc"
+                  ],
+                  "properties": {
+                    "mdoc": {
+                      "type": "string",
+                      "description": "base64url-encoded CBOR MDoc"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/utils/verify-mdoc": {
+      "post": {
+        "tags": [
+          "Utils"
+        ],
+        "operationId": "VcController_verifyMdoc",
+        "summary": "Verify a standalone mso_mdoc credential",
+        "description": "No device/presentation context. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mdoc"
+                ],
+                "properties": {
+                  "mdoc": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JwtVerifyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "WellKnownController_getJwks",
+        "summary": "Public JWKS for all DIDs holding JWK verification methods",
+        "description": "Public (no auth). Source: identity-service/src/well-known/well-known.controller.ts. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JWKS document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwks"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/{id}/did.json": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "DidController_resolveWebDID",
+        "summary": "Resolve a did:web DID document",
+        "description": "The did:web resolution path (https://<host>/<id>/did.json). Source: identity-service/src/did/did.controller.ts. (Authored from the service controller at Sunbird-RC/sunbird-rc-core@6bac77b; absent from the vendor-published YAML.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DID ID to resolve"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DID document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DidResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "DID not found"
+          }
+        }
+      }
+    },
+    "/oid4vc/offer": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcCreateOffer",
+        "summary": "Create a credential offer",
+        "description": "The issuer-side call (guarded by Keycloak when ENABLE_AUTH=true): mints a pre-authorized_code offer for the given claims against an OID4VCI-enabled schema and returns the offer, its dereferenceable URI and the openid-credential-offer:// deep link for a wallet QR. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "credential_configuration_id"
+                ],
+                "properties": {
+                  "credential_configuration_id": {
+                    "type": "string",
+                    "description": "Schema id or configuration id from issuer metadata"
+                  },
+                  "claims": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "format": {
+                    "type": "string",
+                    "description": "ldp_vc | jwt_vc_json | vc+sd-jwt | mso_mdoc"
+                  },
+                  "tx_code_required": {
+                    "type": "boolean",
+                    "description": "Rejected: tx_code offers are not supported"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "deferred_claim_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Offer created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "offer_id",
+                    "credential_offer_uri",
+                    "credential_offer"
+                  ],
+                  "properties": {
+                    "offer_id": {
+                      "type": "string"
+                    },
+                    "credential_offer_uri": {
+                      "type": "string"
+                    },
+                    "credential_offer": {
+                      "$ref": "#/components/schemas/Oid4vcCredentialOffer"
+                    },
+                    "qr_data": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        }
+      }
+    },
+    "/oid4vc/offer/{id}": {
+      "get": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcGetOffer",
+        "summary": "Dereference a credential offer",
+        "description": "Wallet-facing; public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "offer_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oid4vcCredentialOffer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          },
+          "404": {
+            "description": "Offer not found or expired"
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc/token": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcToken",
+        "summary": "Token endpoint (pre-authorized_code grant)",
+        "description": "Single-use: the pre-authorized code is consumed. Public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grant_type",
+                  "pre-authorized_code"
+                ],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "urn:ietf:params:oauth:grant-type:pre-authorized_code"
+                    ]
+                  },
+                  "pre-authorized_code": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grant_type",
+                  "pre-authorized_code"
+                ],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "urn:ietf:params:oauth:grant-type:pre-authorized_code"
+                    ]
+                  },
+                  "pre-authorized_code": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "access_token",
+                    "token_type"
+                  ],
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "token_type": {
+                      "type": "string",
+                      "enum": [
+                        "Bearer"
+                      ]
+                    },
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "c_nonce": {
+                      "type": "string"
+                    },
+                    "c_nonce_expires_in": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc/nonce": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcNonce",
+        "summary": "Issue a single-use c_nonce",
+        "description": "Public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "c_nonce"
+                  ],
+                  "properties": {
+                    "c_nonce": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc/credential": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcCredential",
+        "summary": "Credential endpoint",
+        "description": "Verifies the holder's proof-of-possession JWT (whose nonce must be a live c_nonce) and issues the signed credential, or a transaction_id when issuance is deferred. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer <access_token> from POST /oid4vc/token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proof": {
+                    "type": "object",
+                    "required": [
+                      "jwt"
+                    ],
+                    "properties": {
+                      "proof_type": {
+                        "type": "string"
+                      },
+                      "jwt": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "credential_configuration_id": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "credential": {
+                      "description": "Signed credential: JSON-LD object, compact JWT, SD-JWT or base64url mdoc, by format"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "c_nonce": {
+                      "type": "string"
+                    },
+                    "transaction_id": {
+                      "type": "string",
+                      "description": "Present when issuance is deferred"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc/deferred": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcDeferred",
+        "summary": "Deferred credential endpoint",
+        "description": "Poll with the transaction_id; answers 202 { pending, interval } until the credential is ready. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer <access_token> from POST /oid4vc/token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transaction_id"
+                ],
+                "properties": {
+                  "transaction_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "credential": {},
+                    "format": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          },
+          "202": {
+            "description": "Still pending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pending": {
+                      "type": "boolean"
+                    },
+                    "interval": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc/notification": {
+      "post": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcNotification",
+        "summary": "Wallet notification",
+        "description": "Accept/deny telemetry from the wallet (OID4VCI notification endpoint). (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Bearer <access_token> from POST /oid4vc/token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notification_id": {
+                    "type": "string"
+                  },
+                  "event": {
+                    "type": "string",
+                    "enum": [
+                      "credential_accepted",
+                      "credential_failure",
+                      "credential_deleted"
+                    ]
+                  },
+                  "event_description": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Acknowledged"
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/.well-known/openid-credential-issuer": {
+      "get": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcIssuerMetadata",
+        "summary": "OID4VCI issuer metadata",
+        "description": "Lists every OID4VCI-enabled schema as a credential configuration. Public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oid4vcIssuerMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/.well-known/openid-configuration": {
+      "get": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcAuthorizationServerMetadata",
+        "summary": "OAuth 2.0 authorization-server metadata",
+        "description": "Public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "issuer",
+                    "token_endpoint"
+                  ],
+                  "properties": {
+                    "issuer": {
+                      "type": "string"
+                    },
+                    "token_endpoint": {
+                      "type": "string"
+                    },
+                    "jwks_uri": {
+                      "type": "string"
+                    },
+                    "grant_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "response_types_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "token_endpoint_auth_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/oid4vc-jwks.json": {
+      "get": {
+        "tags": [
+          "OID4VCI"
+        ],
+        "operationId": "oid4vcJwks",
+        "summary": "Public JWKS of the OID4VC issuer",
+        "description": "The gateway rewrites this to the service's own /.well-known/jwks.json (proxied from identity-service). Public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwks"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/vp/request": {
+      "post": {
+        "tags": [
+          "OID4VP"
+        ],
+        "operationId": "oid4vpCreateRequest",
+        "summary": "Create a presentation request (DCQL)",
+        "description": "Verifier-side (guarded by Keycloak when ENABLE_AUTH=true). Signed draft-23 request object by default; pass signed: false for an unsigned one. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dcql_query"
+                ],
+                "properties": {
+                  "dcql_query": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "signed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Request created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "transaction_id",
+                    "request_uri"
+                  ],
+                  "properties": {
+                    "transaction_id": {
+                      "type": "string"
+                    },
+                    "request_uri": {
+                      "type": "string"
+                    },
+                    "qr_data": {
+                      "type": "string",
+                      "description": "openid4vp:// deep link"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        }
+      }
+    },
+    "/vp/request-object/{id}": {
+      "get": {
+        "tags": [
+          "OID4VP"
+        ],
+        "operationId": "oid4vpGetRequestObject",
+        "summary": "Fetch a presentation request object",
+        "description": "Wallet-facing; public. Signed transactions return a JWS (application/oauth-authz-req+jwt), unsigned ones plain JSON; any other Accept is 406. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "transaction_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/oauth-authz-req+jwt": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          },
+          "404": {
+            "description": "VP transaction not found"
+          },
+          "406": {
+            "description": "Not Acceptable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/vp/response": {
+      "post": {
+        "tags": [
+          "OID4VP"
+        ],
+        "operationId": "oid4vpSubmitResponse",
+        "summary": "Submit a VP token (direct_post)",
+        "description": "Wallet-facing; public. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "vp_token": {
+                    "description": "Presentation(s), keyed by DCQL credential query id"
+                  },
+                  "presentation_submission": {}
+                },
+                "additionalProperties": true
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "vp_token": {
+                    "description": "Presentation(s), keyed by DCQL credential query id"
+                  },
+                  "presentation_submission": {}
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "redirect_uri": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          }
+        },
+        "security": []
+      }
+    },
+    "/vp/status/{id}": {
+      "get": {
+        "tags": [
+          "OID4VP"
+        ],
+        "operationId": "oid4vpGetStatus",
+        "summary": "Poll a presentation's verification result",
+        "description": "Verifier-side (guarded). Returns the status plus, once verified, the disclosed claims. (Authored from services/oid4vc-service at Sunbird-RC/sunbird-rc-core@6bac77b, reached through the reference nginx gateway; no vendor spec covers this service.)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "transaction_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "verified",
+                        "failed"
+                      ]
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (OID4VC error string or object)"
+          },
+          "404": {
+            "description": "VP transaction not found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4991,6 +6737,242 @@
             "type": "string"
           }
         }
+      },
+      "credentialSchemaItem": {
+        "description": "One stored credential-schema version as the credential-schema service formats it (SchemaService.formatResponse): the W3C schema document plus its tags, lifecycle status and audit fields.",
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "authored": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "proof": {
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": true
+              }
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "DEPRECATED",
+              "REVOKED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "deprecatedId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Oid4vciSchemaConfig": {
+        "description": "A published credential schema opted into OID4VCI (SchemaService.getOid4vciConfigs).",
+        "type": "object",
+        "properties": {
+          "schemaId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OID4VCI credential formats, default [\"ldp_vc\"]"
+          },
+          "vct": {
+            "type": "string"
+          },
+          "display": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "schema": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "author": {
+            "type": "string"
+          },
+          "renderMethod": {
+            "description": "W3C VC Render Method config, when the schema author supplied one"
+          }
+        },
+        "additionalProperties": true
+      },
+      "JwtVerifyResult": {
+        "type": "object",
+        "required": [
+          "verified"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "payload": {
+            "description": "the verified claim set"
+          },
+          "claims": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "docType": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Jwks": {
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "Oid4vcCredentialOffer": {
+        "type": "object",
+        "required": [
+          "credential_issuer",
+          "grants"
+        ],
+        "properties": {
+          "credential_issuer": {
+            "type": "string"
+          },
+          "credential_configuration_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credentials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "draft-13 compat mode instead of credential_configuration_ids"
+          },
+          "grants": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "Oid4vcIssuerMetadata": {
+        "type": "object",
+        "required": [
+          "credential_issuer",
+          "credential_endpoint"
+        ],
+        "properties": {
+          "credential_issuer": {
+            "type": "string"
+          },
+          "authorization_servers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credential_endpoint": {
+            "type": "string"
+          },
+          "nonce_endpoint": {
+            "type": "string"
+          },
+          "deferred_credential_endpoint": {
+            "type": "string"
+          },
+          "notification_endpoint": {
+            "type": "string"
+          },
+          "credential_configurations_supported": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "credentials_supported": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "draft-13 compat mode"
+          }
+        },
+        "additionalProperties": true
       }
     },
     "securitySchemes": {

@@ -44,21 +44,44 @@
       "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/java/registry/src/main/java/dev/sunbirdrc/registry/controller",
       "result": "used",
       "note": "Every @RequestMapping/@GetMapping/... in the registry's controllers (RegistryEntityController, RegistryClaimsController, RegistryAttestationPolicyController, FileStorageController, RegistryTemplateController, RegistryCertificateController, RegistrySwaggerController, RegistryUtilsController, legacy RegistryController): 50 operations, envelope and search shapes read from the handler bodies."
+    },
+    {
+      "kind": "source",
+      "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credential-schema/src",
+      "result": "used",
+      "note": "2026-12-06 re-check: the NestJS controllers of the three services whose published YAMLs are merged serve 17 routes those YAMLs omit. Authored into openapi.json (not the verbatim upstream files): credential-schema oid4vci-configs, GET/PUT {id}/{ver}, PUT deprecate|revoke|publish/{id}/{ver}; credentials GET /credentials (by tags), POST /credentials/verify, GET /credentials/status-list/{id}; identity /utils/sign-jwt, verify-jwt, sign-sd-jwt, verify-sd-jwt, sign-mdoc, verify-mdoc, /.well-known/jwks.json, /{id}/did.json. The YAML's PUT /credential-schema/{id} is kept as published though the service now only routes PUT {id}/{ver}."
+    },
+    {
+      "kind": "source",
+      "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/oid4vc-service/src",
+      "result": "used",
+      "note": "2026-12-06: the OID4VC service, which the reference nginx gateway exposes at /oid4vc/, /vp/, /.well-known/openid-credential-issuer, /.well-known/openid-configuration and /oid4vc-jwks.json. 14 operations authored from its controllers and service bodies (OID4VCI offer/token/nonce/credential/deferred/notification + metadata; OID4VP request/request-object/response/status). Its render-templates, contexts and vct routes are not gateway-exposed and are left out."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/notification-service/notification-service.yaml",
+      "result": "rejected",
+      "note": "vendor Swagger 2.0 for the internal notification service (GET/POST /notification, /health); not routed by the reference gateway, so not reachable from an adaptor's baseUrl in the reference deployment. Same for encryption-service/enc-service.yaml (eGov /crypto/v1/_encrypt|_decrypt) and id-gen-service."
     }
   ],
   "verifiedAgainst": [
     "ast.json",
     "adaptor-source",
-    "sunbird-rc-core@6bac77b73007"
+    "sunbird-rc-core@6bac77b73007 (registry + services)"
   ],
   "sources": [
     "https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/api-documentation/issue-api.yaml",
     "https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/api-documentation/schema-api.yaml",
     "https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/api-documentation/identity-api.yaml",
     "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/java/registry/src/main/java/dev/sunbirdrc/registry/controller",
-    "https://rc.sunbird.org/api-reference/credentialling-apis/credential-issuance-apis"
+    "https://rc.sunbird.org/api-reference/credentialling-apis/credential-issuance-apis",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credential-schema/src",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credentials-service/src",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/identity-service/src",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/oid4vc-service/src",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/nginx/nginx.conf"
   ],
-  "capturedAt": "2026-11-14",
-  "lastCheckedAt": "2026-11-14",
-  "notes": "Sunbird RC is multi-component, and the adaptor reaches more than one component: issueCredential/getCredential/downloadCredential call the credential service (/credentials/...), its put() example targets the credential-schema service's /template/{id}, and its generic get/post/put/del/request reach whatever baseUrl points at, including the registry's /api/v1/<entity> routes. Until 2026-11-14 this spec was only the credential-issuance OpenAPI (5 operations, coverage: subset). It now covers the whole surface: the three vendor-published service specs (issue, schema, identity; 20 operations) merged verbatim, plus the registry (50 operations: entity CRUD, search, invite, sign/revoke, property items, claims and attestation, attestation policies, documents, templates, verify, docs, utils, audit and the legacy envelope API) authored from its Spring controllers at sunbird-rc-core@6bac77b. Registry entity types are defined per deployment, so they are the {entityName} parameter and records are an open RegistryEntity with the os* system fields. BEST-EFFORT because the registry part is derived from vendor source, not a vendor spec; the merged service specs are the vendor's own. Known imprecision in the upstream issue spec: credentialResponse types the VC's `type` as a string, where real credentials carry an array, and getCredential's response is declared as appliation/json (sic)."
+  "capturedAt": "2026-12-06",
+  "lastCheckedAt": "2026-12-06",
+  "notes": "Sunbird RC is multi-component, and the adaptor reaches more than one component: issueCredential/getCredential/downloadCredential call the credential service (/credentials/...), its put() example targets the credential-schema service's /template/{id}, and its generic get/post/put/del/request reach whatever baseUrl points at, including the registry's /api/v1/<entity> routes. Since 2026-12-06 it also carries 31 operations authored from the services' own controllers at the same commit: 17 routes the three published YAMLs omit (schema versioning and lifecycle, credential listing/verification/status lists, JWT/SD-JWT/mdoc signing, JWKS, did:web) and the OID4VC service the reference gateway exposes (OID4VCI issuance + OID4VP verification, 14). Until 2026-11-14 this spec was only the credential-issuance OpenAPI (5 operations, coverage: subset). It now covers the whole surface: the three vendor-published service specs (issue, schema, identity; 20 operations) merged verbatim, plus the registry (50 operations: entity CRUD, search, invite, sign/revoke, property items, claims and attestation, attestation policies, documents, templates, verify, docs, utils, audit and the legacy envelope API) authored from its Spring controllers at sunbird-rc-core@6bac77b. Registry entity types are defined per deployment, so they are the {entityName} parameter and records are an open RegistryEntity with the os* system fields. BEST-EFFORT because the registry part is derived from vendor source, not a vendor spec; the merged service specs are the vendor's own. Known imprecision in the upstream issue spec: credentialResponse types the VC's `type` as a string, where real credentials carry an array, and getCredential's response is declared as appliation/json (sic)."
 }
