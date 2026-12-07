@@ -106,6 +106,17 @@ test('match resolves concrete paths to templates, bare or behind a server prefix
   assert.equal(c.match('GET', '/nothing'), undefined);
 });
 
+test('a partly literal segment beats a bare parameter, whichever is declared first', () => {
+  const ok = { responses: { '200': { description: 'ok' } } };
+  for (const order of [['child', 'lookup'], ['lookup', 'child']]) {
+    const paths: Record<string, any> = {};
+    for (const k of order) paths[k === 'child' ? '/os/{os}/{id}/{childRelation}' : '/os/{os}/{id}/getlist~{attribute}'] = { get: ok };
+    const c = createConformer({ openapi: '3.0.3', info: { title: 't', version: '1' }, paths });
+    assert.equal(c.match('GET', '/os/mxwo/1001/getlist~status')?.path, '/os/{os}/{id}/getlist~{attribute}', order.join(' then '));
+    assert.equal(c.match('GET', '/os/mxwo/1001/worklog')?.path, '/os/{os}/{id}/{childRelation}', order.join(' then '));
+  }
+});
+
 test('trailingSubPaths enumerates the base-URL absorptions of a server path', () => {
   assert.deepEqual(trailingSubPaths('/openmrs/ws/rest/v1'), ['/openmrs/ws/rest/v1', '/ws/rest/v1', '/rest/v1', '/v1']);
   assert.deepEqual(trailingSubPaths(''), ['']);

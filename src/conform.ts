@@ -149,6 +149,12 @@ interface Matcher {
   literals: number;
   params: number;
   /**
+   * Literal characters across the template, parameter names excluded: the
+   * tiebreak between templates with the same segment counts, so a partly
+   * literal segment (Maximo's `getlist~{attribute}`) beats a bare `{param}`.
+   */
+  literalChars: number;
+  /**
    * Discriminator carried by the template key itself after `?` or `#`, e.g.
    * Azure Storage's `/{container}/{blob}?comp=lease` / `#BlockBlob` (Swagger
    * `x-ms-paths`) or DHIS2's `/api/organisationUnits/#getGeoJson`. Matched
@@ -330,7 +336,7 @@ function querySatisfaction(
   return { all, valued, count };
 }
 
-function compileTemplate(template: string, greedy?: Set<string>): { src: string; literals: number; params: number } {
+function compileTemplate(template: string, greedy?: Set<string>): { src: string; literals: number; params: number; literalChars: number } {
   const segs = normalizeTemplate(template).split('/').filter(Boolean);
   let literals = 0;
   let params = 0;
@@ -342,7 +348,8 @@ function compileTemplate(template: string, greedy?: Set<string>): { src: string;
       return '/' + s.src;
     })
     .join('');
-  return { src: src || '/', literals, params };
+  const literalChars = segs.join('/').replace(/\{[^}]*\}/g, '').length;
+  return { src: src || '/', literals, params, literalChars };
 }
 
 /** Path prefixes implied by `servers[].url` ('' for a bare host). Template variables become wildcards. */
@@ -625,19 +632,21 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     const key = `${op.method} ${op.path}`;
     const t = compileTemplate(op.path, greedyParams(openapi, op));
     for (const prefix of prefixesFor(op)) {
-      const p = prefix ? compileTemplate(prefix) : { src: '', literals: 0, params: 0 };
+      const p = prefix ? compileTemplate(prefix) : { src: '', literals: 0, params: 0, literalChars: 0 };
       matchers.push({
         op,
         key,
         regex: new RegExp(`^${p.src}${t.src === '/' ? '/?' : t.src}$`),
         literals: t.literals + p.literals,
         params: t.params + p.params,
+        literalChars: t.literalChars + p.literalChars,
         query: templateQuery(op.path),
       });
     }
   }
-  // Most specific first: more literal segments, then fewer params.
-  matchers.sort((a, b) => b.literals - a.literals || a.params - b.params);
+  // Most specific first: more literal segments, then fewer params, then more
+  // literal characters (a partly literal segment beats a bare parameter).
+  matchers.sort((a, b) => b.literals - a.literals || a.params - b.params || b.literalChars - a.literalChars);
 
   const match = (method: string, path: string, requestBody?: unknown): ParsedOperation | undefined => {
     const m = method.toUpperCase();
