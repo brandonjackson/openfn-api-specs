@@ -11,27 +11,27 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## accessproposals
 - GET /files/{fileId}/accessproposals — drive.accessproposals.list: List the access proposals on a file.
-- POST /files/{fileId}/accessproposals/{proposalId}:resolve — drive.accessproposals.resolve: Approves or denies an access proposal.
 - GET /files/{fileId}/accessproposals/{proposalId} — drive.accessproposals.get: Retrieves an access proposal by ID.
+- POST /files/{fileId}/accessproposals/{proposalId}:resolve — drive.accessproposals.resolve: Approves or denies an access proposal.
 
 ## approvals
-- POST /files/{fileId}/approvals/{approvalId}:decline — drive.approvals.decline: Declines an approval.
+- POST /files/{fileId}/approvals:start — drive.approvals.start: Starts an approval on a file.
 - POST /files/{fileId}/approvals/{approvalId}:reassign — drive.approvals.reassign: Reassigns the reviewers on an approval.
 - POST /files/{fileId}/approvals/{approvalId}:cancel — drive.approvals.cancel: Cancels an approval.
-- POST /files/{fileId}/approvals:start — drive.approvals.start: Starts an approval on a file.
+- POST /files/{fileId}/approvals/{approvalId}:decline — drive.approvals.decline: Declines an approval.
 - POST /files/{fileId}/approvals/{approvalId}:comment — drive.approvals.comment: Comments on an approval.
 - GET /files/{fileId}/approvals — drive.approvals.list: Lists the approvals on a file.
 - GET /files/{fileId}/approvals/{approvalId} — drive.approvals.get: Gets an approval by ID.
 - POST /files/{fileId}/approvals/{approvalId}:approve — drive.approvals.approve: Approves an approval.
 
 ## apps
-- GET /apps — drive.apps.list: Lists a user's installed apps.
 - GET /apps/{appId} — drive.apps.get: Gets a specific app.
+- GET /apps — drive.apps.list: Lists a user's installed apps.
 
 ## changes
-- POST /changes/watch — drive.changes.watch: Subscribes to changes for a user.
-- GET /changes — drive.changes.list: Lists the changes for a user or shared drive.
 - GET /changes/startPageToken — drive.changes.getStartPageToken: Gets the starting pageToken for listing future changes.
+- GET /changes — drive.changes.list: Lists the changes for a user or shared drive.
+- POST /changes/watch — drive.changes.watch: Subscribes to changes for a user.
 
 ## channels
 - POST /channels/stop — drive.channels.stop: Stops watching resources through this channel.
@@ -44,43 +44,43 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /files/{fileId}/comments/{commentId} — drive.comments.delete: Deletes a comment.
 
 ## drives
-- GET /drives — drive.drives.list: Lists the user's shared drives.
-- POST /drives — drive.drives.create: Creates a shared drive.
+- POST /drives/{driveId}/unhide — drive.drives.unhide: Restores a shared drive to the default view.
 - GET /drives/{driveId} — drive.drives.get: Gets a shared drive's metadata by ID.
 - PATCH /drives/{driveId} — drive.drives.update: Updates the metadata for a shared drive.
 - DELETE /drives/{driveId} — drive.drives.delete: Permanently deletes a shared drive for which the user is an `organizer`.
 - POST /drives/{driveId}/hide — drive.drives.hide: Hides a shared drive from the default view.
-- POST /drives/{driveId}/unhide — drive.drives.unhide: Restores a shared drive to the default view.
+- GET /drives — drive.drives.list: Lists the user's shared drives.
+- POST /drives — drive.drives.create: Creates a shared drive.
 
 ## files
-- GET /files/{fileId}/export — drive.files.export: Exports a Google Workspace document to the requested MIME type and returns exported byte content.
-- GET /files/{fileId}/listLabels — drive.files.listLabels: Lists the labels on a file.
+- DELETE /files/trash — drive.files.emptyTrash: Permanently deletes all of the user's trashed files.
 - GET /files/{fileId} — drive.files.get: Gets a file's metadata or content by ID.
 - PATCH /files/{fileId} — drive.files.update: Updates a file's metadata, content, or both.
 - DELETE /files/{fileId} — drive.files.delete: Permanently deletes a file owned by the user without moving it to the trash.
-- PATCH /upload/drive/v3/files/{fileId} — drive.files.update.upload: Updates a file's metadata, content, or both (media upload)
-- PATCH /resumable/upload/drive/v3/files/{fileId} — drive.files.update.resumableUpload: Updates a file's metadata, content, or both (resumable upload session)
-- POST /files/{fileId}/download — drive.files.download: Downloads the content of a file.
-- POST /files/{fileId}/modifyLabels — drive.files.modifyLabels: Modifies the set of labels applied to a file.
-- POST /files/{fileId}/watch — drive.files.watch: Subscribes to changes to a file.
+- GET /files/generateCseToken — drive.files.generateCseToken: Generates a CSE token which can be used to create or update CSE files.
 - GET /files — drive.files.list: Lists the user's files.
 - POST /files — drive.files.create: Creates a file.
-- GET /files/generateCseToken — drive.files.generateCseToken: Generates a CSE token which can be used to create or update CSE files.
-- GET /files/generateIds — drive.files.generateIds: Generates a set of file IDs which can be provided in create or copy requests.
-- DELETE /files/trash — drive.files.emptyTrash: Permanently deletes all of the user's trashed files.
+- POST /files/{fileId}/download — drive.files.download: Downloads the content of a file.
+- POST /files/{fileId}/modifyLabels — drive.files.modifyLabels: Modifies the set of labels applied to a file.
 - POST /files/{fileId}/copy — drive.files.copy: Creates a copy of a file and applies any requested updates with patch semantics.
-- POST /resumable/upload/drive/v3/files — drive.files.create.resumableUpload: Creates a file (resumable upload session)
+- GET /files/{fileId}/export — drive.files.export: Exports a Google Workspace document to the requested MIME type and returns exported byte content.
 - POST /upload/drive/v3/files — drive.files.create.upload: Creates a file (media upload)
+- POST /resumable/upload/drive/v3/files — drive.files.create.resumableUpload: Creates a file (resumable upload session)
+- GET /files/{fileId}/listLabels — drive.files.listLabels: Lists the labels on a file.
+- GET /files/generateIds — drive.files.generateIds: Generates a set of file IDs which can be provided in create or copy requests.
+- POST /files/{fileId}/watch — drive.files.watch: Subscribes to changes to a file.
+- PATCH /resumable/upload/drive/v3/files/{fileId} — drive.files.update.resumableUpload: Updates a file's metadata, content, or both (resumable upload session)
+- PATCH /upload/drive/v3/files/{fileId} — drive.files.update.upload: Updates a file's metadata, content, or both (media upload)
 
 ## operations
 - GET /operations/{name} — drive.operations.get: Gets the latest state of a long-running operation.
 
 ## permissions
+- GET /files/{fileId}/permissions — drive.permissions.list: Lists a file's or shared drive's permissions.
+- POST /files/{fileId}/permissions — drive.permissions.create: Creates a permission for a file or shared drive.
 - GET /files/{fileId}/permissions/{permissionId} — drive.permissions.get: Gets a permission by ID.
 - PATCH /files/{fileId}/permissions/{permissionId} — drive.permissions.update: Updates a permission with patch semantics.
 - DELETE /files/{fileId}/permissions/{permissionId} — drive.permissions.delete: Deletes a permission.
-- GET /files/{fileId}/permissions — drive.permissions.list: Lists a file's or shared drive's permissions.
-- POST /files/{fileId}/permissions — drive.permissions.create: Creates a permission for a file or shared drive.
 
 ## replies
 - GET /files/{fileId}/comments/{commentId}/replies/{replyId} — drive.replies.get: Gets a reply by ID.
@@ -90,10 +90,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /files/{fileId}/comments/{commentId}/replies — drive.replies.create: Creates a reply to a comment.
 
 ## revisions
+- GET /files/{fileId}/revisions — drive.revisions.list: Lists a file's revisions.
 - GET /files/{fileId}/revisions/{revisionId} — drive.revisions.get: Gets a revision's metadata or content by ID.
 - PATCH /files/{fileId}/revisions/{revisionId} — drive.revisions.update: Updates a revision with patch semantics.
 - DELETE /files/{fileId}/revisions/{revisionId} — drive.revisions.delete: Permanently deletes a file version.
-- GET /files/{fileId}/revisions — drive.revisions.list: Lists a file's revisions.
 
 ## teamdrives
 - GET /teamdrives/{teamDriveId} — drive.teamdrives.get: Deprecated: Use `drives.get` instead.

@@ -5,19 +5,18 @@
   "x-openfn-adaptor": "googledrive",
   "x-source": {
     "openapi": "#/components/schemas/About",
-    "capturedAt": "2026-11-23"
+    "capturedAt": "2026-12-08"
   },
   "type": "object",
   "description": "Information about the user, the user's Drive, and system capabilities.",
   "properties": {
-    "kind": {
-      "type": "string",
-      "description": "Identifies what kind of resource this is. Value: the fixed string `\"drive#about\"`.",
-      "default": "drive#about"
-    },
-    "appInstalled": {
-      "type": "boolean",
-      "description": "Whether the user has installed the requesting app."
+    "maxImportSizes": {
+      "type": "object",
+      "description": "A map of maximum import sizes by MIME type, in bytes.",
+      "additionalProperties": {
+        "type": "string",
+        "format": "int64"
+      }
     },
     "user": {
       "$ref": "User.json"
@@ -26,6 +25,31 @@
       "type": "boolean",
       "description": "Deprecated: Use `canCreateDrives` instead.",
       "deprecated": true
+    },
+    "teamDriveThemes": {
+      "type": "array",
+      "description": "Deprecated: Use `driveThemes` instead.",
+      "deprecated": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Deprecated: Use `driveThemes/id` instead.",
+            "deprecated": true
+          },
+          "backgroundImageLink": {
+            "type": "string",
+            "description": "Deprecated: Use `driveThemes/backgroundImageLink` instead.",
+            "deprecated": true
+          },
+          "colorRgb": {
+            "type": "string",
+            "description": "Deprecated: Use `driveThemes/colorRgb` instead.",
+            "deprecated": true
+          }
+        }
+      }
     },
     "importFormats": {
       "type": "object",
@@ -37,46 +61,6 @@
         }
       }
     },
-    "exportFormats": {
-      "type": "object",
-      "description": "A map of source MIME type to possible targets for all supported exports.",
-      "additionalProperties": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
-    },
-    "maxUploadSize": {
-      "type": "string",
-      "format": "int64",
-      "description": "The maximum upload size in bytes."
-    },
-    "teamDriveThemes": {
-      "type": "array",
-      "description": "Deprecated: Use `driveThemes` instead.",
-      "deprecated": true,
-      "items": {
-        "type": "object",
-        "properties": {
-          "backgroundImageLink": {
-            "type": "string",
-            "description": "Deprecated: Use `driveThemes/backgroundImageLink` instead.",
-            "deprecated": true
-          },
-          "colorRgb": {
-            "type": "string",
-            "description": "Deprecated: Use `driveThemes/colorRgb` instead.",
-            "deprecated": true
-          },
-          "id": {
-            "type": "string",
-            "description": "Deprecated: Use `driveThemes/id` instead.",
-            "deprecated": true
-          }
-        }
-      }
-    },
     "folderColorPalette": {
       "type": "array",
       "description": "The currently supported folder colors as RGB hex strings.",
@@ -84,41 +68,33 @@
         "type": "string"
       }
     },
-    "maxImportSizes": {
-      "type": "object",
-      "description": "A map of maximum import sizes by MIME type, in bytes.",
-      "additionalProperties": {
-        "type": "string",
-        "format": "int64"
-      }
-    },
-    "canCreateDrives": {
+    "appInstalled": {
       "type": "boolean",
-      "description": "Whether the user can create shared drives."
+      "description": "Whether the user has installed the requesting app."
     },
     "storageQuota": {
       "type": "object",
       "description": "The user's storage quota limits and usage. For users that are part of an organization with pooled storage, information about the limit and usage across all services is for the organization, rather than the individual user. All fields are measured in bytes.",
       "properties": {
-        "usageInDrive": {
-          "type": "string",
-          "format": "int64",
-          "description": "The usage by all files in Google Drive."
-        },
         "usageInDriveTrash": {
           "type": "string",
           "format": "int64",
           "description": "The usage by trashed files in Google Drive."
         },
-        "limit": {
+        "usageInDrive": {
           "type": "string",
           "format": "int64",
-          "description": "The usage limit, if applicable. This will not be present if the user has unlimited storage. For users that are part of an organization with pooled storage, this is the limit for the organization, rather than the individual user."
+          "description": "The usage by all files in Google Drive."
         },
         "usage": {
           "type": "string",
           "format": "int64",
           "description": "The total usage across all services. For users that are part of an organization with pooled storage, this is the usage across all services for the organization, rather than the individual user."
+        },
+        "limit": {
+          "type": "string",
+          "format": "int64",
+          "description": "The usage limit, if applicable. This will not be present if the user has unlimited storage. For users that are part of an organization with pooled storage, this is the limit for the organization, rather than the individual user."
         }
       }
     },
@@ -128,10 +104,6 @@
       "items": {
         "type": "object",
         "properties": {
-          "colorRgb": {
-            "type": "string",
-            "description": "The color of this theme as an RGB hex string."
-          },
           "id": {
             "type": "string",
             "description": "The ID of the theme."
@@ -139,7 +111,35 @@
           "backgroundImageLink": {
             "type": "string",
             "description": "A link to this theme's background image."
+          },
+          "colorRgb": {
+            "type": "string",
+            "description": "The color of this theme as an RGB hex string."
           }
+        }
+      }
+    },
+    "kind": {
+      "type": "string",
+      "description": "Identifies what kind of resource this is. Value: the fixed string `\"drive#about\"`.",
+      "default": "drive#about"
+    },
+    "canCreateDrives": {
+      "type": "boolean",
+      "description": "Whether the user can create shared drives."
+    },
+    "maxUploadSize": {
+      "type": "string",
+      "format": "int64",
+      "description": "The maximum upload size in bytes."
+    },
+    "exportFormats": {
+      "type": "object",
+      "description": "A map of source MIME type to possible targets for all supported exports.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
         }
       }
     }

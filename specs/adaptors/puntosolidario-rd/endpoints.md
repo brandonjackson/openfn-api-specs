@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index puntosolidario-rd` — do not edit by hand -->
 
-base: not declared | auth: not declared | 935 operations in 104 resources
+base: not declared | auth: not declared | 939 operations in 104 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -50,6 +50,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/Authentication/requestTokenAPIAsync
 - POST /api/Authentication/report-token
 - POST /api/Authentication/ForgotPassword
+- POST /api/Authentication/ForgotPasswordPsOnline
 - POST /api/Authentication/ResetPassword
 
 ## AvisoUsuario
@@ -717,6 +718,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Personas
 - GET /api/Personas/FindOrSyncJCE
+- GET /api/Personas/BuscarCandidatoMiembro
 - GET /api/Personas/GetFullInfo
 - GET /api/Personas/Test/{id}
 - GET /api/Personas
@@ -1076,6 +1078,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/TramiteNovedad/RegistroManual
 - POST /api/TramiteNovedad/RegistrarNumeroSolicitud
 - POST /api/v{version}/TramiteNovedad/RegistrarNumeroSolicitud
+- POST /api/TramiteNovedad/RegistrarNumeroSolicitudLote — Registra hasta cincuenta numeros externos de forma secuencial y devuelve el resultado de cada solicitud.
+- POST /api/v{version}/TramiteNovedad/RegistrarNumeroSolicitudLote — Registra hasta cincuenta numeros externos de forma secuencial y devuelve el resultado de cada solicitud.
 - POST /api/TramiteNovedad/cambiar-estado
 - POST /api/TramiteNovedad/RechazarTramiteNUT
 - GET /api/TramiteNovedad

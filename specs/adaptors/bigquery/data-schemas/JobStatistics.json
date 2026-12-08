@@ -5,14 +5,15 @@
   "x-openfn-adaptor": "bigquery",
   "x-source": {
     "openapi": "#/components/schemas/JobStatistics",
-    "capturedAt": "2026-11-23"
+    "capturedAt": "2026-12-08"
   },
   "type": "object",
   "description": "Statistics for a single job execution.",
   "properties": {
-    "reservation_id": {
+    "numChildJobs": {
       "type": "string",
-      "description": "Output only. Name of the primary reservation assigned to this job. Note that this could be different than reservations reported in the reservation usage field if parent reservations were used to execute this job.",
+      "format": "int64",
+      "description": "Output only. Number of child jobs executed.",
       "readOnly": true
     },
     "copy": {
@@ -21,62 +22,18 @@
     "rowLevelSecurityStatistics": {
       "$ref": "RowLevelSecurityStatistics.json"
     },
-    "totalSlotMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Slot-milliseconds for the job.",
-      "readOnly": true
-    },
-    "finalExecutionDurationMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. The duration in milliseconds of the execution of the final attempt of this job, as BigQuery may internally re-attempt to execute the job.",
-      "readOnly": true
-    },
-    "extract": {
-      "$ref": "JobStatistics4.json"
-    },
     "creationTime": {
       "type": "string",
       "format": "int64",
       "description": "Output only. Creation time of this job, in milliseconds since the epoch. This field will be present on all jobs.",
       "readOnly": true
     },
-    "transactionInfo": {
-      "$ref": "TransactionInfo.json"
+    "scriptStatistics": {
+      "$ref": "ScriptStatistics.json"
     },
-    "parentJobId": {
+    "reservation_id": {
       "type": "string",
-      "description": "Output only. If this is a child job, specifies the job ID of the parent.",
-      "readOnly": true
-    },
-    "query": {
-      "$ref": "JobStatistics2.json"
-    },
-    "parentGlobalQueryJob": {
-      "$ref": "JobReference.json"
-    },
-    "numChildJobs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Number of child jobs executed.",
-      "readOnly": true
-    },
-    "totalBytesProcessed": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Total bytes processed for the job.",
-      "readOnly": true
-    },
-    "edition": {
-      "type": "string",
-      "description": "Output only. Name of edition corresponding to the reservation for this job at the time of this update.",
-      "enum": [
-        "RESERVATION_EDITION_UNSPECIFIED",
-        "STANDARD",
-        "ENTERPRISE",
-        "ENTERPRISE_PLUS"
-      ],
+      "description": "Output only. Name of the primary reservation assigned to this job. Note that this could be different than reservations reported in the reservation usage field if parent reservations were used to execute this job.",
       "readOnly": true
     },
     "globalQueryRemoteRegions": {
@@ -87,13 +44,11 @@
         "type": "string"
       }
     },
-    "quotaDeferments": {
-      "type": "array",
-      "description": "Output only. Quotas which delayed this job's start time.",
-      "readOnly": true,
-      "items": {
-        "type": "string"
-      }
+    "query": {
+      "$ref": "JobStatistics2.json"
+    },
+    "load": {
+      "$ref": "JobStatistics3.json"
     },
     "reservationUsage": {
       "type": "array",
@@ -116,17 +71,11 @@
         }
       }
     },
-    "sessionInfo": {
-      "$ref": "SessionInfo.json"
+    "dataMaskingStatistics": {
+      "$ref": "DataMaskingStatistics.json"
     },
-    "completionRatio": {
-      "type": "number",
-      "format": "double",
-      "description": "Output only. [TrustedTester] Job progress (0.0 -> 1.0) for LOAD and EXTRACT jobs.",
-      "readOnly": true
-    },
-    "load": {
-      "$ref": "JobStatistics3.json"
+    "parentGlobalQueryJob": {
+      "$ref": "JobReference.json"
     },
     "reservationGroupPath": {
       "type": "array",
@@ -136,8 +85,56 @@
         "type": "string"
       }
     },
-    "scriptStatistics": {
-      "$ref": "ScriptStatistics.json"
+    "totalSlotMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. Slot-milliseconds for the job.",
+      "readOnly": true
+    },
+    "endTime": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. End time of this job, in milliseconds since the epoch. This field will be present whenever a job is in the DONE state.",
+      "readOnly": true
+    },
+    "completionRatio": {
+      "type": "number",
+      "format": "double",
+      "description": "Output only. [TrustedTester] Job progress (0.0 -> 1.0) for LOAD and EXTRACT jobs.",
+      "readOnly": true
+    },
+    "quotaDeferments": {
+      "type": "array",
+      "description": "Output only. Quotas which delayed this job's start time.",
+      "readOnly": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "edition": {
+      "type": "string",
+      "description": "Output only. Name of edition corresponding to the reservation for this job at the time of this update.",
+      "enum": [
+        "RESERVATION_EDITION_UNSPECIFIED",
+        "STANDARD",
+        "ENTERPRISE",
+        "ENTERPRISE_PLUS"
+      ],
+      "readOnly": true
+    },
+    "extract": {
+      "$ref": "JobStatistics4.json"
+    },
+    "parentJobId": {
+      "type": "string",
+      "description": "Output only. If this is a child job, specifies the job ID of the parent.",
+      "readOnly": true
+    },
+    "finalExecutionDurationMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. The duration in milliseconds of the execution of the final attempt of this job, as BigQuery may internally re-attempt to execute the job.",
+      "readOnly": true
     },
     "startTime": {
       "type": "string",
@@ -145,14 +142,17 @@
       "description": "Output only. Start time of this job, in milliseconds since the epoch. This field will be present when the job transitions from the PENDING state to either RUNNING or DONE.",
       "readOnly": true
     },
-    "dataMaskingStatistics": {
-      "$ref": "DataMaskingStatistics.json"
-    },
-    "endTime": {
+    "totalBytesProcessed": {
       "type": "string",
       "format": "int64",
-      "description": "Output only. End time of this job, in milliseconds since the epoch. This field will be present whenever a job is in the DONE state.",
+      "description": "Output only. Total bytes processed for the job.",
       "readOnly": true
+    },
+    "transactionInfo": {
+      "$ref": "TransactionInfo.json"
+    },
+    "sessionInfo": {
+      "$ref": "SessionInfo.json"
     }
   }
 }

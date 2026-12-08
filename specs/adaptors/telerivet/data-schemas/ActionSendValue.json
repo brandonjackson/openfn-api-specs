@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "telerivet/ActionSendValue",
+  "title": "ActionSendValue",
+  "x-openfn-adaptor": "telerivet",
+  "x-source": {
+    "openapi": "#/components/schemas/ActionSendValue",
+    "capturedAt": "2026-12-08"
+  },
+  "type": "object",
+  "description": "Sends a digital value product (such as a gift card or utility payment) to the current contact if their phone number is in a particular country. Acts like a condition, and allows running other actions if the contact is in one of the supported countries. An 'else' condition can be added below this action to handle contacts that are not in one of the supported countries.\n\nTo find valid values for `provider_id`, `operator_id`, and `product_id`, use [project.getAirtimeProviders](/api/rest#Project.getAirtimeProviders), [project.getAirtimeOperators](/api/rest#Project.getAirtimeOperators), and [project.getAirtimeProducts](/api/rest#Project.getAirtimeProducts). Only providers where `auto_detect_operator` is false can be used with this action; to send mobile airtime with providers that detect the recipient's mobile network, use the `send_airtime` action. The operator (e.g. the gift card brand or biller) is selected explicitly for each country, so `products` needs one item for each country.\n\nGift card PINs and redemption instructions are not sent to the contact automatically. To send them, set `on_success` to the name of a subroutine with context `airtime_transaction` that sends a message to the contact. In that subroutine, `[[transaction.value_text]]` is the value sent, and for PIN-based products `[[transaction.vars.pin_code]]`, `[[transaction.vars.pin_serial]]`, and `[[transaction.vars.pin_usage_1]]` (redemption instructions; also `pin_usage_2` and `pin_usage_3`) contain the PIN details.",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "send_value",
+      "description": "Action type identifier"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "ID of the provider to use, from Project.getAirtimeProviders (only providers where auto_detect_operator is false)."
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code (e.g., KE for Kenya)."
+          },
+          "operator_id": {
+            "type": "string",
+            "description": "ID of the operator (e.g. gift card brand or biller) in this country, from Project.getAirtimeOperators. Required if the provider's has_multiple_operators is true."
+          },
+          "product_id": {
+            "type": "string",
+            "description": "ID of the product to send, from Project.getAirtimeProducts for the selected operator."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Value to send, in the currency of the product. Required for variable-value products (must be between the product's min_value and max_value)."
+          }
+        },
+        "required": [
+          "country",
+          "product_id"
+        ]
+      },
+      "description": "Array of products to send in different countries. Include one item for each country (each country may only appear once); contacts whose phone numbers are in other countries will not match this action."
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "$ref": "Action.json"
+      },
+      "description": "Array of actions to execute if the contact's phone number is in a supported country."
+    },
+    "on_success": {
+      "type": "string",
+      "description": "Name of subroutine to execute when the transaction succeeds."
+    },
+    "on_failure": {
+      "type": "string",
+      "description": "Name of subroutine to execute when the transaction fails."
+    }
+  },
+  "required": [
+    "type",
+    "provider_id",
+    "products"
+  ],
+  "example": {
+    "type": "send_value",
+    "provider_id": "AP7a3b2c1d0e9f8a7b",
+    "products": [
+      {
+        "country": "US",
+        "operator_id": "3456",
+        "product_id": "78901"
+      }
+    ],
+    "actions": []
+  }
+}

@@ -1,8 +1,8 @@
-# Browserless (browserless) v2.63.2
+# Browserless (browserless) v2.65.0
 
 <!-- derived from openapi.json by `pnpm specs index browserless` — do not edit by hand -->
 
-base: https://production-sfo.browserless.io, https://production-lon.browserless.io, https://production-ams.browserless.io | auth: apiKey (query token) | 106 operations in 18 resources
+base: https://production-sfo.browserless.io, https://production-lon.browserless.io, https://production-ams.browserless.io | auth: apiKey (query token) | 110 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -84,6 +84,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /browser/*/live/* — browser-live-get-1: /browser/*/live/*
 - DELETE /browser/*/live/* — /browser/*/live/*
 - GET /browser/*/pages — /browser/*/pages
+- GET /certificates — certificates-get-1: /certificates
+- POST /certificates — /certificates
+- GET /certificates/* — certificates-get-3: /certificates/*
+- DELETE /certificates/* — certificates-delete-2: /certificates/*
 - GET /chromium/agent/capabilities — /chromium/agent/capabilities
 - GET /profile/*/download — /profile/*/download
 

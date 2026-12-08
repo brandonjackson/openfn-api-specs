@@ -2,150 +2,153 @@
 
 <!-- derived from openapi.json by `pnpm specs index zata` — do not edit by hand -->
 
-base: https://sandbox.zata.rw | auth: apiKey (header Authorization), apiKey (header Zata-Pay-Auth) | 106 operations in 19 resources
+base: https://proxy.zata.rw | auth: apiKey (header Authorization), apiKey (header Zata-Pay-Auth) | 109 operations in 19 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
 ## access
-- GET /api/v1/access — access_93a0a055d37fc1fdd73ba2da7c318d61: Get access snapshot
+- GET /api/v1/access — access_93A0A055D37Fc1Fdd73Ba2Da7C318D61: Get access snapshot
 
 ## appData
-- GET /api/v1/data/product-type — appData_603b30ad8b5b94a6b24e55d865ba7e6d: product types
-- GET /api/v1/data/payment-mode — appData_a00f0b756620f75fb06ea66b36f188dd: payment modes
-- GET /api/v1/data/product-category — appData_15845ccea8654f33a7b3d99025bc5432: product categories
-- GET /api/v1/data/product-class — appData_4d5843502eae14fdde0cff7565e6e92b: product classes
-- GET /api/v1/data/product-quantity-unit — appData_09708a2c1f1c55a4469aecd83d3c2234: product quantity units
-- GET /api/v1/data/product-packaging-unit — appData_93555b9a721e07cdad18ad6b90a9f790: product packaging units
-- GET /api/v1/data/product-tax — appData_c2fe9d0638baaebd2e6183c03ca19176: product taxes
-- GET /api/v1/data/product-country-origin — appData_b705e7167fc0ca78efb7742a5d6915c3: product countries
-- GET /api/v1/data/tourism-tax — appData_a10add461da11a7c880cae78da310377: tourism taxes
-- GET /api/v1/data/tourism-tax-type — appData_d80c54c055aa432e3a1f752a6c069634: tourism tax types
-- GET /api/v1/data/rrp-limit — appData_a94cdc87e6a48fb81fd61e34c7cadec5: rrp max limits
-- GET /api/v1/data/fuel-item — appData_899cc5708095a73352c3e47f2c362eab: fuel items
+- GET /api/v1/data/product-type — appData_appData_603b30ad8b5b94a6b24e55d865ba7e6d: product types
+- GET /api/v1/data/payment-mode — appData_appData_a00f0b756620f75fb06ea66b36f188dd: payment modes
+- GET /api/v1/data/product-category — appData_appData_15845ccea8654f33a7b3d99025bc5432: product categories
+- GET /api/v1/data/product-class — appData_appData_4d5843502eae14fdde0cff7565e6e92b: product classes
+- GET /api/v1/data/product-quantity-unit — appData_appData_09708a2c1f1c55a4469aecd83d3c2234: product quantity units
+- GET /api/v1/data/product-packaging-unit — appData_appData_93555b9a721e07cdad18ad6b90a9f790: product packaging units
+- GET /api/v1/data/product-tax — appData_appData_c2fe9d0638baaebd2e6183c03ca19176: product taxes
+- GET /api/v1/data/product-country-origin — appData_appData_b705e7167fc0ca78efb7742a5d6915c3: product countries
+- GET /api/v1/data/tourism-tax — appData_appData_a10add461da11a7c880cae78da310377: tourism taxes
+- GET /api/v1/data/tourism-tax-type — appData_appData_d80c54c055aa432e3a1f752a6c069634: tourism tax types
+- GET /api/v1/data/rrp-limit — appData_appData_a94cdc87e6a48fb81fd61e34c7cadec5: rrp max limits
+- GET /api/v1/data/fuel-item — appData_appData_899cc5708095a73352c3e47f2c362eab: fuel items
 
 ## company
-- GET /api/v1/company — company_6fbff07717cee4723237ce23e3d153ff: all company
-- POST /api/v1/company — company_e604827483e04dec2616a9f4aa46b1f0: company store
-- PUT /api/v1/company — company_caf310e116f0c473b7b6597741551c49: company update
-- GET /api/v1/company/{companyId} — company_31f1d9d4c243d2f8435986bbcffcba79: get authenticated company
-- GET /api/v1/company/finance — company_eb3559fe98a4a7f20edd46f7256ff2d0: Company finance
-- GET /api/v1/company/tax-info — company_727a62e61a206834bba05a6d0b95a4c4: Company tax information
+- GET /api/v1/company — company_6Fbff07717Cee4723237Ce23E3D153Ff: all company
+- POST /api/v1/company — company_e604827483E04Dec2616A9F4Aa46B1F0: company store
+- PUT /api/v1/company — company_caf310E116F0C473B7B6597741551C49: company update
+- GET /api/v1/company/{companyId} — company_31F1D9D4C243D2F8435986Bbcffcba79: get authenticated company
+- GET /api/v1/company/finance — company_eb3559Fe98A4A7F20Edd46F7256Ff2D0: Company finance
+- GET /api/v1/company/tax-info — company_727A62E61A206834Bba05A6D0B95A4C4: Company tax information
 
 ## company.branch
-- GET /api/v1/company/branch — companyBranch_626517e87d7e0276d3366e0e761cfffa: company branches
-- POST /api/v1/company/branch — companyBranch_b317fc75b3c5c8ef25dc62a6432907ed: company branch store
-- PUT /api/v1/company/branch — companyBranch_c2a6de794c6c9f150fb01bf58a66844f: company branch update
+- GET /api/v1/company/branch — companyBranch_companyBranch_626517e87d7e0276d3366e0e761cfffa: company branches
+- POST /api/v1/company/branch — companyBranch_companyBranch_b317fc75b3c5c8ef25dc62a6432907ed: company branch store
+- PUT /api/v1/company/branch — companyBranch_companyBranch_c2a6de794c6c9f150fb01bf58a66844f: company branch update
 
 ## companyParty
-- GET /api/v1/party — companyParty_31f7a65bbefe4c2b3c2297d2c83c239a: Get all company parties
-- POST /api/v1/party/new-customer — companyParty_637c6569fcabd6089ea0d992305cf9df: Create a new customer
-- POST /api/v1/party/new-supplier — companyParty_14d13606313262b0cd951fa26591277c: Create a new supplier
+- GET /api/v1/party — companyParty_companyParty_31f7a65bbefe4c2b3c2297d2c83c239a: Get all company parties
+- POST /api/v1/party/new-customer — companyParty_companyParty_637c6569fcabd6089ea0d992305cf9df: Create a new customer
+- POST /api/v1/party/new-supplier — companyParty_companyParty_14d13606313262b0cd951fa26591277c: Create a new supplier
 
 ## credits
-- GET /api/v1/credits/wallet — credits_8ec5ebf0ff1384b39e93e7c526092306: Get credit wallet
-- GET /api/v1/credits/history — credits_4396b67e63823215731f764a0f6ff507: List credit transactions
-- POST /api/v1/credits/lookup — credits_de1d8be2786c43061b93de1f3f85a7bd: Lookup credit account
-- POST /api/v1/credits/topup — credits_44a36a53cb6b781dfc7381d8ba23c0f1: Top up credits
-- GET /api/v1/credits/topup/{transactionId}/status — credits_820466d8bb033dfad2e6515709d8d842: Get top-up status
-- POST /api/v1/credits/pay-subscription — credits_46ae61269f3fc70d9d7787184655e839: Pay subscription with credits
+- GET /api/v1/credits/wallet — credits_8Ec5Ebf0Ff1384B39E93E7C526092306: Get credit wallet
+- GET /api/v1/credits/history — credits_4396B67E63823215731F764A0F6Ff507: List credit transactions
+- POST /api/v1/credits/lookup — credits_de1D8Be2786C43061B93De1F3F85A7Bd: Lookup credit account
+- POST /api/v1/credits/topup — credits_44A36A53Cb6B781Dfc7381D8Ba23C0F1: Top up credits
+- GET /api/v1/credits/topup/{transactionId}/status — credits_820466D8Bb033Dfad2E6515709D8D842: Get top-up status
+- POST /api/v1/credits/pay-subscription — credits_46Ae61269F3Fc70D9D7787184655E839: Pay subscription with credits
 
 ## dashboard
-- GET /api/v1/dashboard/summary — dashboard_f26422d1a19e2fa9303f252c97b51f91: Get dashboard sales summary
+- GET /api/v1/dashboard/summary — dashboard_f26422D1A19E2Fa9303F252C97B51F91: Get dashboard sales summary
 
 ## expense
-- GET /api/v1/expense — expense_bf2b43a6b63b173394c90233a6eb080f: Get all expenses
-- POST /api/v1/expense — expense_2cea62320dea8c91dd6f91ace3a7af4a: Create a new expense
-- GET /api/v1/expense/{expenseId} — expense_f9c26a5c832fd4b5e756630d15e95d59: Get expense by id
-- GET /api/v1/expense/categories — expense_ea5f8c12cdd3df657624841f9e4cf3ae: Get expense categories
-- POST /api/v1/expense/{expenseId}/refund — expense_0d0e931878b61735e1a1a36292bc9f1b: Refund an expense
+- GET /api/v1/expense — expense_bf2B43A6B63B173394C90233A6Eb080F: Get all expenses
+- POST /api/v1/expense — expense_2Cea62320Dea8C91Dd6F91Ace3A7Af4A: Create a new expense
+- GET /api/v1/expense/{expenseId} — expense_f9C26A5C832Fd4B5E756630D15E95D59: Get expense by id
+- GET /api/v1/expense/categories — expense_ea5F8C12Cdd3Df657624841F9E4Cf3Ae: Get expense categories
+- POST /api/v1/expense/{expenseId}/refund — expense_0D0E931878B61735E1A1A36292Bc9F1B: Refund an expense
 
 ## insurance
-- GET /api/v1/insurance — insurance_ed9530176780785ad7df8006df1dd836: List insurances
-- POST /api/v1/insurance/preset — insurance_28992f02b57daa83c802ffe2bb20c6ac: Link preset insurance
-- POST /api/v1/insurance/custom — insurance_bb3665e404c5f558dc65921e457adeb8: Create custom insurance
-- PUT /api/v1/insurance/custom/{insuranceId} — insurance_e7319548adb1cb5d8720fe5661e98a6a: Update custom insurance
-- PUT /api/v1/insurance/branch/{companyInsuranceId} — insurance_061305c6fb2d478e82f2845db8a3dd14: Update branch insurance
-- GET /api/v1/insurance/invoice/{transactionId}/download-signature — insurance_03152b6f382de4adebbd35fc16860dad: Get signed URL for insurance invoice download
+- GET /api/v1/insurance — insurance_ed9530176780785Ad7Df8006Df1Dd836: List insurances
+- POST /api/v1/insurance/preset — insurance_28992F02B57Daa83C802Ffe2Bb20C6Ac: Link preset insurance
+- POST /api/v1/insurance/custom — insurance_bb3665E404C5F558Dc65921E457Adeb8: Create custom insurance
+- PUT /api/v1/insurance/custom/{insuranceId} — insurance_e7319548Adb1Cb5D8720Fe5661E98A6A: Update custom insurance
+- PUT /api/v1/insurance/branch/{companyInsuranceId} — insurance_061305C6Fb2D478E82F2845Db8A3Dd14: Update branch insurance
+- GET /api/v1/insurance/invoice/{transactionId}/download-signature — insurance_03152B6F382De4Adebbd35Fc16860Dad: Get signed URL for insurance invoice download
 
 ## patient
-- GET /api/v1/patient — patient_25166fa0e2dbe0f7dadc306b2f7d7d8c: List patients
-- POST /api/v1/patient — patient_d0a244287611d5c6346280308f353214: Create patient
-- GET /api/v1/patient/{patientId} — patient_e19fb9f8940ab8e2d4fe5c7e8956f7ef: Show patient
-- PUT /api/v1/patient/{patientId} — patient_192dacc7be193035ae064eadab02117a: Update patient
-- GET /api/v1/patient/party/{partyId} — patient_a444341d5350808bda14e1c8edd8e3be: Show patient by party
+- GET /api/v1/patient — patient_25166Fa0E2Dbe0F7Dadc306B2F7D7D8C: List patients
+- POST /api/v1/patient — patient_d0A244287611D5C6346280308F353214: Create patient
+- GET /api/v1/patient/{patientId} — patient_e19Fb9F8940Ab8E2D4Fe5C7E8956F7Ef: Show patient
+- PUT /api/v1/patient/{patientId} — patient_192Dacc7Be193035Ae064Eadab02117A: Update patient
+- GET /api/v1/patient/party/{partyId} — patient_a444341D5350808Bda14E1C8Edd8E3Be: Show patient by party
 
 ## product
-- POST /api/v1/product — product_52fb1b0144b1e3a9805998cd57778f7b: create product
-- GET /api/v1/product/pos — product_e7138194f5e5f3afcfbff81c74c65f60: Get POS products
-- GET /api/v1/product/branch — product_a4c2d99626707c98d4a905fc7b3abb5a: get product
-- GET /api/v1/product/{productId} — product_2a181a1aab8706b62e9757da325f5951: get product by id
-- PUT /api/v1/product/{productId} — product_d7f846f52d12edf0267c764ee63079d4: update product
-- PUT /api/v1/product/increase-quantity/{productId} — product_ff2055a34174512524d7ddbe859ff51b: increase product quantity
-- PUT /api/v1/product/reduce-quantity/{productId} — product_8dbecfd70e3f34b4137c0c719cce8c26: reduce product
+- POST /api/v1/product — product_52Fb1B0144B1E3A9805998Cd57778F7B: create product
+- GET /api/v1/product/pos — product_e7138194F5E5F3Afcfbff81C74C65F60: Get POS products
+- GET /api/v1/product/branch — product_a4C2D99626707C98D4A905Fc7B3Abb5A: get product
+- GET /api/v1/product/{productId} — product_2A181A1Aab8706B62E9757Da325F5951: get product by id
+- PUT /api/v1/product/{productId} — product_d7F846F52D12Edf0267C764Ee63079D4: update product
+- PUT /api/v1/product/increase-quantity/{productId} — product_ff2055A34174512524D7Ddbe859Ff51B: increase product quantity
+- PUT /api/v1/product/reduce-quantity/{productId} — product_8Dbecfd70E3F34B4137C0C719Cce8C26: reduce product
+- GET /api/v1/product/{productId}/image — product_getProductImage: Get product image
+- POST /api/v1/product/{productId}/image — product_uploadProductImage: Upload product image
+- DELETE /api/v1/product/{productId}/image — product_deleteProductImage: Delete product image
 
 ## storageS3
-- GET /api/v1/s3/ — storageS3_38708f0a0e7bce680b8292b3e6cc915c: List buckets
-- GET /api/v1/s3/{bucket}/{key} — storageS3_03f8021aae1353b74b05ebcb94b8c95c: Get object / list bucket
-- POST /api/v1/s3/{bucket}/{key} — storageS3_4d442750d6b8f800ea936c9a3073b042: Multipart operations
-- PUT /api/v1/s3/{bucket}/{key} — storageS3_c5cccf8b582d69e3290d15599f31c45b: Put object / upload part
-- DELETE /api/v1/s3/{bucket}/{key} — storageS3_d9d62e304b9d22f8a509229ef39e05ae: Delete object / abort upload
-- HEAD /api/v1/s3/{bucket}/{key} — storageS3_c49df85831e9363e566fbae42fb81fcc: Head object / bucket
+- GET /api/v1/s3/ — storageS3_38708F0A0E7Bce680B8292B3E6Cc915C: List buckets
+- GET /api/v1/s3/{bucket}/{key} — storageS3_03F8021Aae1353B74B05Ebcb94B8C95C: Get object / list bucket
+- POST /api/v1/s3/{bucket}/{key} — storageS3_4D442750D6B8F800Ea936C9A3073B042: Multipart operations
+- PUT /api/v1/s3/{bucket}/{key} — storageS3_c5Cccf8B582D69E3290D15599F31C45B: Put object / upload part
+- DELETE /api/v1/s3/{bucket}/{key} — storageS3_d9D62E304B9D22F8A509229Ef39E05Ae: Delete object / abort upload
+- HEAD /api/v1/s3/{bucket}/{key} — storageS3_c49Df85831E9363E566Fbae42Fb81Fcc: Head object / bucket
 
 ## subscription
-- GET /api/v1/subscription/payment-history — subscription_6c9d2e26c91a93b6c12276f7acdd4b91: List subscription payments
-- GET /api/v1/subscription/payment/{paymentId}/status — subscription_78b681e9279767603186e68096a1229e: Get subscription payment status
-- POST /api/v1/subscription/preview — subscription_f7b28b9691b91d2eea713923c735d4cd: Preview subscription payment
-- POST /api/v1/subscription/pay — subscription_c9dccd6221ae230401a041c5d9673074: Pay subscription
+- GET /api/v1/subscription/payment-history — subscription_6C9D2E26C91A93B6C12276F7Acdd4B91: List subscription payments
+- GET /api/v1/subscription/payment/{paymentId}/status — subscription_78B681E9279767603186E68096A1229E: Get subscription payment status
+- POST /api/v1/subscription/preview — subscription_f7B28B9691B91D2Eea713923C735D4Cd: Preview subscription payment
+- POST /api/v1/subscription/pay — subscription_c9Dccd6221Ae230401A041C5D9673074: Pay subscription
 
 ## tax-reporting
-- GET /api/v1/company/tax-report — taxReporting_a3314ab519d9353f3b9c63f8a39de5dc: Company tax report by period
+- GET /api/v1/company/tax-report — taxReporting_taxReporting_a3314ab519d9353f3b9c63f8a39de5dc: Company tax report by period
 
 ## test
-- GET /api/v1/test — test_cd52341d8f9c422cd7cdd22a2d32b561: Test API
+- GET /api/v1/test — test_cd52341D8F9C422Cd7Cdd22A2D32B561: Test API
 
 ## transaction
-- GET /api/v1/transaction — transaction_e07ab63d043e17a0ee954ced66bc00e7: Get all transactions
-- POST /api/v1/transaction/sale — transaction_ed2c9101d36b97aee0161d4d2dd3a458: Sale transaction creation
-- POST /api/v1/transaction/refund/{transactionId} — transaction_c8062bb78d92fd5b20dba519fa7393dd: Refund transaction creation
-- POST /api/v1/transaction/proforma — transaction_3e6905aa445753754602b8e69f722dcf: Proforma transaction creation
-- POST /api/v1/transaction/purchase — transaction_7072d56dc0cf2aaf6261d7bc40d7b47e: Internal purchase transaction creation
-- POST /api/v1/transaction/calculate — transaction_4c796f41bcaaa30fccae1a540bcf316c: calculate transaction creation
-- GET /api/v1/transaction/{transactionId} — transaction_1b4b7c9bf512ec7af4925c49f9aee958: get transaction by id
-- GET /api/v1/transaction/download-signature/{transactionId} — transaction_898515cb4aa2e1580ea8094a8cb7fd6b: transaction download signature
-- GET /api/v1/transaction/download — transaction_ceb115e8b1ecd913f5c15f82914a967a: download signed transaction
+- GET /api/v1/transaction — transaction_e07Ab63D043E17A0Ee954Ced66Bc00E7: Get all transactions
+- POST /api/v1/transaction/sale — transaction_ed2C9101D36B97Aee0161D4D2Dd3A458: Sale transaction creation
+- POST /api/v1/transaction/refund/{transactionId} — transaction_c8062Bb78D92Fd5B20Dba519Fa7393Dd: Refund transaction creation
+- POST /api/v1/transaction/proforma — transaction_3E6905Aa445753754602B8E69F722Dcf: Proforma transaction creation
+- POST /api/v1/transaction/purchase — transaction_7072D56Dc0Cf2Aaf6261D7Bc40D7B47E: Internal purchase transaction creation
+- POST /api/v1/transaction/calculate — transaction_4C796F41Bcaaa30Fccae1A540Bcf316C: calculate transaction creation
+- GET /api/v1/transaction/{transactionId} — transaction_1B4B7C9Bf512Ec7Af4925C49F9Aee958: get transaction by id
+- GET /api/v1/transaction/download-signature/{transactionId} — transaction_898515Cb4Aa2E1580Ea8094A8Cb7Fd6B: transaction download signature
+- GET /api/v1/transaction/download — transaction_ceb115E8B1Ecd913F5C15F82914A967A: download signed transaction
 
 ## user
-- GET /api/v1/auth/config — user_fdc33f4a5e180af87bb5e959ef91da04: Public auth config for native clients
-- POST /api/v1/create-account — user_9e4d6038445dcd7b8dba1a7989615d73: Create a new user account
-- POST /api/v1/login — user_9cb2efee96b203086a6d6e3a2dcff2b0: Login request
-- POST /api/v1/login/google/desktop — user_0de5cbfcb2bd3c95a0a44bcd9e58b1b7: Desktop Google code login
-- POST /api/v1/login/apple — user_c4f2d3bc61b35fdf96c1df818c6f88f3: Apple identity-token login (mobile)
-- POST /api/v1/login/apple/desktop — user_0aa328baa947b9947f4cdb7260c82bed: Desktop Apple code login
-- POST /api/v1/logout — user_b1ce2afcdc7bf63047937cb7ea1141e3: Logout current session
+- GET /api/v1/auth/config — user_fdc33F4A5E180Af87Bb5E959Ef91Da04: Public auth config for native clients
+- POST /api/v1/create-account — user_9E4D6038445Dcd7B8Dba1A7989615D73: Create a new user account
+- POST /api/v1/login — user_9Cb2Efee96B203086A6D6E3A2Dcff2B0: Login request
+- POST /api/v1/login/google/desktop — user_0De5Cbfcb2Bd3C95A0A44Bcd9E58B1B7: Desktop Google code login
+- POST /api/v1/login/apple — user_c4F2D3Bc61B35Fdf96C1Df818C6F88F3: Apple identity-token login (mobile)
+- POST /api/v1/login/apple/desktop — user_0Aa328Baa947B9947F4Cdb7260C82Bed: Desktop Apple code login
+- POST /api/v1/logout — user_b1Ce2Afcdc7Bf63047937Cb7Ea1141E3: Logout current session
 
 ## zataPay
-- GET /api/v1/zatapay/banks — zataPay_2aaca9764931ec273f9d789733169ac3: List ZataPay banks
-- POST /api/v1/zatapay/debit-initiate — zataPay_4fb3d2c483d6dea3617e87748e133e2c: Initiate ZataPay POS debit
-- GET /api/v1/zatapay/payment-status — zataPay_dfe58fedc60df58040f1c4047130e853: Get ZataPay payment status
-- GET /api/v1/zatapay/payment-history — zataPay_550f15341d421ef7201d7c3b18407b9c: List ZataPay payment history
-- GET /api/v1/zatapay/dashboard — zataPay_e0a8d6a874f682f417384f60841b56d8: Get ZataPay dashboard
-- GET /api/v1/zatapay/wallet — zataPay_d6ddf6369f13fb70d553d5d8732dd666: Get ZataPay wallet
-- GET /api/v1/zatapay/wallet/balance — zataPay_2b72a938b0c326313f6411d5b81b6718: Get ZataPay wallet balance
-- GET /api/v1/zatapay/ledger/balance — zataPay_9522fc1fff056205a4365132763a956e: Get ZataPay ledger balance
-- POST /api/v1/zatapay/settings/auto-settle — zataPay_3656af5f3cd8be6332e15e44bdc1c9a9: Toggle ZataPay auto-settle
-- GET /api/v1/zatapay/bank-accounts — zataPay_6d8fa02398b25d96db495ef8ca0f4105: List merchant bank accounts
-- POST /api/v1/zatapay/bank-accounts — zataPay_82c34e2940a9f1761b4066a7e4466058: Create merchant bank account
-- PATCH /api/v1/zatapay/bank-accounts/{bankAccountId}/set-default — zataPay_a515d03c24d70f37cae18995a137551c: Set default settlement account
-- DELETE /api/v1/zatapay/bank-accounts/{bankAccountId} — zataPay_be70764000151d6045cc2a70c0265753: Delete merchant bank account
-- POST /api/v1/zatapay/bank-accounts/{bankAccountId}/revoke-approval — zataPay_87a739cd40591ccaf9c9fc56ab40212f: Revoke merchant bank account approval
-- GET /api/v1/zatapay/onboarding — zataPay_fc958c28ede4641829728824f100ca3f: Get ZataPay onboarding status
-- POST /api/v1/zatapay/onboarding/activate — zataPay_6c198461fb063781c0e111428e2274f5: Request ZataPay activation
+- GET /api/v1/zatapay/banks — zataPay_zataPay_2aaca9764931ec273f9d789733169ac3: List ZataPay banks
+- POST /api/v1/zatapay/debit-initiate — zataPay_zataPay_4fb3d2c483d6dea3617e87748e133e2c: Initiate ZataPay POS debit
+- GET /api/v1/zatapay/payment-status — zataPay_zataPay_dfe58fedc60df58040f1c4047130e853: Get ZataPay payment status
+- GET /api/v1/zatapay/payment-history — zataPay_zataPay_550f15341d421ef7201d7c3b18407b9c: List ZataPay payment history
+- GET /api/v1/zatapay/dashboard — zataPay_zataPay_e0a8d6a874f682f417384f60841b56d8: Get ZataPay dashboard
+- GET /api/v1/zatapay/wallet — zataPay_zataPay_d6ddf6369f13fb70d553d5d8732dd666: Get ZataPay wallet
+- GET /api/v1/zatapay/wallet/balance — zataPay_zataPay_2b72a938b0c326313f6411d5b81b6718: Get ZataPay wallet balance
+- GET /api/v1/zatapay/ledger/balance — zataPay_zataPay_9522fc1fff056205a4365132763a956e: Get ZataPay ledger balance
+- POST /api/v1/zatapay/settings/auto-settle — zataPay_zataPay_3656af5f3cd8be6332e15e44bdc1c9a9: Toggle ZataPay auto-settle
+- GET /api/v1/zatapay/bank-accounts — zataPay_zataPay_6d8fa02398b25d96db495ef8ca0f4105: List merchant bank accounts
+- POST /api/v1/zatapay/bank-accounts — zataPay_zataPay_82c34e2940a9f1761b4066a7e4466058: Create merchant bank account
+- PATCH /api/v1/zatapay/bank-accounts/{bankAccountId}/set-default — zataPay_zataPay_a515d03c24d70f37cae18995a137551c: Set default settlement account
+- DELETE /api/v1/zatapay/bank-accounts/{bankAccountId} — zataPay_zataPay_be70764000151d6045cc2a70c0265753: Delete merchant bank account
+- POST /api/v1/zatapay/bank-accounts/{bankAccountId}/revoke-approval — zataPay_zataPay_87a739cd40591ccaf9c9fc56ab40212f: Revoke merchant bank account approval
+- GET /api/v1/zatapay/onboarding — zataPay_zataPay_fc958c28ede4641829728824f100ca3f: Get ZataPay onboarding status
+- POST /api/v1/zatapay/onboarding/activate — zataPay_zataPay_6c198461fb063781c0e111428e2274f5: Request ZataPay activation
 
 ## zataPayExternal
-- GET /api/v1/zatapay/external/account-lookup — zataPayExternal_93be3a074869eae5f02c2362f4dfb4b9: External: look up account name
-- POST /api/v1/zatapay/external/credit — zataPayExternal_376e6ed1794ee45e478dea93e1ca3bb5: External: send money (credit payment)
-- POST /api/v1/zatapay/external/debit — zataPayExternal_d80320b09f9c58a9cae48f591190ffdf: External: initiate debit (collect payment)
-- GET /api/v1/zatapay/external/payments/by-reference — zataPayExternal_d84829960daa2561232b15ded660f85c: External: find payment by external reference
-- GET /api/v1/zatapay/external/payments/{paymentId} — zataPayExternal_9a384a70ee9663c0816bd397006b9869: External: retrieve payment by ID
-- GET /api/v1/zatapay/external/merchant-bank-accounts — zataPayExternal_8cb97c4d9ed980cea75b86099d8bd52a: External: list merchant bank accounts
-- POST /api/v1/zatapay/external/merchant-bank-accounts — zataPayExternal_8c552d4a529ab22de8f927afdcb470b0: External: create merchant bank account
+- GET /api/v1/zatapay/external/account-lookup — zataPayExternal_zataPayExternal_93be3a074869eae5f02c2362f4dfb4b9: External: look up account name
+- POST /api/v1/zatapay/external/credit — zataPayExternal_zataPayExternal_376e6ed1794ee45e478dea93e1ca3bb5: External: send money (credit payment)
+- POST /api/v1/zatapay/external/debit — zataPayExternal_zataPayExternal_d80320b09f9c58a9cae48f591190ffdf: External: initiate debit (collect payment)
+- GET /api/v1/zatapay/external/payments/by-reference — zataPayExternal_zataPayExternal_d84829960daa2561232b15ded660f85c: External: find payment by external reference
+- GET /api/v1/zatapay/external/payments/{paymentId} — zataPayExternal_zataPayExternal_9a384a70ee9663c0816bd397006b9869: External: retrieve payment by ID
+- GET /api/v1/zatapay/external/merchant-bank-accounts — zataPayExternal_zataPayExternal_8cb97c4d9ed980cea75b86099d8bd52a: External: list merchant bank accounts
+- POST /api/v1/zatapay/external/merchant-bank-accounts — zataPayExternal_zataPayExternal_8c552d4a529ab22de8f927afdcb470b0: External: create merchant bank account
