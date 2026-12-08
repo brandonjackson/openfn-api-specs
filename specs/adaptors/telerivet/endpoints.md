@@ -2,11 +2,14 @@
 
 <!-- derived from openapi.json by `pnpm specs index telerivet` — do not edit by hand -->
 
-base: https://api.telerivet.com | auth: http/basic, oauth2 (authorizationCode, deviceAuthorization) | 173 operations in 18 resources
+base: https://api.telerivet.com | auth: http/basic, oauth2 (authorizationCode, deviceAuthorization) | 178 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
 ## AirtimeTransaction
+- GET /v1/projects/{project_id}/airtime_operators — Project_getAirtimeOperators: Get airtime operators
+- GET /v1/projects/{project_id}/airtime_products — Project_getAirtimeProducts: Get airtime products
+- GET /v1/projects/{project_id}/airtime_providers — Project_getAirtimeProviders: Get airtime providers
 - GET /v1/projects/{project_id}/airtime_stats — Project_getAirtimeStats: Get historical airtime transaction statistics
 - GET /v1/projects/{project_id}/airtime_transactions — Project_queryAirtimeTransactions: Query airtime transactions
 - GET /v1/projects/{project_id}/airtime_transactions/{id} — Project_getAirtimeTransactionById: Get airtime transaction by ID
@@ -140,6 +143,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/projects/{project_id}/phones/{id} — Phone_save: Update basic route
 - GET /v1/projects/{project_id}/phones/{id}/app_logs — Phone_queryAppLogs: Query app logs for an Android phone
 - GET /v1/projects/{project_id}/phones/{id}/messages — Phone_queryMessages: Query messages for a basic route
+- GET /v1/projects/{project_id}/phones/{id}/queue_status — Phone_getQueueStatus: Get queue status
 - POST /v1/projects/{project_id}/phones/{id}/reset_sent_message_count — Phone_resetSentMessageCount: Reset sent message count
 - GET /v1/projects/{project_id}/phones/{id}/status_history — Phone_getStatusHistory: Get status history
 - GET /v1/projects/{project_id}/route_list — Project_getRouteList: Get route list
@@ -153,6 +157,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/projects — API_queryProjects: Query projects
 - GET /v1/projects/{project_id} — API_getProjectById: Get project by ID
 - POST /v1/projects/{project_id} — Project_save: Update project details
+- GET /v1/projects/{project_id}/queue_status — Project_getQueueStatus: Get queue status
 - GET /v1/projects/{project_id}/users — Project_getUsers: Get user accounts
 
 ## ScheduledMessage

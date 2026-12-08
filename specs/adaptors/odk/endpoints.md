@@ -24,7 +24,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/assignments — listAllAssignments: Listing all Assignments
 - GET /v1/assignments/{roleId} — listAllActorsAssignedSomeRole: Listing all Actors assigned some Role
 - POST /v1/assignments/{roleId}/{actorId} — assignActorToServerwideRole: Assigning an Actor to a server-wide Role
-- DELETE /v1/assignments/{roleId}/{actorId} — stripRoleAssignmentFromActor: Stripping an Role Assignment from an Actor
+- DELETE /v1/assignments/{roleId}/{actorId} — stripRoleAssignmentFromActor: Stripping a Role Assignment from an Actor
 
 ## Attachments
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/attachments — listExpectedSubmissionAttachments: Listing expected Submission Attachments
@@ -90,7 +90,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Entity Management
 - GET /v1/projects/{projectId}/datasets/{name}/entities — entitiesMetadata: Entities Metadata
-- POST /v1/projects/{projectId}/datasets/{name}/entities — createEntity: Creating Entities
+- POST /v1/projects/{projectId}/datasets/{name}/entities — createEntity: Creating and Updating Entities
 - GET /v1/projects/{projectId}/datasets/{name}/entities.geojson — getEntitiesGeodata: Entities Geodata
 - GET /v1/projects/{projectId}/datasets/{name}/entities/creators — entitiesCreators: Entities Creators
 - GET /v1/projects/{projectId}/datasets/{name}/entities/{uuid} — getEntityDetails: Getting Entity Details
@@ -138,7 +138,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/projects/{projectId}/forms/{xmlFormId}.svc — serviceDocument: Service Document
 - GET /v1/projects/{projectId}/forms/{xmlFormId}.svc/$metadata — metadataDocument: Metadata Document
 - GET /v1/projects/{projectId}/forms/{xmlFormId}.svc/{table} — dataDocument: Data Document
-- GET /dl/projects{projectId}/forms/{xmlFormId}/submissions/{instanceId}/attachments/{filename} — dataDownloadPath: Data Download Path
+- GET /dl/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/attachments/{filename} — dataDownloadPath: Data Download Path
 
 ## OpenRosa Endpoints
 - GET /v1/projects/{projectId}/formList — openrosaListForms: OpenRosa Form Listing API
@@ -201,7 +201,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId} — getVersionDetails: Getting Version Details
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}.xml — getVersionXml: Getting Version XML
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}.geojson — getVersionGeoJson: Getting Version GeoJSON
-- GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}/attachments — listVersionExpectedAttachments: Listing Version expected Attachments
+- GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}/attachments — listVersionExpectedAttachments: Listing a Version's expected Attachments
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}/attachments/{filename} — downloadVersionedAttachment: Downloading a Version's Attachment
 - DELETE /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/versions/{versionId}/attachments/{filename} — clearVersionedAttachment: Clearing a Submission Version's Attachment
 - GET /v1/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/diffs — getChangesBetweenVersions: Getting changes between Versions
@@ -258,4 +258,4 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /v1/users/{actorId} — deleteUser: Deleting a User
 - GET /v1/users/current — getAuthenticatedUserDetails: Getting authenticated User details
 - PUT /v1/users/{actorId}/password — setUserPassword: Directly updating a user password
-- POST /v1/users/reset/initiate — initatePasswordReset: Initating a password reset
+- POST /v1/users/reset/initiate — initiatePasswordReset: Initiating a password reset

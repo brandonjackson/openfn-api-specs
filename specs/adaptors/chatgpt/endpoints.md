@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index chatgpt` — do not edit by hand -->
 
-base: https://api.openai.com/v1 | auth: http/bearer | 388 operations in 47 resources
+base: https://api.openai.com/v1 | auth: http/bearer | 421 operations in 47 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -22,6 +22,21 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /agents/environments/{environment_id} — retrieveAgentEnvironment: Retrieve an agent environment
 - GET /agents/environments/{environment_id}/files — listAgentEnvironmentFiles: List agent environment files
 - POST /agents/environments/{environment_id}/files — createAgentEnvironmentFile: Write an agent environment file
+- GET /agents/history_stores — listHistoryStores: List history stores
+- POST /agents/history_stores — createHistoryStore: Create a history store
+- GET /agents/history_stores/{store_id} — retrieveHistoryStore: Retrieve a history store
+- POST /agents/history_stores/{store_id} — updateHistoryStore: Update a history store
+- DELETE /agents/history_stores/{store_id} — deleteHistoryStore: Delete a history store
+- GET /agents/history_stores/{store_id}/sessions — listHistoryStoreSessions: List history store sessions
+- GET /agents/memory_stores — listMemoryStores: List memory stores
+- POST /agents/memory_stores — createMemoryStore: Create a memory store
+- GET /agents/memory_stores/{store_id} — retrieveMemoryStore: Retrieve a memory store
+- POST /agents/memory_stores/{store_id} — updateMemoryStore: Update a memory store
+- GET /agents/memory_stores/{store_id}/notes — listMemoryNotes: List memory notes
+- POST /agents/memory_stores/{store_id}/notes — createMemoryNote: Create a memory note
+- GET /agents/memory_stores/{store_id}/notes/{note_id} — retrieveMemoryNote: Retrieve a memory note
+- POST /agents/memory_stores/{store_id}/notes/{note_id} — updateMemoryNote: Update a memory note
+- DELETE /agents/memory_stores/{store_id}/notes/{note_id} — deleteMemoryNote: Delete a memory note
 - GET /agents/sessions/{session_id}/subagents — listAgentSessionSubagents: List session subagents
 - GET /agents/sessions/{session_id}/subagents/{subagent_id} — retrieveAgentSessionSubagent: Retrieve a session subagent
 - GET /agents/sessions/{session_id}/subagents/{subagent_id}/items — listAgentSessionSubagentItems: List subagent items
@@ -147,18 +162,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /embeddings — createEmbedding: Create embeddings
 
 ## Evals
-- GET /evals — listEvals: List evals
-- POST /evals — createEval: Create eval
-- GET /evals/{eval_id} — getEval: Get an eval
-- POST /evals/{eval_id} — updateEval: Update an eval
-- DELETE /evals/{eval_id} — deleteEval: Delete an eval
-- GET /evals/{eval_id}/runs — getEvalRuns: Get eval runs
-- POST /evals/{eval_id}/runs — createEvalRun: Create eval run
-- GET /evals/{eval_id}/runs/{run_id} — getEvalRun: Get an eval run
-- DELETE /evals/{eval_id}/runs/{run_id} — deleteEvalRun: Delete eval run
-- POST /evals/{eval_id}/runs/{run_id}/cancel — cancelEvalRun: Cancel eval run
-- GET /evals/{eval_id}/runs/{run_id}/output_items — getEvalRunOutputItems: Get eval run output items
-- GET /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id} — getEvalRunOutputItem: Get an output item of an eval run
+- GET /evals — listEvals: List evals (deprecated)
+- POST /evals — createEval: Create eval (deprecated)
+- GET /evals/{eval_id} — getEval: Get an eval (deprecated)
+- POST /evals/{eval_id} — updateEval: Update an eval (deprecated)
+- DELETE /evals/{eval_id} — deleteEval: Delete an eval (deprecated)
+- GET /evals/{eval_id}/runs — getEvalRuns: Get eval runs (deprecated)
+- POST /evals/{eval_id}/runs — createEvalRun: Create eval run (deprecated)
+- GET /evals/{eval_id}/runs/{run_id} — getEvalRun: Get an eval run (deprecated)
+- DELETE /evals/{eval_id}/runs/{run_id} — deleteEvalRun: Delete eval run (deprecated)
+- POST /evals/{eval_id}/runs/{run_id}/cancel — cancelEvalRun: Cancel eval run (deprecated)
+- GET /evals/{eval_id}/runs/{run_id}/output_items — getEvalRunOutputItems: Get eval run output items (deprecated)
+- GET /evals/{eval_id}/runs/{run_id}/output_items/{output_item_id} — getEvalRunOutputItem: Get an output item of an eval run (deprecated)
 
 ## Files
 - GET /files — listFiles: List files
@@ -446,6 +461,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /organization/external_keys/{external_key_id} — Retrieveanexternalkeyregistration: Retrieve an external key registration
 - DELETE /organization/external_keys/{external_key_id} — Deleteanexternalkeyconfigfortheuser'sorganization: Delete an external key config for the user's organization
 - POST /organization/external_keys/{external_key_id}/validate — Validateanexternalkeyconfigfortheuser'sorganization: Validate an external key config for the user's organization
+- GET /organization — GetOrganizationProfile: Get organization
+- POST /organization — UpdateOrganizationProfile: Update organization
+- GET /organization/service_tier_settings — Retrieveorganizationservicetiersettings: Retrieve organization service tier settings
+- POST /organization/service_tier_settings — Updateorganizationservicetiersettings: Update organization service tier settings
+- GET /organization/api_key_settings — RetrieveorganizationAPIkeysettings: Retrieve organization API key settings
+- POST /organization/api_key_settings — UpdateorganizationAPIkeysettings: Update organization API key settings
 - GET /organization/workload_identity_providers — ListPlatformworkloadidentityproviders: List Platform workload identity providers
 - POST /organization/workload_identity_providers — CreatePlatformworkloadidentityprovider: Create Platform workload identity provider
 - GET /organization/workload_identity_providers/{workload_identity_provider_id} — RetrievePlatformworkloadidentityprovider: Retrieve Platform workload identity provider
@@ -471,6 +492,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /organization/projects/{project_id}/service_tier_settings — Retrieveprojectservicetiersettings: Retrieve project service tier settings
 - POST /organization/projects/{project_id}/service_tier_settings — Updateprojectservicetiersettings: Update project service tier settings
 - POST /organization/projects/{project_id}/service_accounts/{service_account_id}/api_keys — CreateanAPIkeyforaserviceaccount: Create an API key for a service account
+- GET /organization/health/alerts/{alert_id} — Retrieveahealthalert: Retrieve a health alert
+- GET /organization/health/alert_rules — Listhealthalertrules: List health alert rules
+- POST /organization/health/alert_rules — Createahealthalertrule: Create a health alert rule
+- GET /organization/health/alert_rules/{alert_rule_id} — Retrieveahealthalertrule: Retrieve a health alert rule
+- POST /organization/health/alert_rules/{alert_rule_id} — Updateahealthalertrule: Update a health alert rule
+- DELETE /organization/health/alert_rules/{alert_rule_id} — Deleteahealthalertrule: Delete a health alert rule
+- GET /organization/projects/{project_id}/health/alerts/{alert_id} — Retrieveaprojecthealthalert: Retrieve a project health alert
+- GET /organization/projects/{project_id}/health/alert_rules — Listprojecthealthalertrules: List project health alert rules
+- POST /organization/projects/{project_id}/health/alert_rules — Createaprojecthealthalertrule: Create a project health alert rule
+- GET /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Retrieveaprojecthealthalertrule: Retrieve a project health alert rule
+- POST /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Updateaprojecthealthalertrule: Update a project health alert rule
+- DELETE /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Deleteaprojecthealthalertrule: Delete a project health alert rule
 
 ## safety
 - GET /safety/cases/{id} — Getsafetycase: Get safety case

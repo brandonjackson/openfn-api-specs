@@ -885,9 +885,26 @@
                 }
             },
             "send_airtime": {
-                "description": "Sends airtime to the current contact if they are on a particular mobile network. Acts like a condition, and allows running other actions if the contact is on one of the supported networks. An 'else' condition can be added below this action to handle contacts that are not on the supported mobile networks.",
+                "description": "Sends airtime to the current contact if they are on a particular mobile network. Acts like a condition, and allows running other actions if the contact is on one of the supported networks. An 'else' condition can be added below this action to handle contacts that are not on the supported mobile networks.\n\nTo find valid values for `provider_id`, `operator_id`, and `product_id`, use [project.getAirtimeProviders](/api/rest#Project.getAirtimeProviders), [project.getAirtimeOperators](/api/rest#Project.getAirtimeOperators), and [project.getAirtimeProducts](/api/rest#Project.getAirtimeProducts). The recipient's mobile network operator is detected from their phone number, so `products` needs one item for each operator that should receive airtime (e.g. one item for each operator in a country to send airtime to any contact in that country). Only providers where `auto_detect_operator` is true can be used with this action; for other providers (e.g. gift cards or utility payments), use the `send_value` action.",
                 "schema": {
                     "$ref": "#/components/schemas/ActionSendAirtime"
+                },
+                "example": {
+                    "type": "send_airtime",
+                    "provider_id": "__internal_dt__",
+                    "products": [
+                        {
+                            "country": "KE",
+                            "operator_id": "1234",
+                            "product_id": "56789"
+                        },
+                        {
+                            "country": "KE",
+                            "operator_id": "1235",
+                            "product_id": "56790"
+                        }
+                    ],
+                    "actions": []
                 }
             },
             "send_email": {
@@ -959,6 +976,24 @@
                 "example": {
                     "type": "send_ussd_reply",
                     "text": "Please enter a response on the keypad."
+                }
+            },
+            "send_value": {
+                "description": "Sends a digital value product (such as a gift card or utility payment) to the current contact if their phone number is in a particular country. Acts like a condition, and allows running other actions if the contact is in one of the supported countries. An 'else' condition can be added below this action to handle contacts that are not in one of the supported countries.\n\nTo find valid values for `provider_id`, `operator_id`, and `product_id`, use [project.getAirtimeProviders](/api/rest#Project.getAirtimeProviders), [project.getAirtimeOperators](/api/rest#Project.getAirtimeOperators), and [project.getAirtimeProducts](/api/rest#Project.getAirtimeProducts). Only providers where `auto_detect_operator` is false can be used with this action; to send mobile airtime with providers that detect the recipient's mobile network, use the `send_airtime` action. The operator (e.g. the gift card brand or biller) is selected explicitly for each country, so `products` needs one item for each country.\n\nGift card PINs and redemption instructions are not sent to the contact automatically. To send them, set `on_success` to the name of a subroutine with context `airtime_transaction` that sends a message to the contact. In that subroutine, `[[transaction.value_text]]` is the value sent, and for PIN-based products `[[transaction.vars.pin_code]]`, `[[transaction.vars.pin_serial]]`, and `[[transaction.vars.pin_usage_1]]` (redemption instructions; also `pin_usage_2` and `pin_usage_3`) contain the PIN details.",
+                "schema": {
+                    "$ref": "#/components/schemas/ActionSendValue"
+                },
+                "example": {
+                    "type": "send_value",
+                    "provider_id": "AP7a3b2c1d0e9f8a7b",
+                    "products": [
+                        {
+                            "country": "US",
+                            "operator_id": "3456",
+                            "product_id": "78901"
+                        }
+                    ],
+                    "actions": []
                 }
             },
             "set_contact": {
@@ -2832,6 +2867,285 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Project"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/v1/projects/{project_id}/airtime_operators": {
+            "get": {
+                "summary": "Get airtime operators",
+                "operationId": "Project_getAirtimeOperators",
+                "description": "Gets a list of operators (e.g. mobile networks, gift card brands, or billers) in a particular country that are supported by an airtime provider. Returns an empty array if the provider does not support the country.\n\n The operator list may be fetched from the airtime provider's API, so this request may take several seconds if the list has not been retrieved recently.",
+                "tags": [
+                    "AirtimeTransaction"
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Project"
+                    },
+                    {
+                        "name": "provider_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the airtime provider (see project.getAirtimeProviders)",
+                        "required": true
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "2-letter ISO 3166-1 country code",
+                        "required": true,
+                        "example": "KE"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "operator_id": {
+                                                "type": "string",
+                                                "description": "ID of the operator, according to the airtime provider"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "description": "Name of the operator"
+                                            },
+                                            "country": {
+                                                "type": "string",
+                                                "description": "2-letter country code of the operator"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/v1/projects/{project_id}/airtime_products": {
+            "get": {
+                "summary": "Get airtime products",
+                "operationId": "Project_getAirtimeProducts",
+                "description": "Gets a list of products (e.g. airtime credit amounts, data bundles, gift card values) available from an airtime provider for a particular operator.\n\n Fixed-value products send a particular value (`value`). Variable-value products (`variable`=true) can send any value between `min_value` and `max_value`; when using a variable-value product in the `send_airtime` or `send_value` action, also set `amount` in the corresponding item of `products`.\n\n The product list may be fetched from the airtime provider's API, so this request may take several seconds if the list has not been retrieved recently. Available products and prices may change over time.",
+                "tags": [
+                    "AirtimeTransaction"
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Project"
+                    },
+                    {
+                        "name": "provider_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the airtime provider (see project.getAirtimeProviders)",
+                        "required": true
+                    },
+                    {
+                        "name": "operator_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the operator (see project.getAirtimeOperators)",
+                        "required": true
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Only return products in this category (see the provider's `categories`)"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "product_id": {
+                                                "type": "string",
+                                                "description": "ID of the product, according to the airtime provider"
+                                            },
+                                            "category_id": {
+                                                "type": "string",
+                                                "description": "ID of the product's category (see the provider's `categories` in [project.getAirtimeProviders](#Project.getAirtimeProviders))"
+                                            },
+                                            "description": {
+                                                "type": "string",
+                                                "description": "Description of the product"
+                                            },
+                                            "variable": {
+                                                "type": "boolean",
+                                                "description": "True if the product can send a variable value between min_value and max_value"
+                                            },
+                                            "value": {
+                                                "type": "number",
+                                                "description": "Value received by the recipient, in `currency` (null for variable-value products, or products without a numeric value such as some bundles)"
+                                            },
+                                            "min_value": {
+                                                "type": "number",
+                                                "description": "Minimum value for variable-value products, in `currency`"
+                                            },
+                                            "max_value": {
+                                                "type": "number",
+                                                "description": "Maximum value for variable-value products, in `currency`"
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "description": "ISO 4217 currency code of the value received by the recipient"
+                                            },
+                                            "price": {
+                                                "type": "number",
+                                                "description": "Price charged per transaction, in `price_currency` (null for variable-value products, where the price depends on the amount)"
+                                            },
+                                            "price_currency": {
+                                                "type": "string",
+                                                "description": "ISO 4217 currency code of the price"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/v1/projects/{project_id}/airtime_providers": {
+            "get": {
+                "summary": "Get airtime providers",
+                "operationId": "Project_getAirtimeProviders",
+                "description": "Gets a list of airtime providers that can be used in this project to send airtime or other digital value products (such as gift cards or utility payments), via the `send_airtime` or `send_value` actions in a custom actions service. Includes Telerivet's built-in airtime provider (if enabled for the project) as well as any external airtime providers configured for the project.\n\n Providers where `auto_detect_operator` is true are used with the `send_airtime` action; other providers are used with the `send_value` action.\n\n To find the operators and products available from a provider, use project.getAirtimeOperators and project.getAirtimeProducts.",
+                "tags": [
+                    "AirtimeTransaction"
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Project"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "string",
+                                                "description": "ID of the airtime provider (the `provider_id` parameter of the `send_airtime` or `send_value` action)"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "description": "Name of the airtime provider"
+                                            },
+                                            "type": {
+                                                "type": "string",
+                                                "description": "Type of airtime provider (e.g. DT One)"
+                                            },
+                                            "internal_billing": {
+                                                "type": "boolean",
+                                                "description": "True if airtime sent via this provider is billed to the organization's Telerivet account balance; false if it is billed by the external provider"
+                                            },
+                                            "auto_detect_operator": {
+                                                "type": "boolean",
+                                                "description": "True if the provider automatically detects the recipient's mobile network operator from their phone number. If true, the provider is used with the `send_airtime` action, which needs one item in `products` for each operator (in each country) that should receive airtime; contacts on other operators will not match the action. If false, the provider is used with the `send_value` action, which needs one item in `products` for each country, with the operator (e.g. gift card brand or biller) chosen explicitly."
+                                            },
+                                            "has_multiple_operators": {
+                                                "type": "boolean",
+                                                "description": "True if the provider supports multiple operators in a country, in which case `operator_id` is required in each item of the action's `products`"
+                                            },
+                                            "categories": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string",
+                                                            "description": "ID of the category"
+                                                        },
+                                                        "title": {
+                                                            "type": "string",
+                                                            "description": "Name of the category"
+                                                        }
+                                                    }
+                                                },
+                                                "description": "Categories of products available from this provider (e.g. airtime credits, data bundles, or gift card categories)"
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -12568,7 +12882,7 @@
                                     "config": {
                                         "type": "object",
                                         "additionalProperties": true,
-                                        "description": "Settings specific to a particular phone_type. Currently only used for the Telerivet Gateway app on Android phones. When updating, only the provided properties are changed, and properties with null values are ignored.\n\n**Android Phone** (`phone_type`: android):\n\n- delivery_reports (bool): Request a delivery report for each SMS sent by the phone\n- call_notifications (bool): Forward notifications of incoming calls to Telerivet (and outgoing call records, if forward_sent is enabled)\n- hangup_incoming_calls (bool): Hang up incoming calls immediately.\n- send_retries (int, 0-10): Number of times to automatically retry sending failed messages.\n- send_mms (bool): Send outgoing MMS messages from this phone (requires Android 5.0+ and a mobile network that supports MMS).\n- ignored_phone_numbers (array of strings, max 500): Phone numbers whose incoming messages are ignored (not forwarded to Telerivet)\n- ignore_shortcodes (bool): Ignore incoming messages from short codes\n- ignore_non_numeric (bool): Ignore incoming messages from non-numeric (alphanumeric) senders\n- app_locked (bool): Prevent changing settings and accessing online tools from the Telerivet Gateway app on the phone\n\nThe following properties are read-only settings that can only be changed in the Telerivet Gateway app on the phone, as last reported by the app:\n\n- app_enabled (bool): Whether the app is enabled to forward messages between the phone and Telerivet\n- forward_incoming (bool): Whether the app forwards incoming SMS, MMS, and RCS messages to Telerivet\n- forward_sent (bool): Whether the app forwards messages sent from the phone's messaging app (and outgoing call records, if call_notifications is enabled) to Telerivet\n- incoming_paused (bool): Whether forwarding incoming messages to Telerivet is paused (a debug setting in the app)\n- test_mode (bool): Whether the app is in test mode, where it only forwards messages to/from the phone numbers in test_phone_numbers\n- test_phone_numbers (array of strings): Phone numbers that the app forwards messages to/from when test_mode is enabled\n- app_source (string): Where app updates are installed from: `google_play`, `telerivet_website`, or null if unknown\n\nChanges to app settings are sent to the phone the next time it connects to Telerivet."
+                                        "description": "Settings specific to a particular phone_type. Currently only used for the Telerivet Gateway app on Android phones. When updating, only the provided properties are changed, and properties with null values are ignored.\n\n**Android Phone** (`phone_type`: android):\n\n- delivery_reports (bool): Request a delivery report for each SMS sent by the phone\n- call_notifications (bool): Forward notifications of incoming calls to Telerivet (and outgoing call records, if forward_sent is enabled)\n- hangup_incoming_calls (bool): Hang up incoming calls immediately.\n- send_retries (int, 0-10): Number of times to automatically retry sending failed messages.\n- send_mms (bool): Send outgoing MMS messages from this phone (requires Android 5.0+ and a mobile network that supports MMS).\n- ignored_phone_numbers (array of strings, max 500): Phone numbers whose incoming messages are ignored (not forwarded to Telerivet)\n- ignore_shortcodes (bool): Ignore incoming messages from short codes\n- ignore_non_numeric (bool): Ignore incoming messages from non-numeric (alphanumeric) senders\n- app_locked (bool): Prevent changing settings and accessing online tools from the Telerivet Gateway app on the phone\n\nThe following properties are read-only settings that can only be changed in the Telerivet Gateway app on the phone, as last reported by the app:\n\n- app_enabled (bool): Whether the app is enabled to forward messages between the phone and Telerivet\n- forward_incoming (bool): Whether the app forwards incoming SMS, MMS, and RCS messages to Telerivet\n- forward_sent (bool): Whether the app forwards messages sent from the phone's messaging app (and outgoing call records, if call_notifications is enabled) to Telerivet\n- incoming_paused (bool): Whether forwarding incoming messages to Telerivet is paused (a debug setting in the app)\n- test_mode (bool): Whether the app is in test mode, where it only forwards messages to/from the phone numbers in test_phone_numbers\n- test_phone_numbers (array of strings): Phone numbers that the app forwards messages to/from when test_mode is enabled\n- app_source (string): Where app updates are installed from: `google_play`, `telerivet_website`, or null if unknown\n- battery_optimization (bool): Whether Android battery optimization is enabled for the app, which may delay sending and receiving messages while the phone is on battery power. To disable it, tap Battery Optimization on the Phone Settings screen of the app. Null on Android versions before 6.0 or if not reported by the app.\n- permission_auto_reset (bool): Whether Android will automatically revoke the app's permissions (including permission to send messages) if the app isn't opened for a few months. To disable it, tap Permission Auto-Reset on the Phone Settings screen of the app. Null if not reported by the app.\n- missing_permissions (bool): Whether the app is missing required Android permissions. To fix it, open the app on the phone and allow the requested permissions. Null if not reported by the app.\n\nChanges to app settings are sent to the phone the next time it connects to Telerivet."
                                     },
                                     "external_account_id": {
                                         "type": "string",
@@ -13084,6 +13398,79 @@
                 }
             }
         },
+        "/v1/projects/{project_id}/phones/{id}/queue_status": {
+            "get": {
+                "summary": "Get queue status",
+                "operationId": "Phone_getQueueStatus",
+                "description": "Retrieves the number of outgoing messages currently queued to be sent via this basic route, and the rate at which they are currently being sent.\n\n Messages are queued when they are sent faster than the route can send them (e.g. due to the route's rate limit or a slow connection to the provider), or when the route is offline or sending is paused. For Android phones, the queued messages include messages waiting to be downloaded by the Telerivet Gateway app as well as messages the app has downloaded but not yet sent. For SMPP routes, the queued messages include messages waiting to be submitted to the SMPP server.\n\n For shared routes, the queue may include messages sent from other projects that share the same route.",
+                "tags": [
+                    "Phone"
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Project"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Phone"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "queued_messages": {
+                                            "type": "integer",
+                                            "description": "Number of outgoing messages currently queued to be sent via this route"
+                                        },
+                                        "send_rate": {
+                                            "type": "number",
+                                            "description": "Number of messages per minute sent from the queue over approximately the last minute. Null if no messages are queued, if sending is paused, or if the send rate is not available for this type of route."
+                                        },
+                                        "send_paused": {
+                                            "type": "boolean",
+                                            "description": "True if sending messages via this route is currently paused"
+                                        },
+                                        "active_workers": {
+                                            "type": "integer",
+                                            "description": "Number of worker processes currently sending messages from this route's queue (0 if no messages are being sent). High-priority messages (e.g. replies to incoming messages) are sent by separate workers, which are included in this count. Null for route types that do not use workers to send messages, such as Android phones (where the Telerivet Gateway app downloads queued messages from Telerivet)."
+                                        },
+                                        "max_workers": {
+                                            "type": "integer",
+                                            "description": "Maximum number of worker processes that can send messages concurrently from this route's queue (with up to the same number of additional workers for high-priority messages). Null for route types that do not use workers to send messages."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
         "/v1/projects/{project_id}/phones/{id}/reset_sent_message_count": {
             "post": {
                 "summary": "Reset sent message count",
@@ -13283,6 +13670,82 @@
                                                 }
                                             },
                                             "description": "Summary of the route's status over the whole time range"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                }
+            }
+        },
+        "/v1/projects/{project_id}/queue_status": {
+            "get": {
+                "summary": "Get queue status",
+                "operationId": "Project_getQueueStatus",
+                "description": "Retrieves the current length of the project's queues of services to be run (e.g. services triggered by incoming messages or other events, or invoked via the API) and webhook notifications to be sent to the project's webhook URLs, along with the rate at which each queue is currently being processed. Large queues may cause delays in running services or notifying webhooks.\n\n To get the number of outgoing messages queued on a particular basic route, use phone.getQueueStatus.",
+                "tags": [
+                    "Project"
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the Project"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "queued_services": {
+                                            "type": "integer",
+                                            "description": "Number of services currently queued to be run"
+                                        },
+                                        "service_rate": {
+                                            "type": "number",
+                                            "description": "Number of queued services per minute processed over approximately the last minute, or null if no services are queued"
+                                        },
+                                        "service_active_workers": {
+                                            "type": "integer",
+                                            "description": "Number of worker processes currently running queued services (0 if no services are being run)"
+                                        },
+                                        "service_max_workers": {
+                                            "type": "integer",
+                                            "description": "Maximum number of worker processes that can run queued services concurrently."
+                                        },
+                                        "queued_webhooks": {
+                                            "type": "integer",
+                                            "description": "Number of webhook notifications currently queued to be sent"
+                                        },
+                                        "webhook_rate": {
+                                            "type": "number",
+                                            "description": "Number of queued webhook notifications per minute sent over approximately the last minute, or null if no webhook notifications are queued"
+                                        },
+                                        "webhook_active_workers": {
+                                            "type": "integer",
+                                            "description": "Number of worker processes currently sending queued webhook notifications (0 if no webhook notifications are being sent)"
+                                        },
+                                        "webhook_max_workers": {
+                                            "type": "integer",
+                                            "description": "Maximum number of worker processes that can send queued webhook notifications concurrently"
                                         }
                                     }
                                 }
@@ -23816,7 +24279,7 @@
             },
             "ActionSendAirtime": {
                 "type": "object",
-                "description": "Sends airtime to the current contact if they are on a particular mobile network. Acts like a condition, and allows running other actions if the contact is on one of the supported networks. An 'else' condition can be added below this action to handle contacts that are not on the supported mobile networks.",
+                "description": "Sends airtime to the current contact if they are on a particular mobile network. Acts like a condition, and allows running other actions if the contact is on one of the supported networks. An 'else' condition can be added below this action to handle contacts that are not on the supported mobile networks.\n\nTo find valid values for `provider_id`, `operator_id`, and `product_id`, use [project.getAirtimeProviders](/api/rest#Project.getAirtimeProviders), [project.getAirtimeOperators](/api/rest#Project.getAirtimeOperators), and [project.getAirtimeProducts](/api/rest#Project.getAirtimeProducts). The recipient's mobile network operator is detected from their phone number, so `products` needs one item for each operator that should receive airtime (e.g. one item for each operator in a country to send airtime to any contact in that country). Only providers where `auto_detect_operator` is true can be used with this action; for other providers (e.g. gift cards or utility payments), use the `send_value` action.",
                 "properties": {
                     "type": {
                         "type": "string",
@@ -23825,7 +24288,7 @@
                     },
                     "provider_id": {
                         "type": "string",
-                        "description": "ID of the airtime provider to use."
+                        "description": "ID of the airtime provider to use, from Project.getAirtimeProviders (only providers where auto_detect_operator is true)."
                     },
                     "products": {
                         "type": "array",
@@ -23838,15 +24301,15 @@
                                 },
                                 "operator_id": {
                                     "type": "string",
-                                    "description": "ID of the mobile network operator (according to the airtime provider). Required if the provider supports multiple operators."
+                                    "description": "ID of the mobile network operator, from Project.getAirtimeOperators. Required if the provider's has_multiple_operators is true."
                                 },
                                 "product_id": {
                                     "type": "string",
-                                    "description": "ID of the airtime product to send (according to the airtime provider)."
+                                    "description": "ID of the airtime product to send, from Project.getAirtimeProducts for the selected operator."
                                 },
                                 "amount": {
                                     "type": "number",
-                                    "description": "Amount of airtime to send. Required for variable-amount products."
+                                    "description": "Amount of airtime to send, in the currency of the product. Required for variable-value products (must be between the product's min_value and max_value)."
                                 }
                             },
                             "required": [
@@ -23854,7 +24317,7 @@
                                 "product_id"
                             ]
                         },
-                        "description": "Array of product configurations for different mobile networks or countries."
+                        "description": "Array of products to send for different mobile networks. Include one item for each mobile network operator that should receive airtime (each operator may only appear once); contacts on other operators will not match this action. To send airtime to any contact in a country, include one item for each operator in that country."
                     },
                     "actions": {
                         "type": "array",
@@ -23876,7 +24339,24 @@
                     "type",
                     "provider_id",
                     "products"
-                ]
+                ],
+                "example": {
+                    "type": "send_airtime",
+                    "provider_id": "__internal_dt__",
+                    "products": [
+                        {
+                            "country": "KE",
+                            "operator_id": "1234",
+                            "product_id": "56789"
+                        },
+                        {
+                            "country": "KE",
+                            "operator_id": "1235",
+                            "product_id": "56790"
+                        }
+                    ],
+                    "actions": []
+                }
             },
             "ActionSendEmail": {
                 "type": "object",
@@ -24147,6 +24627,82 @@
                 "example": {
                     "type": "send_ussd_reply",
                     "text": "Please enter a response on the keypad."
+                }
+            },
+            "ActionSendValue": {
+                "type": "object",
+                "description": "Sends a digital value product (such as a gift card or utility payment) to the current contact if their phone number is in a particular country. Acts like a condition, and allows running other actions if the contact is in one of the supported countries. An 'else' condition can be added below this action to handle contacts that are not in one of the supported countries.\n\nTo find valid values for `provider_id`, `operator_id`, and `product_id`, use [project.getAirtimeProviders](/api/rest#Project.getAirtimeProviders), [project.getAirtimeOperators](/api/rest#Project.getAirtimeOperators), and [project.getAirtimeProducts](/api/rest#Project.getAirtimeProducts). Only providers where `auto_detect_operator` is false can be used with this action; to send mobile airtime with providers that detect the recipient's mobile network, use the `send_airtime` action. The operator (e.g. the gift card brand or biller) is selected explicitly for each country, so `products` needs one item for each country.\n\nGift card PINs and redemption instructions are not sent to the contact automatically. To send them, set `on_success` to the name of a subroutine with context `airtime_transaction` that sends a message to the contact. In that subroutine, `[[transaction.value_text]]` is the value sent, and for PIN-based products `[[transaction.vars.pin_code]]`, `[[transaction.vars.pin_serial]]`, and `[[transaction.vars.pin_usage_1]]` (redemption instructions; also `pin_usage_2` and `pin_usage_3`) contain the PIN details.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "const": "send_value",
+                        "description": "Action type identifier"
+                    },
+                    "provider_id": {
+                        "type": "string",
+                        "description": "ID of the provider to use, from Project.getAirtimeProviders (only providers where auto_detect_operator is false)."
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "country": {
+                                    "type": "string",
+                                    "description": "Two-letter country code (e.g., KE for Kenya)."
+                                },
+                                "operator_id": {
+                                    "type": "string",
+                                    "description": "ID of the operator (e.g. gift card brand or biller) in this country, from Project.getAirtimeOperators. Required if the provider's has_multiple_operators is true."
+                                },
+                                "product_id": {
+                                    "type": "string",
+                                    "description": "ID of the product to send, from Project.getAirtimeProducts for the selected operator."
+                                },
+                                "amount": {
+                                    "type": "number",
+                                    "description": "Value to send, in the currency of the product. Required for variable-value products (must be between the product's min_value and max_value)."
+                                }
+                            },
+                            "required": [
+                                "country",
+                                "product_id"
+                            ]
+                        },
+                        "description": "Array of products to send in different countries. Include one item for each country (each country may only appear once); contacts whose phone numbers are in other countries will not match this action."
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Action"
+                        },
+                        "description": "Array of actions to execute if the contact's phone number is in a supported country."
+                    },
+                    "on_success": {
+                        "type": "string",
+                        "description": "Name of subroutine to execute when the transaction succeeds."
+                    },
+                    "on_failure": {
+                        "type": "string",
+                        "description": "Name of subroutine to execute when the transaction fails."
+                    }
+                },
+                "required": [
+                    "type",
+                    "provider_id",
+                    "products"
+                ],
+                "example": {
+                    "type": "send_value",
+                    "provider_id": "AP7a3b2c1d0e9f8a7b",
+                    "products": [
+                        {
+                            "country": "US",
+                            "operator_id": "3456",
+                            "product_id": "78901"
+                        }
+                    ],
+                    "actions": []
                 }
             },
             "ActionSetContact": {
@@ -24651,6 +25207,7 @@
                         "send_text_to_group": "#/components/schemas/ActionSendTextToGroup",
                         "send_ussd": "#/components/schemas/ActionSendUssd",
                         "send_ussd_reply": "#/components/schemas/ActionSendUssdReply",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "set_contact": "#/components/schemas/ActionSetContact",
                         "set_contact_name": "#/components/schemas/ActionSetContactName",
                         "set_contact_var": "#/components/schemas/ActionSetContactVar",
@@ -24765,6 +25322,9 @@
                         "$ref": "#/components/schemas/ActionSendUssdReply"
                     },
                     {
+                        "$ref": "#/components/schemas/ActionSendValue"
+                    },
+                    {
                         "$ref": "#/components/schemas/ActionSetContact"
                     },
                     {
@@ -24834,6 +25394,7 @@
                         "block_contact": "#/components/schemas/ActionBlockContact",
                         "send_email": "#/components/schemas/ActionSendEmail",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "add_label_to_message": "#/components/schemas/ActionAddLabelToMessage",
                         "star_message": "#/components/schemas/ActionStarMessage",
                         "set_variable": "#/components/schemas/ActionSetVariable",
@@ -24889,6 +25450,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/ActionSendAirtime"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ActionSendValue"
                     },
                     {
                         "$ref": "#/components/schemas/ActionAddLabelToMessage"
@@ -24961,6 +25525,7 @@
                         "send_text_to_contact": "#/components/schemas/ActionSendTextToContact",
                         "send_text": "#/components/schemas/ActionSendText",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "call_contact": "#/components/schemas/ActionCallContact",
                         "add_contact_to_group": "#/components/schemas/ActionAddContactToGroup",
                         "remove_contact_from_group": "#/components/schemas/ActionRemoveContactFromGroup",
@@ -24991,6 +25556,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/ActionSendAirtime"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ActionSendValue"
                     },
                     {
                         "$ref": "#/components/schemas/ActionCallContact"
@@ -25229,6 +25797,7 @@
                         "block_contact": "#/components/schemas/ActionBlockContact",
                         "send_email": "#/components/schemas/ActionSendEmail",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "add_label_to_message": "#/components/schemas/ActionAddLabelToMessage",
                         "star_message": "#/components/schemas/ActionStarMessage",
                         "set_variable": "#/components/schemas/ActionSetVariable",
@@ -25305,6 +25874,9 @@
                         "$ref": "#/components/schemas/ActionSendAirtime"
                     },
                     {
+                        "$ref": "#/components/schemas/ActionSendValue"
+                    },
+                    {
                         "$ref": "#/components/schemas/ActionAddLabelToMessage"
                     },
                     {
@@ -25371,6 +25943,7 @@
                         "block_contact": "#/components/schemas/ActionBlockContact",
                         "send_email": "#/components/schemas/ActionSendEmail",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "add_label_to_message": "#/components/schemas/ActionAddLabelToMessage",
                         "star_message": "#/components/schemas/ActionStarMessage",
                         "set_variable": "#/components/schemas/ActionSetVariable",
@@ -25430,6 +26003,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/ActionSendAirtime"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ActionSendValue"
                     },
                     {
                         "$ref": "#/components/schemas/ActionAddLabelToMessage"
@@ -25495,6 +26071,7 @@
                         "block_contact": "#/components/schemas/ActionBlockContact",
                         "send_email": "#/components/schemas/ActionSendEmail",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "add_label_to_message": "#/components/schemas/ActionAddLabelToMessage",
                         "star_message": "#/components/schemas/ActionStarMessage",
                         "set_variable": "#/components/schemas/ActionSetVariable",
@@ -25545,6 +26122,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/ActionSendAirtime"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ActionSendValue"
                     },
                     {
                         "$ref": "#/components/schemas/ActionAddLabelToMessage"
@@ -25615,6 +26195,7 @@
                         "block_contact": "#/components/schemas/ActionBlockContact",
                         "send_email": "#/components/schemas/ActionSendEmail",
                         "send_airtime": "#/components/schemas/ActionSendAirtime",
+                        "send_value": "#/components/schemas/ActionSendValue",
                         "add_label_to_message": "#/components/schemas/ActionAddLabelToMessage",
                         "star_message": "#/components/schemas/ActionStarMessage",
                         "set_variable": "#/components/schemas/ActionSetVariable",
@@ -25679,6 +26260,9 @@
                     },
                     {
                         "$ref": "#/components/schemas/ActionSendAirtime"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ActionSendValue"
                     },
                     {
                         "$ref": "#/components/schemas/ActionAddLabelToMessage"
@@ -28240,7 +28824,7 @@
                     "config": {
                         "type": "object",
                         "additionalProperties": true,
-                        "description": "Settings specific to a particular phone_type. Currently only used for the Telerivet Gateway app on Android phones. When updating, only the provided properties are changed, and properties with null values are ignored.\n\n**Android Phone** (`phone_type`: android):\n\n- delivery_reports (bool): Request a delivery report for each SMS sent by the phone\n- call_notifications (bool): Forward notifications of incoming calls to Telerivet (and outgoing call records, if forward_sent is enabled)\n- hangup_incoming_calls (bool): Hang up incoming calls immediately.\n- send_retries (int, 0-10): Number of times to automatically retry sending failed messages.\n- send_mms (bool): Send outgoing MMS messages from this phone (requires Android 5.0+ and a mobile network that supports MMS).\n- ignored_phone_numbers (array of strings, max 500): Phone numbers whose incoming messages are ignored (not forwarded to Telerivet)\n- ignore_shortcodes (bool): Ignore incoming messages from short codes\n- ignore_non_numeric (bool): Ignore incoming messages from non-numeric (alphanumeric) senders\n- app_locked (bool): Prevent changing settings and accessing online tools from the Telerivet Gateway app on the phone\n\nThe following properties are read-only settings that can only be changed in the Telerivet Gateway app on the phone, as last reported by the app:\n\n- app_enabled (bool): Whether the app is enabled to forward messages between the phone and Telerivet\n- forward_incoming (bool): Whether the app forwards incoming SMS, MMS, and RCS messages to Telerivet\n- forward_sent (bool): Whether the app forwards messages sent from the phone's messaging app (and outgoing call records, if call_notifications is enabled) to Telerivet\n- incoming_paused (bool): Whether forwarding incoming messages to Telerivet is paused (a debug setting in the app)\n- test_mode (bool): Whether the app is in test mode, where it only forwards messages to/from the phone numbers in test_phone_numbers\n- test_phone_numbers (array of strings): Phone numbers that the app forwards messages to/from when test_mode is enabled\n- app_source (string): Where app updates are installed from: `google_play`, `telerivet_website`, or null if unknown\n\nChanges to app settings are sent to the phone the next time it connects to Telerivet."
+                        "description": "Settings specific to a particular phone_type. Currently only used for the Telerivet Gateway app on Android phones. When updating, only the provided properties are changed, and properties with null values are ignored.\n\n**Android Phone** (`phone_type`: android):\n\n- delivery_reports (bool): Request a delivery report for each SMS sent by the phone\n- call_notifications (bool): Forward notifications of incoming calls to Telerivet (and outgoing call records, if forward_sent is enabled)\n- hangup_incoming_calls (bool): Hang up incoming calls immediately.\n- send_retries (int, 0-10): Number of times to automatically retry sending failed messages.\n- send_mms (bool): Send outgoing MMS messages from this phone (requires Android 5.0+ and a mobile network that supports MMS).\n- ignored_phone_numbers (array of strings, max 500): Phone numbers whose incoming messages are ignored (not forwarded to Telerivet)\n- ignore_shortcodes (bool): Ignore incoming messages from short codes\n- ignore_non_numeric (bool): Ignore incoming messages from non-numeric (alphanumeric) senders\n- app_locked (bool): Prevent changing settings and accessing online tools from the Telerivet Gateway app on the phone\n\nThe following properties are read-only settings that can only be changed in the Telerivet Gateway app on the phone, as last reported by the app:\n\n- app_enabled (bool): Whether the app is enabled to forward messages between the phone and Telerivet\n- forward_incoming (bool): Whether the app forwards incoming SMS, MMS, and RCS messages to Telerivet\n- forward_sent (bool): Whether the app forwards messages sent from the phone's messaging app (and outgoing call records, if call_notifications is enabled) to Telerivet\n- incoming_paused (bool): Whether forwarding incoming messages to Telerivet is paused (a debug setting in the app)\n- test_mode (bool): Whether the app is in test mode, where it only forwards messages to/from the phone numbers in test_phone_numbers\n- test_phone_numbers (array of strings): Phone numbers that the app forwards messages to/from when test_mode is enabled\n- app_source (string): Where app updates are installed from: `google_play`, `telerivet_website`, or null if unknown\n- battery_optimization (bool): Whether Android battery optimization is enabled for the app, which may delay sending and receiving messages while the phone is on battery power. To disable it, tap Battery Optimization on the Phone Settings screen of the app. Null on Android versions before 6.0 or if not reported by the app.\n- permission_auto_reset (bool): Whether Android will automatically revoke the app's permissions (including permission to send messages) if the app isn't opened for a few months. To disable it, tap Permission Auto-Reset on the Phone Settings screen of the app. Null if not reported by the app.\n- missing_permissions (bool): Whether the app is missing required Android permissions. To fix it, open the app on the phone and allow the requested permissions. Null if not reported by the app.\n\nChanges to app settings are sent to the phone the next time it connects to Telerivet."
                     },
                     "external_account_id": {
                         "type": "string",

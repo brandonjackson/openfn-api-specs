@@ -2,7 +2,7 @@
   "customSiteTitle": "Browserless Documentation",
   "info": {
     "title": "Browserless",
-    "version": "2.63.2",
+    "version": "2.65.0",
     "description": "This is the API reference for **Browserless Enterprise and Cloud** deployments. You'll find endpoints for capturing screenshots and PDFs, scraping content, running custom browser functions, solving CAPTCHAs, bypassing bot detection with stealth browsing, managing authenticated browser profiles, and orchestrating crawls.\n\nThe API includes REST endpoints (JSON in, JSON or binary out), WebSocket connections for direct CDP/Playwright/Puppeteer access, and [CDP extensions](https://docs.browserless.io/api-reference/cdp-extensions) that expose Browserless-specific commands like `liveURL`, `solveCaptcha`, and `reconnect`. For the open-source container API, see the [GitHub repository](https://github.com/browserless/browserless).\n\n## Just Getting Started?\n\nCheck out the [Quick Start guide](https://docs.browserless.io/baas/start) to launch your first session, or explore the [BrowserQL IDE](https://docs.browserless.io/browserql/start) for a GraphQL-based automation workflow.\n\n## Base URL\n\nAll API requests go to your deployment's base URL. For Browserless Cloud:\n\n```plaintext\nhttps://production-sfo.browserless.io\n```\n\nSelf-hosted Enterprise deployments use the host and port where the container is running (default `http://localhost:3000`).\n\n## Authentication\n\nInclude your API token as a query parameter on every request:\n\n```plaintext\nhttps://production-sfo.browserless.io/chromium/content?token=YOUR_API_TOKEN\n```\n\nTokens are managed from the [Account dashboard](https://www.browserless.io/account). Self-hosted deployments set the token via the `TOKEN` environment variable. See [connection details](https://docs.browserless.io/baas/connection) for all authentication options.\n\n## Changelog\n\nFor release notes and version history, see the [Enterprise Changelog](https://docs.browserless.io/enterprise/changelog).\n\n## Software keys\n\nSelf-hosted Enterprise deployments use time-limited software keys for offline licensing. No external connections or callbacks are required. Keys are cryptographically secure and can't be reverse engineered. When a key expires, the container exits with a semantic error code.\n\nTo use a software key, set the `KEY` environment variable when running the container:\n\n```bash\ndocker run -e KEY=your-generated-key browserless/enterprise\n```"
   },
   "openapi": "3.0.0",
@@ -35,6 +35,14 @@
             "name": "blockAdsInclude",
             "schema": {
               "description": "Ruleset IDs to load when `blockAds` is enabled, as CSV or JSON-array text.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
               "type": "string"
             }
           },
@@ -175,6 +183,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -684,6 +700,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -819,6 +843,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -4671,6 +4703,46 @@
                   "description": "An HTML payload of the scraped page content.",
                   "type": "object",
                   "properties": {
+                    "requestId": {
+                      "description": "The ID of this request, as shown in the dashboard Logs.",
+                      "type": "string"
+                    },
+                    "units": {
+                      "anyOf": [
+                        {
+                          "description": "Units charged for this request. Matches the dashboard Logs.\nNull on deployments that do not bill units per request.",
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "number"
+                            },
+                            "time": {
+                              "type": "number"
+                            },
+                            "proxy": {
+                              "type": "number"
+                            },
+                            "captcha": {
+                              "type": "number"
+                            },
+                            "extraction": {
+                              "type": "number"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "required": [
+                            "captcha",
+                            "extraction",
+                            "proxy",
+                            "time",
+                            "total"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "ok": {
                       "description": "Whether the scrape was successful or not.",
                       "type": "boolean"
@@ -4713,6 +4785,41 @@
                       "description": "An error message describing why the scrape failed, or null if the scrape was successful.",
                       "type": "string"
                     },
+                    "failureReason": {
+                      "anyOf": [
+                        {
+                          "description": "Why the scrape failed, or null on success. More values may be added;\ntreat an unrecognized value like \"unknown\".",
+                          "enum": [
+                            "artifact_missing",
+                            "captcha_detected",
+                            "captcha_unsolved",
+                            "challenge_detected",
+                            "host_not_found",
+                            "http_error",
+                            "network_error",
+                            "no_proxy",
+                            "not_found",
+                            "proxy_blocked",
+                            "thin_content",
+                            "timeout",
+                            "too_large",
+                            "too_many_redirects",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "retryable": {
+                      "description": "Whether retrying the same request later may succeed, or null on success.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "screenshot": {
                       "description": "A base64 PNG by default, JPEG when `screenshotOptions.type` is `jpeg`, present when `\"screenshot\"` is in\n`formats`. On a successful scrape this is the scraped page; on a captcha /\nanti-bot failure (`ok:false`) it is a best-effort debug capture of the\nblocking page. Null otherwise.",
                       "type": "string"
@@ -4733,7 +4840,7 @@
                       }
                     },
                     "actions": {
-                      "description": "Values captured by `scrape` and `executeJavascript` actions, or null when\nactions were omitted, empty, or the scrape failed.",
+                      "description": "Values captured by `scrape` and `executeJavascript` actions, or null when\nactions were omitted, empty, or the scrape failed.\nNon-string JavaScript results follow `JSON.stringify` semantics in the page.\nA value that cannot be serialized fails the action. In particular,\nraw JSON numeric tokens that cannot be re-emitted unchanged as JavaScript\nnumbers fail the action. Return exact large IDs as strings instead.",
                       "type": "object",
                       "properties": {
                         "scrapes": {
@@ -4761,11 +4868,19 @@
                             "type": "object",
                             "properties": {
                               "type": {
+                                "description": "JSON type of `value`.",
+                                "enum": [
+                                  "array",
+                                  "boolean",
+                                  "null",
+                                  "number",
+                                  "object",
+                                  "string"
+                                ],
                                 "type": "string"
                               },
                               "value": {
-                                "type": "string",
-                                "nullable": true
+                                "description": "The script's return value as JSON, or null when nothing is returned."
                               }
                             },
                             "additionalProperties": false,
@@ -5016,6 +5131,7 @@
                     "changeTracking",
                     "content",
                     "contentType",
+                    "failureReason",
                     "headers",
                     "json",
                     "links",
@@ -5025,10 +5141,13 @@
                     "ok",
                     "pdf",
                     "rawText",
+                    "requestId",
+                    "retryable",
                     "screenshot",
                     "statusCode",
                     "strategy",
                     "summary",
+                    "units",
                     "warning"
                   ],
                   "definitions": {
@@ -5102,7 +5221,7 @@
             "in": "query",
             "name": "timeout",
             "schema": {
-              "description": "The timeout for the search operation in milliseconds.",
+              "description": "Request timeout in milliseconds. Result pages not scraped in time are returned without content and with metadata.error set.",
               "type": "number"
             }
           },
@@ -5224,23 +5343,26 @@
               "schema": {
                 "properties": {
                   "query": {
-                    "description": "The search query string.",
+                    "description": "The search query string (at most 500 characters; must contain non-whitespace text).",
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "limit": {
-                    "description": "Maximum number of results per source. Defaults to `10`. Capped by plan limits.",
-                    "type": "number"
+                    "description": "Maximum number of results per source. Defaults to `10`. Capped by plan limits. A whole number of at least 1.",
+                    "type": "integer",
+                    "minimum": 1
                   },
                   "lang": {
-                    "description": "Language code for results (e.g., `\"en\"`, `\"es\"`, `\"de\"`). Defaults to `\"en\"`.",
+                    "description": "Case-insensitive language code for results. Defaults to `\"en\"`. Accepted: a 2–3 letter code with an optional 2-letter region (e.g. `\"en\"`, `\"en-GB\"`, `\"fil\"`), `\"auto\"`, or an empty string.\nAlso selects the default search region when no country is given (US for `\"en\"`).",
+                    "pattern": "^(|[aA][uU][tT][oO]|[a-zA-Z]{2,3}(-[a-zA-Z]{2})?)$",
                     "type": "string"
                   },
                   "location": {
-                    "description": "City or region to narrow geo-targeting (e.g., `\"San Francisco\"`). Use with `country`.",
+                    "description": "City or area added to the search words to focus results (e.g., `\"San Francisco\"`). Use with `country` for the region.",
                     "type": "string"
                   },
                   "country": {
-                    "description": "ISO 3166-1 alpha-2 country code for geo-targeted results (e.g., `\"us\"`, `\"gb\"`, `\"de\"`).",
+                    "description": "ISO 3166-1 alpha-2 country code that sets the search region (e.g., `\"us\"`, `\"gb\"`, `\"de\"`). Where English is not a recognised language for that country, results use the country's main language. Other values are added to the search words.",
                     "type": "string"
                   },
                   "proxy": {
@@ -5278,7 +5400,8 @@
                     }
                   },
                   "sources": {
-                    "description": "Sources to search. Defaults to `[\"web\"]`. Also supports `\"news\"` and `\"images\"`.",
+                    "description": "Sources to search. Defaults to `[\"web\"]`. Also supports `\"news\"` and `\"images\"`. Must contain at least one source when provided.",
+                    "minItems": 1,
                     "type": "array",
                     "items": {
                       "enum": [
@@ -5290,7 +5413,7 @@
                     }
                   },
                   "timeout": {
-                    "description": "Request timeout in milliseconds.",
+                    "description": "Request timeout in milliseconds. Result pages not scraped in time are returned without content and with metadata.error set.",
                     "type": "number"
                   },
                   "scrapeOptions": {
@@ -5445,6 +5568,7 @@
                               "type": "string"
                             },
                             "error": {
+                              "description": "Why the page was not scraped, e.g. \"Scrape did not finish before the request timeout\".",
                               "type": "string"
                             }
                           },
@@ -5507,6 +5631,7 @@
                               "type": "string"
                             },
                             "error": {
+                              "description": "Why the page was not scraped, e.g. \"Scrape did not finish before the request timeout\".",
                               "type": "string"
                             }
                           },
@@ -5636,7 +5761,7 @@
     },
     "/map": {
       "post": {
-        "description": "Primarily discovers URLs from the site's sitemap, supplemented\nwith link extraction from the page via the smart-scrape strategy\npipeline (HTTP-first, browser fallback for JS-rendered pages).\nUse the search parameter to order results by relevance.",
+        "description": "Discovers URLs on a site from its XML sitemaps (listed in robots.txt, or\n/sitemap.xml and /sitemap_index.xml) and from the links on the page itself.\nLinked pages are not visited, so results can be partial. The coverage field\nreports how many links came from the sitemap, which page's links were read,\nand whether the request timed out.\nPages are fetched over plain HTTP without a browser, so links added by\nJavaScript are not found. With `search`, only URLs whose path contains at\nleast one search word are returned: sitemap matches first, then page\nmatches, each sorted by how many words match.",
         "parameters": [
           {
             "in": "query",
@@ -5768,11 +5893,11 @@
                     "type": "string"
                   },
                   "search": {
-                    "description": "Search query to order results by relevance",
+                    "description": "Only return URLs whose path contains at least one of these space-separated words (case-insensitive). Sitemap matches come first, then page links, each sorted by number of matching words.",
                     "type": "string"
                   },
                   "limit": {
-                    "description": "Maximum number of links to return (default: 5000, max: 5000)",
+                    "description": "Maximum number of links to return (default: 5000, max: 5000). Without search, plain XML sitemap reading stops once this many sitemap URLs are collected.",
                     "type": "number"
                   },
                   "timeout": {
@@ -5801,11 +5926,11 @@
                     "type": "object",
                     "properties": {
                       "country": {
-                        "description": "ISO 3166-1 alpha-2 country code for proxy routing (e.g., `\"us\"`, `\"gb\"`, `\"de\"`). Defaults to `\"us\"`.",
+                        "description": "ISO 3166-1 alpha-2 country code for proxy routing (e.g., `\"us\"`, `\"gb\"`, `\"de\"`). Defaults to `\"us\"`. An unsupported code returns 400.",
                         "type": "string"
                       },
                       "languages": {
-                        "description": "Preferred language codes for the request (e.g., `[\"en\", \"fr\"]`).",
+                        "description": "Preferred languages, most preferred first (e.g., `[\"fr-FR\", \"en\"]`), sent as the Accept-Language header when fetching the page. Up to 10 tags, each starting with 2–3 letters followed optionally by hyphen-separated subtags of 1–8 letters or digits.",
                         "type": "array",
                         "items": {
                           "type": "string"
@@ -5815,7 +5940,7 @@
                     "additionalProperties": false
                   },
                   "proxy": {
-                    "description": "Proxy network to route through: `\"residential\"` (default) or `\"datacenter\"`.",
+                    "description": "Proxy network to route through: `\"residential\"` (default) or `\"datacenter\"`. Sitemaps and robots.txt are downloaded through it and billed per MB.",
                     "enum": [
                       "datacenter",
                       "residential"
@@ -9023,6 +9148,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -9158,6 +9291,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -9458,9 +9599,10 @@
                     "type": "object",
                     "properties": {
                       "type": {
-                        "description": "The type of proxy to use: 'residential' or 'datacenter'.",
+                        "description": "The type of proxy to use: 'residential', 'datacenter', or 'external' for your own\nproxy (Browserless cloud only).",
                         "enum": [
                           "datacenter",
+                          "external",
                           "residential"
                         ],
                         "type": "string"
@@ -9484,9 +9626,36 @@
                       "preset": {
                         "description": "Preset code for website-specific proxy configurations (e.g., 'px_gov01' for government sites)",
                         "type": "string"
+                      },
+                      "server": {
+                        "description": "Your proxy's http:// or https:// URL. Only with `type: \"external\"`.",
+                        "type": "string"
+                      },
+                      "username": {
+                        "description": "Your proxy's username. Only with `type: \"external\"`.",
+                        "type": "string"
+                      },
+                      "password": {
+                        "description": "Your proxy's password, kept server-side and never returned. Only with `type: \"external\"`.",
+                        "type": "string"
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "caCertificates": {
+                    "description": "CA certificates for the session to trust, as the names or IDs of\ncertificates uploaded with POST /certificates. At most 5. The session\nkeeps them as given and looks them up at every browser launch.\nRequires `proxy.type: \"external\"`. Browserless cloud only.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "emulationOs": {
+                    "$ref": "#/components/schemas/Platform",
+                    "description": "The operating system the session's browser presents: windows, macos, linux,\nandroid or ios. Requires \"stealth\": true or \"browser\": \"stealth\". The session\nkeeps it and applies it every time its browser starts."
+                  },
+                  "emulatedDevice": {
+                    "description": "The device the session's browser presents, as an exact slug. With\nemulationOs \"macos\", use \"apple-silicon\" for a random Apple Silicon Mac or a\nMac model slug such as \"macbook-air-m4\". With \"android\" or \"ios\", use a phone\nor tablet slug such as \"iphone-16\". Requires emulationOs \"android\", \"ios\" or\n\"macos\". Unknown slugs are refused with 400.",
+                    "type": "string"
                   },
                   "replay": {
                     "description": "Whether to enable session recording for replay.\nWhen true, the session will be recorded and can be replayed later.",
@@ -10293,8 +10462,16 @@
             "in": "query",
             "name": "cursor",
             "schema": {
-              "description": "Cursor for fetching the next page of results.",
-              "type": "string"
+              "description": "Omit or leave empty for the first page. Otherwise pass nextCursor from a previous response unchanged. A nonempty cursor that cannot be decoded returns 400.",
+              "anyOf": [
+                {
+                  "const": true,
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -10536,7 +10713,7 @@
                     "type": "number"
                   },
                   "scrapeOptions": {
-                    "description": "Options controlling how each page is scraped.",
+                    "description": "Options controlling how each page is scraped. Content filters shape the\nreturned content without filtering link discovery. Use\n`includePaths` / `excludePaths` to control which pages are crawled.",
                     "type": "object",
                     "properties": {
                       "formats": {
@@ -11050,6 +11227,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -11217,6 +11402,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -11229,6 +11422,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -11981,7 +12182,7 @@
                       "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                     },
                     "domainAuth": {
-                      "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                      "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -12023,6 +12224,10 @@
                         },
                         "profile": {
                           "description": "Raw `--profile` value (source profile directory or display name).",
+                          "type": "string"
+                        },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
                           "type": "string"
                         },
                         "excludeDomains": {
@@ -12083,7 +12288,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -12270,7 +12475,7 @@
                           "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                         },
                         "domainAuth": {
-                          "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                          "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                           "type": "array",
                           "items": {
                             "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -12312,6 +12517,10 @@
                         },
                         "profile": {
                           "description": "Raw `--profile` value (source profile directory or display name).",
+                          "type": "string"
+                        },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
                           "type": "string"
                         },
                         "excludeDomains": {
@@ -12372,7 +12581,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -12553,7 +12762,7 @@
                       "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                     },
                     "domainAuth": {
-                      "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                      "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -12595,6 +12804,10 @@
                         },
                         "profile": {
                           "description": "Raw `--profile` value (source profile directory or display name).",
+                          "type": "string"
+                        },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
                           "type": "string"
                         },
                         "excludeDomains": {
@@ -12655,7 +12868,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -12766,7 +12979,7 @@
                       "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                     },
                     "domainAuth": {
-                      "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                      "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -12808,6 +13021,10 @@
                         },
                         "profile": {
                           "description": "Raw `--profile` value (source profile directory or display name).",
+                          "type": "string"
+                        },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
                           "type": "string"
                         },
                         "excludeDomains": {
@@ -12868,7 +13085,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -12993,7 +13210,7 @@
                       "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                     },
                     "domainAuth": {
-                      "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                      "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -13102,6 +13319,10 @@
                           "description": "Raw `--profile` value (source profile directory or display name).",
                           "type": "string"
                         },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
+                          "type": "string"
+                        },
                         "excludeDomains": {
                           "description": "Effective merged exclusion list. `[]` is meaningful — \"captured with no\nexclusions\" — and distinct from absent, which means \"unknown\".",
                           "type": "array",
@@ -13160,7 +13381,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -13284,7 +13505,7 @@
                       "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
                     },
                     "domainAuth": {
-                      "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+                      "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -13393,6 +13614,10 @@
                           "description": "Raw `--profile` value (source profile directory or display name).",
                           "type": "string"
                         },
+                        "profileDir": {
+                          "description": "Exact captured profile directory, replayed without display-name matching.",
+                          "type": "string"
+                        },
                         "excludeDomains": {
                           "description": "Effective merged exclusion list. `[]` is meaningful — \"captured with no\nexclusions\" — and distinct from absent, which means \"unknown\".",
                           "type": "array",
@@ -13451,7 +13676,7 @@
                       ]
                     },
                     "DomainAuthStatus": {
-                      "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+                      "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
                       "enum": [
                         "expired",
                         "expiring_soon",
@@ -14437,7 +14662,7 @@
     },
     "/integrations/onepassword/profile": {
       "post": {
-        "description": "Kicks off an autologin task: a managed agent creates a browser profile by\nlogging into the integration's domains, then saves it. integrationId accepts\nan id or label. Returns a taskId to poll via GET\n/integrations/onepassword/profile/:taskId.",
+        "description": "Kicks off an autologin task: a managed agent creates a browser profile by\nlogging into the integration's domains, then saves it. integrationId accepts\nan id or label. Returns a taskId to poll via GET\n/integrations/onepassword/profile/:taskId.\nloginItems picks exact 1Password Login or Password items by vaultId and\nitemId instead of every item for a site.",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -14461,6 +14686,26 @@
                     "type": "array",
                     "items": {
                       "type": "string"
+                    }
+                  },
+                  "loginItems": {
+                    "description": "Exact Login or Password items from the autologin form. Cannot be combined with allowedDomains.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "vaultId": {
+                          "type": "string"
+                        },
+                        "itemId": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "itemId",
+                        "vaultId"
+                      ]
                     }
                   },
                   "emailOtp": {
@@ -14777,7 +15022,7 @@
     },
     "/integrations/onepassword/autologin/form": {
       "get": {
-        "description": "Returns the selectable references for building an autologin profile: the\n1Password integration's login origins and, per origin, the field labels it\nfills (never values). The integrationId query accepts an id or label. Drives\nthe create-profile form.",
+        "description": "Returns the selectable references for building an autologin profile: the\n1Password integration's login origins and, per origin, the field labels it\nfills (never values). Each row names its 1Password vault and item by ID and\ntitle so callers can choose exact Login or Password items. The integrationId query\naccepts an id or label. Drives the create-profile form.",
         "parameters": [
           {
             "in": "query",
@@ -14876,6 +15121,7 @@
                       "type": "string"
                     },
                     "domains": {
+                      "description": "One row per website of an eligible 1Password Login or Password item.",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -14888,12 +15134,28 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "vaultId": {
+                            "type": "string"
+                          },
+                          "itemId": {
+                            "type": "string"
+                          },
+                          "vaultTitle": {
+                            "type": "string"
+                          },
+                          "itemTitle": {
+                            "type": "string"
                           }
                         },
                         "additionalProperties": false,
                         "required": [
                           "credentialTypes",
-                          "origin"
+                          "itemId",
+                          "itemTitle",
+                          "origin",
+                          "vaultId",
+                          "vaultTitle"
                         ]
                       }
                     },
@@ -15012,6 +15274,14 @@
             "name": "blockAdsInclude",
             "schema": {
               "description": "Ruleset IDs to load when `blockAds` is enabled, as CSV or JSON-array text.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
               "type": "string"
             }
           },
@@ -15180,6 +15450,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -15721,6 +15999,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -15884,6 +16170,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -19509,6 +19803,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -19632,6 +19934,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -19644,6 +19954,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -21239,6 +21557,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -21374,6 +21700,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -21620,6 +21954,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -21787,6 +22129,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -21799,6 +22149,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -22131,6 +22489,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -22294,6 +22660,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -22609,6 +22983,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -22812,6 +23194,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -22824,6 +23214,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -22909,6 +23307,14 @@
             "name": "blockAdsInclude",
             "schema": {
               "description": "Ruleset IDs to load when `blockAds` is enabled, as CSV or JSON-array text.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
               "type": "string"
             }
           },
@@ -23117,6 +23523,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -23129,6 +23543,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -23214,6 +23636,14 @@
             "name": "blockAdsInclude",
             "schema": {
               "description": "Ruleset IDs to load when `blockAds` is enabled, as CSV or JSON-array text.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
               "type": "string"
             }
           },
@@ -23422,6 +23852,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -23434,6 +23872,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -26025,6 +26471,504 @@
         ]
       }
     },
+    "/certificates": {
+      "post": {
+        "description": "Uploads CA certificates for the requesting account under a name. Requires\na paid cloud-unit plan. Pass the name, or the returned \"id\", in\n\"caCertificates\" when you connect or create a session, and that session\ntrusts the certificates while every other certificate check stays on. A\nname that is already taken returns 409, unless \"replace\" is true: then the\ncertificate of that name is replaced and keeps its ID. The response never\nincludes the PEM.\n\n**Note:** This endpoint is also available at: `/management/certificates` for backwards compatibility.",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "certificate": {
+                    "description": "One or more CA certificates in PEM format, at most 10 certificates and\n64 KB. Must not contain a private key.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "A name for the certificate, unique in the account. Sessions can pass it\nin \"caCertificates\" in place of the ID. At most 64 characters, without\ncommas, \"/\", \"?\", \"#\" or surrounding whitespace, and not starting with\n\"cert_\" or a dot.",
+                    "type": "string"
+                  },
+                  "replace": {
+                    "description": "Replace the certificate that already has this name. Its ID stays the\nsame, so sessions that name it trust the new certificate at their next\nbrowser launch. Without it, a name that is taken returns 409.",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "certificate",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "What the API returns: metadata only, never the PEM.",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Stays the same when the certificate is replaced under its name.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "The name given at upload, unique in the account. Pass it, or the ID, in\n\"caCertificates\" when you connect or create a session.",
+                      "type": "string"
+                    },
+                    "certificates": {
+                      "description": "The CA certificates in the uploaded bundle.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CaCertificateInfo"
+                      }
+                    },
+                    "expiresAt": {
+                      "description": "The earliest expiry among them, ISO 8601.",
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "certificates",
+                    "createdAt",
+                    "expiresAt",
+                    "id",
+                    "name",
+                    "updatedAt"
+                  ],
+                  "definitions": {
+                    "CaCertificateInfo": {
+                      "description": "One certificate of an uploaded bundle, as parsed at upload time.",
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "description": "Subject of the certificate, one attribute per line joined with \", \".",
+                          "type": "string"
+                        },
+                        "fingerprint": {
+                          "description": "SHA-256 fingerprint of the certificate, lowercase hex.",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "description": "When the certificate stops being valid, ISO 8601.",
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "expiresAt",
+                        "fingerprint",
+                        "subject"
+                      ]
+                    }
+                  },
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            },
+            "description": "What the API returns: metadata only, never the PEM."
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/certificates",
+        "tags": [
+          "Management REST APIs"
+        ]
+      },
+      "get": {
+        "description": "Lists the CA certificates uploaded by the requesting account, newest\nfirst. Records never include the PEM.\n\n**Note:** This endpoint is also available at: `/management/certificates` for backwards compatibility.",
+        "parameters": [],
+        "requestBody": {
+          "content": {}
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaCertificateResponse"
+                  },
+                  "definitions": {
+                    "CaCertificateResponse": {
+                      "description": "What the API returns: metadata only, never the PEM.",
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "description": "Stays the same when the certificate is replaced under its name.",
+                          "type": "string"
+                        },
+                        "name": {
+                          "description": "The name given at upload, unique in the account. Pass it, or the ID, in\n\"caCertificates\" when you connect or create a session.",
+                          "type": "string"
+                        },
+                        "certificates": {
+                          "description": "The CA certificates in the uploaded bundle.",
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CaCertificateInfo"
+                          }
+                        },
+                        "expiresAt": {
+                          "description": "The earliest expiry among them, ISO 8601.",
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "certificates",
+                        "createdAt",
+                        "expiresAt",
+                        "id",
+                        "name",
+                        "updatedAt"
+                      ]
+                    },
+                    "CaCertificateInfo": {
+                      "description": "One certificate of an uploaded bundle, as parsed at upload time.",
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "description": "Subject of the certificate, one attribute per line joined with \", \".",
+                          "type": "string"
+                        },
+                        "fingerprint": {
+                          "description": "SHA-256 fingerprint of the certificate, lowercase hex.",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "description": "When the certificate stops being valid, ISO 8601.",
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "expiresAt",
+                        "fingerprint",
+                        "subject"
+                      ]
+                    }
+                  },
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/certificates",
+        "tags": [
+          "Management REST APIs"
+        ],
+        "operationId": "certificates-get-1"
+      }
+    },
+    "/certificates/*": {
+      "delete": {
+        "description": "Deletes an uploaded CA certificate, by ID or by name. A browser that is\nalready running keeps trusting it until it closes, including when you\nreconnect to it. After that, every browser launch that names it in\n\"caCertificates\" returns 400, including a saved session created with it.\nReturns 404 when the requesting account has no certificate with that ID\nor name.\n\n**Note:** This endpoint is also available at: `/management/certificates/*` for backwards compatibility.",
+        "parameters": [],
+        "requestBody": {
+          "content": {}
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "description": "ID of the certificate that was deleted.",
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "message",
+                    "success"
+                  ],
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/certificates/*",
+        "tags": [
+          "Management REST APIs"
+        ],
+        "operationId": "certificates-delete-2"
+      },
+      "get": {
+        "description": "Returns the metadata of one uploaded CA certificate, without its PEM. The\nID or the name is the path segment after \"/certificates/\". Returns 404\nwhen the requesting account has no certificate with that ID or name.\n\n**Note:** This endpoint is also available at: `/management/certificates/*` for backwards compatibility.",
+        "parameters": [],
+        "requestBody": {
+          "content": {}
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "What the API returns: metadata only, never the PEM.",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Stays the same when the certificate is replaced under its name.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "The name given at upload, unique in the account. Pass it, or the ID, in\n\"caCertificates\" when you connect or create a session.",
+                      "type": "string"
+                    },
+                    "certificates": {
+                      "description": "The CA certificates in the uploaded bundle.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CaCertificateInfo"
+                      }
+                    },
+                    "expiresAt": {
+                      "description": "The earliest expiry among them, ISO 8601.",
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "certificates",
+                    "createdAt",
+                    "expiresAt",
+                    "id",
+                    "name",
+                    "updatedAt"
+                  ],
+                  "definitions": {
+                    "CaCertificateInfo": {
+                      "description": "One certificate of an uploaded bundle, as parsed at upload time.",
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "description": "Subject of the certificate, one attribute per line joined with \", \".",
+                          "type": "string"
+                        },
+                        "fingerprint": {
+                          "description": "SHA-256 fingerprint of the certificate, lowercase hex.",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "description": "When the certificate stops being valid, ISO 8601.",
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "expiresAt",
+                        "fingerprint",
+                        "subject"
+                      ]
+                    }
+                  },
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            },
+            "description": "What the API returns: metadata only, never the PEM."
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/certificates/*",
+        "tags": [
+          "Management REST APIs"
+        ],
+        "operationId": "certificates-get-3"
+      }
+    },
     "/chrome/bql?(/*)": {
       "post": {
         "description": "Parses and executes BrowserQL requests, powered by the BrowserQL Editor or by other API integrations. See the BrowserQL Editor for more documentation on this API.",
@@ -26070,6 +27014,14 @@
             "schema": {
               "description": "Whether to automatically block cookie consent modals and popups.",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
             }
           },
           {
@@ -26265,6 +27217,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -26277,6 +27237,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -26356,7 +27324,7 @@
         "operationId": "chrome-bql-execute"
       },
       "get": {
-        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
+        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nEach incoming message is limited to MAX_PAYLOAD_SIZE (10 MiB by default).\nOversized messages close the connection with code 1009. Omit variables when\nempty or send a JSON object; arrays and strings are not variable maps.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
         "parameters": [
           {
             "in": "query",
@@ -26398,6 +27366,14 @@
             "name": "blockConsentModals",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
             }
           },
           {
@@ -26591,6 +27567,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -26603,6 +27587,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -26701,6 +27693,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -26917,6 +27917,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -27014,6 +28022,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -27230,6 +28246,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -27596,6 +28620,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -27787,6 +28819,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -27799,6 +28839,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -27878,7 +28926,7 @@
         "operationId": "chromium-bql-execute"
       },
       "get": {
-        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
+        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nEach incoming message is limited to MAX_PAYLOAD_SIZE (10 MiB by default).\nOversized messages close the connection with code 1009. Omit variables when\nempty or send a JSON object; arrays and strings are not variable maps.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
         "parameters": [
           {
             "in": "query",
@@ -27920,6 +28968,14 @@
             "name": "blockConsentModals",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
             }
           },
           {
@@ -28113,6 +29169,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -28125,6 +29189,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -29278,7 +30350,7 @@
     },
     "/integrations/script-generator": {
       "post": {
-        "description": "Generates a Browserless automation script (BrowserQL / Playwright JS /\nPlaywright Python / Puppeteer / BAP TypeScript / BAP Python) from a natural-language task. A managed agent drives a\nbrowser session; its ordered tool-call transcript is rendered into the\nrequested script(s). Streams Server-Sent Events: status, script, complete,\nerror.",
+        "description": "Generates a Browserless automation script (BrowserQL / Playwright JS /\nPlaywright Python / Puppeteer / BAP TypeScript / BAP Python) from a natural-language task. A managed agent drives a\nbrowser session; its ordered tool-call transcript is rendered into the\nrequested script(s). Streams Server-Sent Events: status, script, complete,\nand error. When the runner reports a terminal outcome, it appends one final result event\n(status, success, reasonCode, actionsCount). Unexpected route failures may end with error alone.",
         "parameters": [],
         "requestBody": {
           "content": {}
@@ -29664,6 +30736,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -29787,6 +30867,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -29799,6 +30887,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -30731,8 +31827,17 @@
     },
     "/scrapers/*/*": {
       "post": {
-        "description": "Runs one API of a predefined scraper from the loaded scraper bundle:\nPOST /scrapers/{scraper}/{api}, where {scraper} is the scraper name (an\norganisation slug such as zillow — never a hostname) and {api} is one of\nits APIs, both as listed by GET /scrapers.\n\nThe body is the API's input ({ url?, params? }). A scraper that runs and\nreports a typed scrape error (blocked, not-found, invalid-input,\nupstream-changed, upstream-error) still returns HTTP 200 with ok:false.\nHTTP 4xx/5xx is reserved for host-level failures (unknown scraper/api,\nbundle unavailable, overloaded, job timeout, worker crash, job drained\nby a bundle hot swap, invalid\nresult). Every ok:true result has been validated against the API's\ndeclared output schema.",
+        "description": "Runs one API of a predefined scraper from the loaded scraper bundle:\nPOST /scrapers/{scraper}/{api}, where {scraper} is the scraper name (an\norganisation slug such as zillow — never a hostname) and {api} is one of\nits APIs, both as listed by GET /scrapers.\n\nThe body is the API's input ({ url?, params? }). A scraper that runs and\nreports a typed scrape error (blocked, not-found, invalid-input,\nupstream-changed, upstream-error) still returns HTTP 200 with ok:false.\nHTTP 4xx/5xx is reserved for host-level failures (unknown scraper/api,\nbundle unavailable, overloaded, job timeout, worker crash, job drained\nby a bundle hot swap, invalid\nresult). Every ok:true result has been validated against the API's\ndeclared output schema.\n\nWith ?html=link, an ok:true result's data.html is replaced by\ndata.htmlUrl, a temporary signed link that serves the HTML\ngzip-compressed, and data.htmlExpiresAt. If the HTML cannot be saved the\ncall fails with HTTP 502 html-upload-failed, is retryable and is not\ncharged.",
         "parameters": [
+          {
+            "in": "query",
+            "name": "html",
+            "schema": {
+              "description": "Set to `link` to receive the page HTML as a download link, not inline.\nOn an `ok: true` result that carries `data.html`, that field is replaced\nby `data.htmlUrl`, a signed link that serves the HTML gzip-compressed\n(`Content-Type: text/html`, `Content-Encoding: gzip`), and\n`data.htmlExpiresAt`, the ISO 8601 time the link stops working (30\nminutes after the response by default). The link is served as a file\ndownload (`Content-Disposition: attachment`): a browser saves it and\ndoes not display it. Results without HTML and\n`ok: false` results are unchanged, and the call costs the same units.\nSaving the HTML happens after the scraper has finished and is not part\nof `timeout`: it usually takes well under a second and at worst about\n20 seconds.\nAny other value, or `link` on a deployment with no result storage, fails\nwith HTTP 400 before the scraper runs.",
+              "type": "string",
+              "const": "link"
+            }
+          },
           {
             "in": "query",
             "name": "timeout",
@@ -30891,10 +31996,10 @@
                       "type": "boolean"
                     },
                     "data": {
-                      "description": "API-specific JSON payload when `ok` is true; null otherwise. Always\nconforms to the API's declared output schema (see GET /scrapers)."
+                      "description": "API-specific JSON payload when `ok` is true; null otherwise. Always\nconforms to the API's declared output schema (see GET /scrapers), except\nthat with `?html=link` its `html` field is replaced by `htmlUrl` and\n`htmlExpiresAt`."
                     },
                     "error": {
-                      "description": "Error detail when `ok` is false; null otherwise. Two disjoint code\nnamespaces: scraper-level (`blocked`, `not-found`, `invalid-input`,\n`upstream-changed`, `upstream-error`) always arrive with HTTP 200;\nhost-level (`bundle-unavailable`, `unknown-scraper`, `unknown-api`,\n`input-not-cloneable`, `overloaded`, `job-timeout`, `worker-crashed`,\n`job-drained`, `invalid-result`) arrive with the matching HTTP status.",
+                      "description": "Error detail when `ok` is false; null otherwise. Two disjoint code\nnamespaces: scraper-level (`blocked`, `not-found`, `invalid-input`,\n`upstream-changed`, `upstream-error`) always arrive with HTTP 200;\nhost-level (`bundle-unavailable`, `unknown-scraper`, `unknown-api`,\n`input-not-cloneable`, `overloaded`, `job-timeout`, `worker-crashed`,\n`job-drained`, `invalid-result`, `html-upload-failed`) arrive with the\nmatching HTTP status.",
                       "type": "object",
                       "properties": {
                         "code": {
@@ -30902,6 +32007,7 @@
                           "enum": [
                             "blocked",
                             "bundle-unavailable",
+                            "html-upload-failed",
                             "input-not-cloneable",
                             "invalid-input",
                             "invalid-result",
@@ -31481,6 +32587,14 @@
           },
           {
             "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "credentials",
             "schema": {
               "$ref": "#/components/schemas/StringRecord",
@@ -31672,6 +32786,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -31684,6 +32806,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -31763,7 +32893,7 @@
         "operationId": "stealth-bql-execute"
       },
       "get": {
-        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
+        "description": "WebSocket endpoint for BrowserQL. Connect to establish a persistent browser\nsession, then send multiple GraphQL operations as JSON messages. The browser\nand page state persist across all messages for the connection duration.\n\nEach incoming message is limited to MAX_PAYLOAD_SIZE (10 MiB by default).\nOversized messages close the connection with code 1009. Omit variables when\nempty or send a JSON object; arrays and strings are not variable maps.\n\nMessages use the same JSON format as the HTTP POST endpoint:\nSend: { \"query\": \"mutation { goto(url: \\\"..\\\") { status } }\", \"variables\": {} }\nReceive: { \"data\": { \"goto\": { \"status\": 200 } } }",
         "parameters": [
           {
             "in": "query",
@@ -31805,6 +32935,14 @@
             "name": "blockConsentModals",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
             }
           },
           {
@@ -31998,6 +33136,14 @@
           },
           {
             "in": "query",
+            "name": "timezone",
+            "schema": {
+              "description": "IANA time zone the browser runs in, e.g. \"America/New_York\". Applies to the\nwhole browser process, and wins over the zone a proxy location would pick.\nOmit to keep the proxy's zone, else the operator's BROWSER_TIMEZONE, else\nthe host's zone.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "token",
             "schema": {
               "description": "The authorization token",
@@ -32010,6 +33156,14 @@
             "schema": {
               "description": "Custom session identifier",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
             }
           }
         ],
@@ -33644,6 +34798,7 @@
                 "type": "string"
               },
               "error": {
+                "description": "Why the page was not scraped, e.g. \"Scrape did not finish before the request timeout\".",
                 "type": "string"
               }
             },
@@ -33706,6 +34861,7 @@
                 "type": "string"
               },
               "error": {
+                "description": "Why the page was not scraped, e.g. \"Scrape did not finish before the request timeout\".",
                 "type": "string"
               }
             },
@@ -33779,6 +34935,70 @@
           "unknown"
         ],
         "type": "string"
+      },
+      "CaCertificateInfo": {
+        "description": "One certificate of an uploaded bundle, as parsed at upload time.",
+        "type": "object",
+        "properties": {
+          "subject": {
+            "description": "Subject of the certificate, one attribute per line joined with \", \".",
+            "type": "string"
+          },
+          "fingerprint": {
+            "description": "SHA-256 fingerprint of the certificate, lowercase hex.",
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "When the certificate stops being valid, ISO 8601.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "expiresAt",
+          "fingerprint",
+          "subject"
+        ]
+      },
+      "CaCertificateResponse": {
+        "description": "What the API returns: metadata only, never the PEM.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Stays the same when the certificate is replaced under its name.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name given at upload, unique in the account. Pass it, or the ID, in\n\"caCertificates\" when you connect or create a session.",
+            "type": "string"
+          },
+          "certificates": {
+            "description": "The CA certificates in the uploaded bundle.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaCertificateInfo"
+            }
+          },
+          "expiresAt": {
+            "description": "The earliest expiry among them, ISO 8601.",
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "certificates",
+          "createdAt",
+          "expiresAt",
+          "id",
+          "name",
+          "updatedAt"
+        ]
       },
       "OpAuditLogResponse": {
         "description": "Public-facing audit-log entry returned by the audit HTTP route. Omits\ntoken_hash — never includes any token material — and carries the credential\nreference plus non-secret target metadata only.",
@@ -34015,6 +35235,10 @@
             "description": "Raw `--profile` value (source profile directory or display name).",
             "type": "string"
           },
+          "profileDir": {
+            "description": "Exact captured profile directory, replayed without display-name matching.",
+            "type": "string"
+          },
           "excludeDomains": {
             "description": "Effective merged exclusion list. `[]` is meaningful — \"captured with no\nexclusions\" — and distinct from absent, which means \"unknown\".",
             "type": "array",
@@ -34073,7 +35297,7 @@
         ]
       },
       "DomainAuthStatus": {
-        "description": "Per-domain auth status, computed at read time from a stored absolute expiry.",
+        "description": "Per-domain login-cookie status, computed at read time from the earliest\nexpiry among the domain's persistent HttpOnly, Secure cookies that pass\nthe infrastructure-cookie filter. It reflects cookie dates only: `valid`\nmeans none of those cookies has expired, not that the site still accepts\nthe login; `expired` means the site is probably signed out.",
         "enum": [
           "expired",
           "expiring_soon",
@@ -34321,7 +35545,7 @@
             "description": "Capture inputs the CLI used, or null for profiles not created by the CLI. The UI\nderives no capture flag from these; it uses any non-empty object to stamp the CLI\nbadge and show a read-only summary, and reads `browser`/`profile` specifically to\ndecide whether its refresh command needs placeholders for them. The CLI reads the\nrest itself and decides the exclusion behaviour from `excludeDomains`."
           },
           "domainAuth": {
-            "description": "Per-domain auth status + expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
+            "description": "Per-domain login-cookie expiry for the saved logins in this profile, with\nstatus classified at read time (valid / expiring_soon / expired / unknown).\nStatus comes only from expiry dates of persistent HttpOnly, Secure cookies\nthat pass the infrastructure-cookie filter. A site can end a login before\nthose cookies expire, so `valid` does not confirm the login still works.\nEmpty for profiles saved before this feature, until their next capture,\nupload, or refresh. Never contains a cookie value.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProfileDomainAuth"
@@ -34363,6 +35587,10 @@
           },
           "profile": {
             "description": "Raw `--profile` value.",
+            "type": "string"
+          },
+          "profileDir": {
+            "description": "Exact captured profile directory, replayed without display-name matching.",
             "type": "string"
           },
           "excludeDomains": {
@@ -34475,6 +35703,10 @@
           },
           "profile": {
             "description": "Raw `--profile` value.",
+            "type": "string"
+          },
+          "profileDir": {
+            "description": "Exact captured profile directory, replayed without display-name matching.",
             "type": "string"
           },
           "excludeDomains": {

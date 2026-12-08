@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index asana` — do not edit by hand -->
 
-base: https://app.asana.com/api/1.0 | auth: http/bearer, oauth2 (authorizationCode) | 271 operations in 52 resources
+base: https://app.asana.com/api/1.0 | auth: http/bearer, oauth2 (authorizationCode) | 306 operations in 58 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -45,6 +45,53 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /budgets/{budget_gid} — getBudget: Get a budget
 - PUT /budgets/{budget_gid} — updateBudget: Update a budget
 - DELETE /budgets/{budget_gid} — deleteBudget: Delete a budget
+
+## Command Coding Agent Sessions
+- POST /command/coding_agent_sessions — createCommandCodingAgentSession: Start a coding agent session
+- GET /command/coding_agent_sessions/{session_gid} — getCommandCodingAgentSession: Get a coding agent session
+- GET /command/coding_agents — getCommandCodingAgents: Get coding agents in a workspace
+
+## Command Labels
+- POST /command/labels — createCommandLabel: Create a label
+- DELETE /command/labels/{label_gid} — deleteCommandLabel: Delete a label
+
+## Command Releases
+- GET /command/releases — getCommandReleases: Get releases in a workspace
+- POST /command/releases — createCommandRelease: Create a release
+- GET /command/releases/{release_gid} — getCommandRelease: Get a release
+- PUT /command/releases/{release_gid} — updateCommandRelease: Update a release
+- DELETE /command/releases/{release_gid} — deleteCommandRelease: Delete a release
+- GET /command/releases/{release_gid}/tickets — getCommandReleaseTickets: Get tickets in a release
+- POST /command/releases/{release_gid}/tickets/add — addCommandReleaseTickets: Add tickets to a release
+- POST /command/releases/{release_gid}/tickets/remove — removeCommandReleaseTickets: Remove tickets from a release
+- POST /command/releases/{release_gid}/teamspaces/add — addCommandReleaseTeamspaces: Link a release to teamspaces
+- POST /command/releases/{release_gid}/teamspaces/remove — removeCommandReleaseTeamspaces: Unlink a release from teamspaces
+- POST /command/releases/{release_gid}/dependencies/add — addCommandReleaseDependencies: Add dependencies to a release
+- POST /command/releases/{release_gid}/dependencies/remove — removeCommandReleaseDependencies: Remove dependencies from a release
+- POST /command/releases/{release_gid}/dependents/add — addCommandReleaseDependents: Add dependents to a release
+- POST /command/releases/{release_gid}/dependents/remove — removeCommandReleaseDependents: Remove dependents from a release
+
+## Command Teamspaces
+- GET /command/teamspaces — getCommandTeamspaces: Get teamspaces in a workspace
+- POST /command/teamspaces — createCommandTeamspace: Create a teamspace
+- GET /command/teamspaces/{teamspace_gid} — getCommandTeamspace: Get a teamspace
+- PUT /command/teamspaces/{teamspace_gid} — updateCommandTeamspace: Update a teamspace
+- DELETE /command/teamspaces/{teamspace_gid} — deleteCommandTeamspace: Delete a teamspace
+- GET /command/teamspaces/{teamspace_gid}/tickets — getCommandTeamspaceTickets: Get tickets in a teamspace
+
+## Command Tickets
+- POST /command/tickets — createCommandTicket: Create a ticket
+- GET /command/tickets/{ticket_gid} — getCommandTicket: Get a ticket
+- PUT /command/tickets/{ticket_gid} — updateCommandTicket: Update a ticket
+- DELETE /command/tickets/{ticket_gid} — deleteCommandTicket: Delete a ticket
+- POST /command/tickets/{ticket_gid}/labels/add — addCommandTicketLabels: Add labels to a ticket
+- POST /command/tickets/{ticket_gid}/labels/remove — removeCommandTicketLabels: Remove labels from a ticket
+
+## Command To-dos
+- GET /command/todos/{todo_gid} — getCommandTodo: Get a to-do
+- PUT /command/todos/{todo_gid} — updateCommandTodo: Update a to-do
+- DELETE /command/todos/{todo_gid} — deleteCommandTodo: Delete a to-do
+- POST /command/tickets/{ticket_gid}/todos — createCommandTodo: Create a to-do
 
 ## Custom field settings
 - GET /projects/{project_gid}/custom_field_settings — getCustomFieldSettingsForProject: Get a project's custom fields
