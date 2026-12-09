@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index dhis2` — do not edit by hand -->
 
-base: http://play.im.dhis2.org/stable-2-43-2-1/ | auth: http/basic | 2609 operations in 186 resources
+base: http://play.im.dhis2.org/stable-2-43-3/ | auth: http/basic | 2609 operations in 187 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -555,6 +555,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/dashboards/{uid}/{property}/{itemId} — Dashboard.addCollectionItem
 - DELETE /api/dashboards/{uid}/{property}/{itemId} — Dashboard.deleteCollectionItem
 
+## dataAcceptances
+- POST /api/dataAcceptances — DataApproval.acceptApproval
+- DELETE /api/dataAcceptances — DataApproval.unacceptApproval
+- POST /api/dataAcceptances/acceptances — DataApproval.saveAcceptanceBatch
+- POST /api/dataAcceptances/unacceptances — DataApproval.removeAcceptancesBatch
+
 ## dataAnalysis
 - GET /api/dataAnalysis/followup — DataAnalysis.performFollowupAnalysis
 - POST /api/dataAnalysis/followup — DataAnalysis.performFollowupAnalysis2
@@ -619,16 +625,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /api/dataApprovalWorkflows/{uid}/{property}/{itemId} — DataApprovalWorkflow.deleteCollectionItem
 
 ## dataApprovals
-- GET /api/dataApprovals/ — DataApproval.getApprovalPermissions
-- POST /api/dataApprovals/ — DataApproval.saveApproval
-- DELETE /api/dataApprovals/ — DataApproval.removeApproval
+- GET /api/dataApprovals — DataApproval.getApprovalPermissions
+- POST /api/dataApprovals — DataApproval.saveApproval
+- DELETE /api/dataApprovals — DataApproval.removeApproval
 - GET /api/dataApprovals/approvals — DataApproval.getMultipleApprovalPermissions
 - POST /api/dataApprovals/approvals — DataApproval.saveApprovalBatch
 - GET /api/dataApprovals/categoryOptionCombos — DataApproval.getApprovalByCategoryOptionCombos
-- POST /api/dataApprovals/dataAcceptances — DataApproval.acceptApproval
-- DELETE /api/dataApprovals/dataAcceptances — DataApproval.unacceptApproval
-- POST /api/dataApprovals/dataAcceptances/acceptances — DataApproval.saveAcceptanceBatch
-- POST /api/dataApprovals/dataAcceptances/unacceptances — DataApproval.removeAcceptancesBatch
 - GET /api/dataApprovals/multiple — DataApproval.getMultipleApprovalPermissions2
 - GET /api/dataApprovals/status — DataApproval.getApproval
 - POST /api/dataApprovals/unapprovals — DataApproval.removeApprovalBatch

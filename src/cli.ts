@@ -24,7 +24,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { loadAdaptors, type AdaptorInfo } from './adaptors.js';
-import { buildOpenapi, capture, contentHash, mergeOpenapi, parseSpec, staleUpstreams } from './convert.js';
+import { buildOpenapi, capture, contentHash, decodeSpecBytes, mergeOpenapi, parseSpec, staleUpstreams } from './convert.js';
 import { createConformer, formatConformanceReport, parseExchangesJsonl } from './conform.js';
 import { extractDataObjects } from './data-objects.js';
 import { buildEndpointIndex, renderEndpointIndex } from './endpoints.js';
@@ -299,11 +299,11 @@ async function cmdConvert(argv: string[]): Promise<void> {
     if (!existing.upstream) throw new Error(`${adaptor.name} has no primary upstream; capture one with --url first.`);
     const from = flag(argv, 'from');
     let text: string;
-    if (from) text = readFileSync(from, 'utf8');
+    if (from) text = decodeSpecBytes(readFileSync(from));
     else {
       const res = await fetch(partUrl, { headers: { accept: 'application/json, application/yaml, text/yaml, */*' } });
       if (!res.ok) throw new Error(`Fetch failed: ${res.status} ${res.statusText} — ${partUrl}`);
-      text = await res.text();
+      text = decodeSpecBytes(new Uint8Array(await res.arrayBuffer()));
     }
     const { doc, ext } = await parseSpec(text);
     const detected = buildOpenapi(doc, adaptor.name, ext).detected;
@@ -365,7 +365,7 @@ async function cmdConvert(argv: string[]): Promise<void> {
     upstreamBase: join(dir, 'upstream'),
     openapiTarget: openapiPath(adaptor.name),
     today: today(),
-    ...(from ? { bytes: readFileSync(from, 'utf8') } : {}),
+    ...(from ? { bytes: decodeSpecBytes(readFileSync(from)) } : {}),
   });
 
   // A re-capture in a different format must not leave the old file behind:

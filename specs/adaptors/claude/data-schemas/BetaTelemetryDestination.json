@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaTelemetryDestination",
-    "capturedAt": "2026-11-21"
+    "capturedAt": "2026-12-09"
   },
   "description": "An OpenTelemetry destination: an OTLP/HTTP endpoint, the request headers sent with every delivery to it, what the exported spans contain, and which workspaces it covers. A destination belongs to an organization. A workspace's spans go to every enabled destination that covers it.",
   "type": "object",
@@ -34,6 +34,7 @@
     },
     "display_name": {
       "description": "Human-readable name for the destination. Null when none was set.",
+      "x-stainless-terraform-field-type": "optional",
       "anyOf": [
         {
           "type": "string"
@@ -45,10 +46,12 @@
     },
     "endpoint_url": {
       "description": "The base URL of the destination's OTLP/HTTP endpoint, exactly as registered.\n\nThe API appends the per-signal path, such as `/v1/traces`, on delivery, unless `traces.endpoint_url` is set.",
+      "x-stainless-terraform-field-type": "required",
       "type": "string"
     },
     "header_names": {
       "description": "Names of the registered request headers. Header values are write-only and are never returned.",
+      "x-stainless-terraform-field-type": "volatile",
       "type": "array",
       "items": {
         "type": "string"
@@ -56,6 +59,7 @@
     },
     "traces": {
       "description": "The destination's settings for the traces it receives.",
+      "x-stainless-terraform-field-type": "computed_optional",
       "allOf": [
         {
           "$ref": "BetaTelemetryDestinationTraces.json"
@@ -64,6 +68,10 @@
     },
     "state": {
       "description": "Whether the destination receives deliveries.",
+      "x-stainless-description": {
+        "terraform": "Whether the destination receives deliveries.\n\nTerraform does not change `state`. To enable a destination again after the API disables it, use the Console or the API. `terraform apply -replace` also gives an enabled destination, but it deletes the old one first, so export stops if the API refuses the new one."
+      },
+      "x-stainless-terraform-field-type": "volatile",
       "allOf": [
         {
           "$ref": "BetaTelemetryDestinationState.json"
@@ -72,6 +80,7 @@
     },
     "delivery_health": {
       "description": "The most recent delivery results for this destination.",
+      "x-stainless-terraform-field-type": "volatile",
       "allOf": [
         {
           "$ref": "BetaTelemetryDestinationDeliveryHealth.json"
@@ -80,6 +89,7 @@
     },
     "created_at": {
       "description": "Time the destination was created.",
+      "x-stainless-terraform-field-type": "computed",
       "allOf": [
         {
           "$ref": "BetaTimestamp.json"
@@ -88,6 +98,7 @@
     },
     "updated_at": {
       "description": "Time of the last change to the destination's configuration or state. Changes to `delivery_health` don't change it.\n\nAn update that sets a header value always changes it, even when the value is the same as before. Adding or removing a single workspace on the destination's list doesn't change it. An update that changes the list does.",
+      "x-stainless-terraform-field-type": "volatile",
       "allOf": [
         {
           "$ref": "BetaTimestamp.json"
@@ -96,6 +107,7 @@
     },
     "workspaces": {
       "description": "Which of the organization's workspaces the destination covers.",
+      "x-stainless-terraform-field-type": "required",
       "allOf": [
         {
           "$ref": "BetaTelemetryDestinationWorkspaces.json"

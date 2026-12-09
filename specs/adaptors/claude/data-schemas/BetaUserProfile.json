@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaUserProfile",
-    "capturedAt": "2026-11-21"
+    "capturedAt": "2026-12-09"
   },
   "description": "A record of an entity that the platform serves through the API, such as an end-user of the platform's product or a company that the platform resells Claude access to.\n\nA Messages, Message Batches or token counting request can send a profile's `id` in the `anthropic-user-profile-id` header to attribute the request to that entity.",
   "type": "object",
@@ -14,10 +14,15 @@
     "id",
     "type",
     "name",
-    "trust_grants",
+    "programs",
     "created_at",
     "metadata",
-    "updated_at"
+    "updated_at",
+    "policy_attestations",
+    "access_type",
+    "external_user_details",
+    "enforcement_status",
+    "enforcement_actions"
   ],
   "properties": {
     "id": {
@@ -33,24 +38,6 @@
       "const": "user_profile",
       "examples": [
         "user_profile"
-      ]
-    },
-    "external_id": {
-      "description": "Platform's own identifier for this user. Not enforced unique. Legacy field, present only under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one of them, the value is `external_user_details.reference_id`.",
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "x-anthropic-beta-required": [
-        "user-profiles-2026-03-24",
-        "user-profiles-2026-08-18"
-      ],
-      "examples": [
-        "user_12345"
       ]
     },
     "name": {
@@ -78,21 +65,14 @@
         "application"
       ]
     },
-    "external_user_onboarded_at": {
-      "description": "When the entity this profile represents opened its account with the platform, as stated by the platform, in RFC 3339 format (UTC). `null` until the platform supplies one. Legacy field, present only under the `user-profiles-2026-08-18` beta header; without a legacy header, the value is `external_user_details.onboarded_at`.",
-      "anyOf": [
-        {
-          "$ref": "BetaTimestamp.json"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "x-anthropic-beta-required": [
-        "user-profiles-2026-08-18"
-      ],
+    "policy_attestations": {
+      "description": "Policy attestations recorded on this profile, keyed by attestation key (for example `efs_edc_20261119`). Each value says how the platform established the attestation. Send the `platform-efs-attestation-2026-11-05` beta header to read these; without that header this can be `{}` whatever the profile holds.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "BetaUserProfilePolicyAttestation.json"
+      },
       "examples": [
-        "2024-11-02T08:15:00Z"
+        {}
       ]
     },
     "external_user_details": {
@@ -114,22 +94,52 @@
         }
       ]
     },
-    "trust_grants": {
-      "description": "Trust grants for this profile, keyed by grant name. Key omitted when no grant is active or in flight.",
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "BetaUserProfileTrustGrant.json"
+    "enforcement_status": {
+      "description": "Anthropic's enforcement status of this profile, from its open enforcement actions and any identity check under review, by the first rule that applies: `banned` while any open action is a `ban`; `pending` while a restriction that an identity check can clear is open, the end user has submitted that check, Anthropic's review of it has not ended, and no open action's `reason` is `account_compromise`; `restricted` while any action is open; `unrestricted` while none is. Absent under the `user-profiles-2026-09-04` and earlier beta headers.",
+      "allOf": [
+        {
+          "$ref": "BetaUserProfileEnforcementStatus.json"
+        }
+      ],
+      "examples": [
+        "unrestricted"
+      ]
+    },
+    "enforcement_actions": {
+      "description": "The enforcement actions open on this profile; empty when none is open. Absent under the `user-profiles-2026-09-04` and earlier beta headers.",
+      "type": "array",
+      "items": {
+        "$ref": "BetaUserProfileEnforcementAction.json"
       },
-      "x-anthropic-beta-required": [
-        "user-profiles-2026-03-24",
-        "user-profiles-2026-08-18",
-        "user-profiles-2026-09-04"
+      "examples": [
+        []
+      ]
+    },
+    "programs": {
+      "description": "The profile's standing in each Anthropic program, such as the Cyber Verification Program. Present when the request sends no user-profiles beta header; absent under the `user-profiles-2026-09-04` and earlier beta headers, which serve `trust_grants` instead.",
+      "allOf": [
+        {
+          "$ref": "BetaUserProfilePrograms.json"
+        }
       ],
       "examples": [
         {
           "cyber": {
-            "status": "active"
-          }
+            "status": "active",
+            "tiers": {
+              "a": {
+                "status": "inactive"
+              },
+              "b": {
+                "status": "inactive"
+              },
+              "c": {
+                "status": "inactive"
+              }
+            },
+            "requirements": null
+          },
+          "efs": null
         }
       ]
     },
@@ -169,15 +179,26 @@
   "example": {
     "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
     "type": "user_profile",
-    "external_id": "user_12345",
     "name": "Example User",
     "access_type": "application",
-    "trust_grants": {
+    "programs": {
       "cyber": {
-        "status": "active"
-      }
+        "status": "active",
+        "tiers": {
+          "a": {
+            "status": "inactive"
+          },
+          "b": {
+            "status": "inactive"
+          },
+          "c": {
+            "status": "inactive"
+          }
+        },
+        "requirements": null
+      },
+      "efs": null
     },
-    "external_user_onboarded_at": "2024-11-02T08:15:00Z",
     "external_user_details": {
       "reference_id": "user_12345",
       "onboarded_at": "2024-11-02T08:15:00Z",
@@ -187,6 +208,9 @@
       "name_hash": null,
       "email_hash": null
     },
+    "enforcement_status": "unrestricted",
+    "enforcement_actions": [],
+    "policy_attestations": {},
     "metadata": {},
     "created_at": "2026-03-15T10:00:00Z",
     "updated_at": "2026-03-15T10:00:00Z"

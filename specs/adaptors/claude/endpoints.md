@@ -2,17 +2,30 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 394 operations in 15 resources
+base: https://api.anthropic.com | auth: not declared | 447 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
 ## agents
+- GET /v1/agents?beta=true&bedrock=true — BetaListBedrockAgents: List Agents
+- POST /v1/agents?beta=true&bedrock=true — BetaCreateBedrockAgent: Create Agent
 - GET /v1/agents?beta=true — BetaListAgents: List Agents
 - POST /v1/agents?beta=true — BetaCreateAgent: Create Agent
+- GET /v1/agents/{agent_id}?beta=true&bedrock=true — BetaGetBedrockAgent: Get Agent
+- POST /v1/agents/{agent_id}?beta=true&bedrock=true — BetaUpdateBedrockAgent: Update Agent
 - GET /v1/agents/{agent_id}?beta=true — BetaGetAgent: Get Agent
 - POST /v1/agents/{agent_id}?beta=true — BetaUpdateAgent: Update Agent
+- POST /v1/agents/{agent_id}/archive?beta=true&bedrock=true — BetaArchiveBedrockAgent: Archive Agent
 - POST /v1/agents/{agent_id}/archive?beta=true — BetaArchiveAgent: Archive Agent
+- GET /v1/agents/{agent_id}/versions?beta=true&bedrock=true — BetaListBedrockAgentVersions: List Agent Versions
 - GET /v1/agents/{agent_id}/versions?beta=true — BetaListAgentVersions: List Agent Versions
+
+## compliance
+- GET /v1/compliance/review/cases?beta=true — BetaListReviewCases: List Review Cases
+- GET /v1/compliance/review/cases/{case_id}?beta=true — BetaGetReviewCase: Get Review Case
+- GET /v1/compliance/review/notices?beta=true — BetaListReviewNotices: List Review Notices
+- POST /v1/compliance/review/cases/{case_id}/respond?beta=true — BetaRespondToReviewCase: Respond to Review Case
+- GET /v1/compliance/review/items/{item_id}?beta=true — BetaGetReviewItem: Get Review Item
 
 ## deployment_runs
 - GET /v1/deployment_runs?beta=true — BetaListDeploymentRuns: List Deployment Runs
@@ -64,19 +77,33 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/files/{file_id}/content?beta=true — beta_download_file_v1_files__file_id__content_get: Download File
 
 ## memory_stores
+- GET /v1/memory_stores/{memory_store_id}/memories?beta=true&bedrock=true — BetaListBedrockMemories: List Memories
+- POST /v1/memory_stores/{memory_store_id}/memories?beta=true&bedrock=true — BetaCreateBedrockMemory: Create a Memory
 - GET /v1/memory_stores/{memory_store_id}/memories?beta=true — BetaListMemories: List Memories
 - POST /v1/memory_stores/{memory_store_id}/memories?beta=true — BetaCreateMemory: Create a Memory
+- GET /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true&bedrock=true — BetaGetBedrockMemory: Retrieve a Memory
+- POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true&bedrock=true — BetaUpdateBedrockMemory: Update a Memory
+- DELETE /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true&bedrock=true — BetaDeleteBedrockMemory: Delete a Memory
 - GET /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true — BetaGetMemory: Retrieve a Memory
 - POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true — BetaUpdateMemory: Update a Memory
 - DELETE /v1/memory_stores/{memory_store_id}/memories/{memory_id}?beta=true — BetaDeleteMemory: Delete a Memory
+- GET /v1/memory_stores/{memory_store_id}/memory_versions?beta=true&bedrock=true — BetaListBedrockMemoryVersions: List Memory Versions
 - GET /v1/memory_stores/{memory_store_id}/memory_versions?beta=true — BetaListMemoryVersions: List Memory Versions
+- GET /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}?beta=true&bedrock=true — BetaGetBedrockMemoryVersion: Retrieve a Memory Version
 - GET /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}?beta=true — BetaGetMemoryVersion: Retrieve a Memory Version
+- POST /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact?beta=true&bedrock=true — BetaRedactBedrockMemoryVersion: Redact a Memory Version
 - POST /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact?beta=true — BetaRedactMemoryVersion: Redact a Memory Version
+- GET /v1/memory_stores?beta=true&bedrock=true — BetaListBedrockMemoryStores: List Memory Stores
+- POST /v1/memory_stores?beta=true&bedrock=true — BetaCreateBedrockMemoryStore: Create a Memory Store
 - GET /v1/memory_stores?beta=true — BetaListMemoryStores: List Memory Stores
 - POST /v1/memory_stores?beta=true — BetaCreateMemoryStore: Create a Memory Store
+- GET /v1/memory_stores/{memory_store_id}?beta=true&bedrock=true — BetaGetBedrockMemoryStore: Retrieve a Memory Store
+- POST /v1/memory_stores/{memory_store_id}?beta=true&bedrock=true — BetaUpdateBedrockMemoryStore: Update a Memory Store
+- DELETE /v1/memory_stores/{memory_store_id}?beta=true&bedrock=true — BetaDeleteBedrockMemoryStore: Delete a Memory Store
 - GET /v1/memory_stores/{memory_store_id}?beta=true — BetaGetMemoryStore: Retrieve a Memory Store
 - POST /v1/memory_stores/{memory_store_id}?beta=true — BetaUpdateMemoryStore: Update a Memory Store
 - DELETE /v1/memory_stores/{memory_store_id}?beta=true — BetaDeleteMemoryStore: Delete a Memory Store
+- POST /v1/memory_stores/{memory_store_id}/archive?beta=true&bedrock=true — BetaArchiveBedrockMemoryStore: Archive a Memory Store
 - POST /v1/memory_stores/{memory_store_id}/archive?beta=true — BetaArchiveMemoryStore: Archive a Memory Store
 
 ## messages
@@ -160,8 +187,16 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/external_keys/{external_key_id}?beta=true — beta_update_external_key_v1_organizations_external_keys__external_key_id__post: Update External Key
 - DELETE /v1/organizations/external_keys/{external_key_id}?beta=true — beta_delete_external_key_v1_organizations_external_keys__external_key_id__delete: Delete External Key
 - POST /v1/organizations/external_keys/{external_key_id}/validate?beta=true — beta_validate_external_key_v1_organizations_external_keys__external_key_id__validate_post: Validate External Key
+- GET /v1/organizations/providers/google/projects/{project_number}/data_controls?beta=true — beta_get_google_managed_project_data_controls_v1_organizations_providers_google_projects__project_number__data_controls_get: Get Google-Managed Project Data Controls
+- POST /v1/organizations/providers/google/projects/{project_number}/data_controls?beta=true — beta_update_google_managed_project_data_controls_v1_organizations_providers_google_projects__project_number__data_controls_post: Update Google-Managed Project Data Controls
 - GET /v1/organizations/compliance_settings?beta=true — beta_get_compliance_settings_v1_organizations_compliance_settings_get: Get Compliance Settings
 - POST /v1/organizations/compliance_settings?beta=true — beta_update_compliance_settings_v1_organizations_compliance_settings_post: Update Compliance Settings
+- GET /v1/organizations/external_storage?beta=true — beta_list_external_storage_v1_organizations_external_storage_get: List External Storage
+- POST /v1/organizations/external_storage?beta=true — beta_create_external_storage_v1_organizations_external_storage_post: Create External Storage
+- GET /v1/organizations/external_storage/{external_storage_id}?beta=true — beta_get_external_storage_v1_organizations_external_storage__external_storage_id__get: Get External Storage
+- POST /v1/organizations/external_storage/{external_storage_id}?beta=true — beta_update_external_storage_v1_organizations_external_storage__external_storage_id__post: Update External Storage
+- DELETE /v1/organizations/external_storage/{external_storage_id}?beta=true — beta_delete_external_storage_v1_organizations_external_storage__external_storage_id__delete: Delete External Storage
+- POST /v1/organizations/external_storage/{external_storage_id}/activate?beta=true — beta_activate_external_storage_v1_organizations_external_storage__external_storage_id__activate_post: Activate External Storage
 - GET /v1/organizations/rate_limits?beta=true — beta_get_org_rate_limits_v1_organizations_rate_limits_get: List Organization Rate Limits
 - GET /v1/organizations/workspaces/{workspace_id}/rate_limits?beta=true — beta_get_workspace_rate_limits_v1_organizations_workspaces__workspace_id__rate_limits_get: List Workspace Rate Limits
 - POST /v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}?beta=true — beta_update_workspace_rate_limits_v1_organizations_workspaces__workspace_id__rate_limits__rate_limit_id__post: Set Workspace Rate Limits
@@ -261,6 +296,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/analytics/summaries?beta=true — beta_get_summaries_v1_organizations_analytics_summaries_get: Get Activity Summaries
 - GET /v1/organizations/analytics/users?beta=true — beta_get_users_v1_organizations_analytics_users_get: List User Activity
 - GET /v1/organizations/analytics/apps/chat/projects?beta=true — beta_get_projects_v1_organizations_analytics_apps_chat_projects_get: Get Chat Project Usage
+- GET /v1/organizations/analytics/projects?beta=true — beta_get_session_projects_v1_organizations_analytics_projects_get: Get Project Usage
 - GET /v1/organizations/analytics/skills?beta=true — beta_get_skills_v1_organizations_analytics_skills_get: Get Skill Usage
 - GET /v1/organizations/analytics/connectors?beta=true — beta_get_connectors_v1_organizations_analytics_connectors_get: Get Connector Usage
 - GET /v1/organizations/analytics/plugins?beta=true — beta_get_plugins_v1_organizations_analytics_plugins_get: Get Plugin Usage
@@ -349,19 +385,33 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/analytics/artifacts — get_artifacts_v1_organizations_analytics_artifacts_get: Get Artifact Activity
 
 ## sessions
+- GET /v1/sessions?beta=true&bedrock=true — BetaListBedrockSessions: List Sessions
+- POST /v1/sessions?beta=true&bedrock=true — BetaCreateBedrockSession: Create Session
 - GET /v1/sessions?beta=true — BetaListSessions: List Sessions
 - POST /v1/sessions?beta=true — BetaCreateSession: Create Session
+- GET /v1/sessions/{session_id}?beta=true&bedrock=true — BetaGetBedrockSession: Get Session
+- POST /v1/sessions/{session_id}?beta=true&bedrock=true — BetaUpdateBedrockSession: Update Session
+- DELETE /v1/sessions/{session_id}?beta=true&bedrock=true — BetaDeleteBedrockSession: Delete Session
 - GET /v1/sessions/{session_id}?beta=true — BetaGetSession: Get Session
 - POST /v1/sessions/{session_id}?beta=true — BetaUpdateSession: Update Session
 - DELETE /v1/sessions/{session_id}?beta=true — BetaDeleteSession: Delete Session
+- GET /v1/sessions/{session_id}/events?beta=true&bedrock=true — BetaListBedrockSessionEvents: List Events
+- POST /v1/sessions/{session_id}/events?beta=true&bedrock=true — BetaSendBedrockSessionEvents: Send Events
 - GET /v1/sessions/{session_id}/events?beta=true — BetaListEvents: List Events
 - POST /v1/sessions/{session_id}/events?beta=true — BetaSendEvents: Send Events
+- GET /v1/sessions/{session_id}/events/stream?beta=true&bedrock=true — BetaStreamBedrockSessionEvents: Stream Events
 - GET /v1/sessions/{session_id}/events/stream?beta=true — BetaStreamSessionEvents: Stream Events
+- POST /v1/sessions/{session_id}/archive?beta=true&bedrock=true — BetaArchiveBedrockSession: Archive Session
 - POST /v1/sessions/{session_id}/archive?beta=true — BetaArchiveSession: Archive Session
+- GET /v1/sessions/{session_id}/threads?beta=true&bedrock=true — BetaListBedrockSessionThreads: List Session Threads
 - GET /v1/sessions/{session_id}/threads?beta=true — BetaListSessionThreads: List Session Threads
+- GET /v1/sessions/{session_id}/threads/{thread_id}?beta=true&bedrock=true — BetaGetBedrockSessionThread: Get Session Thread
 - GET /v1/sessions/{session_id}/threads/{thread_id}?beta=true — BetaGetSessionThread: Get Session Thread
+- GET /v1/sessions/{session_id}/threads/{thread_id}/events?beta=true&bedrock=true — BetaListBedrockSessionThreadEvents: List Session Thread Events
 - GET /v1/sessions/{session_id}/threads/{thread_id}/events?beta=true — BetaListSessionThreadEvents: List Session Thread Events
+- GET /v1/sessions/{session_id}/threads/{thread_id}/stream?beta=true&bedrock=true — BetaStreamBedrockSessionThreadEvents: Stream Session Thread Events
 - GET /v1/sessions/{session_id}/threads/{thread_id}/stream?beta=true — BetaStreamSessionThreadEvents: Stream Session Thread Events
+- POST /v1/sessions/{session_id}/threads/{thread_id}/archive?beta=true&bedrock=true — BetaArchiveBedrockSessionThread: Archive Session Thread
 - POST /v1/sessions/{session_id}/threads/{thread_id}/archive?beta=true — BetaArchiveSessionThread: Archive Session Thread
 - GET /v1/sessions/{session_id}/resources?beta=true — BetaListResources: List Session Resources
 - POST /v1/sessions/{session_id}/resources?beta=true — BetaAddResource: Add Session Resource
@@ -414,6 +464,11 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /v1/user_profiles/{user_profile_id}?beta=true — BetaDeleteUserProfile: Delete User Profile
 - POST /v1/user_profiles/{user_profile_id}/enrollment_url?beta=true — BetaCreateEnrollmentUrl: Create Enrollment URL
 - POST /v1/user_profiles/{user_profile_id}/action_urls?beta=true — BetaCreateUserProfileActionUrl: Create Action URL
+- GET /v1/user_profiles/{user_profile_id}/providers/google/data_controls?beta=true — BetaGetGoogleManagedDataControls: Get Google-Managed Data Controls
+- POST /v1/user_profiles/{user_profile_id}/providers/google/data_controls?beta=true — BetaUpdateGoogleManagedDataControls: Update Google-Managed Data Controls
+- GET /v1/user_profiles/eligibility_lists?beta=true — BetaListEligibilityLists: List Eligibility Lists
+- GET /v1/user_profiles/eligibility_lists/{eligibility_list_id}?beta=true — BetaGetEligibilityList: Get Eligibility List
+- GET /v1/user_profiles/eligibility_lists/{eligibility_list_id}/content?beta=true — BetaDownloadEligibilityList: Download Eligibility List
 
 ## vaults
 - GET /v1/vaults?beta=true — BetaListVaults: List Vaults

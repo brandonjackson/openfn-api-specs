@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "SurveyCTO Server API (v1 + v2)",
-    "description": "SurveyCTO Server REST API, merging Dobility's two published OpenAPI documents: api-v2.json (the current, comprehensive API: datasets, dataset records, form submissions, users, roles, teams, groups, workflow profiles) and api-v1.json (the legacy form-export endpoints: long/wide CSV, per-repeat-group CSV, file URL listing, and CSV linebreak settings, none of which api-v2 exposes). Both are the vendor's own OpenAPI 3.0.1 documents, committed verbatim as upstream.json (v2) and upstream-v1.json (v1); nothing here is hand-authored. A SurveyCTO server name replaces your-server; the API version segment (v1 or v2) is a credential field (apiVersion), not fixed by the adaptor.",
+    "title": "SurveyCTO Server API v2",
+    "description": "SurveyCTO Server REST API v2",
     "version": "v2",
     "x-openfn-adaptor": "surveycto"
   },
@@ -45,7 +45,10 @@
     },
     {
       "name": "Workflow Profiles",
-      "description": "Manage workflow profiles that customize the Web Collect interface (menus, labels, theme, form-filling behavior) per role, without changing permissions. All operations require the Full Admin role and the workflow-profiles feature flag to be enabled on the server (403 otherwise)."
+      "description": "Manage workflow profiles that customize Collect per role, without changing permissions: a web part for Web Collect (menus, labels, theme, form-filling behavior) and a mobile part for Collect on Android and iOS, with its own values for the same sections plus the phone's setup and who sent its device settings. All operations require the Edit Users right; changing a profile, or attaching or detaching a role, also requires every role concerned to be less than or equal to the caller's own role (403 otherwise). Without the workflow profiles feature on the server, a write that changes a premium section (anything but the mobile setup) gets 403. On a server still using default device configurations (legacy mode), every write (create, update, delete, attach and detach) gets 409 on any licence, until an admin switches it to workflow profiles; reads stay open."
+    },
+    {
+      "name": "Server Configuration"
     }
   ],
   "paths": {
@@ -1140,12 +1143,12 @@
           {
             "name": "cursor",
             "in": "query",
-            "description": "ID of the record to serve as the pagination cursor. Records after this cursor will be returned based on the sort order. For the first page, omit this parameter. Special characters in the ID must be URL-encoded.",
+            "description": "Pagination cursor: the 'nextCursor' value of the previous response, passed unchanged (URL-encoded). Omit it for the first page. The cursor pins the position of the last record served, so records updated or deleted while paging do not shift it; under the default order (modifiedAt) a record updated after it was served appears again on a later page. A cursor is only valid with the orderBy it was issued under (a cursor used with another orderBy is rejected with 400). When ordering by the dataset's unique record field the cursor is that record's ID, and any cursor value is taken as a record ID there without that check; a record ID is also accepted under any order, for clients still holding one.",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "example": "ENUM_00174"
+            "example": "k1.X19kYXRhX2NyZWF0ZWRfbWlsbGlz.djE3NDgyOTA5NjM4NTk.RU5VTV8wMDE3NA"
           },
           {
             "name": "limit",
@@ -1271,7 +1274,7 @@
                           "modifiedAt": "2025-05-26T20:42:43.859Z"
                         }
                       ],
-                      "nextCursor": "ENUM_00174"
+                      "nextCursor": "k1.X19kYXRhX2NyZWF0ZWRfbWlsbGlz.djE3NDgyOTA5NjM4NTk.RU5VTV8wMDE3NA"
                     }
                   }
                 }
@@ -1302,6 +1305,16 @@
                       "error": {
                         "code": 400,
                         "message": "Invalid limit value. Must be between 1 and 1000.",
+                        "responseObject": null
+                      }
+                    }
+                  },
+                  "Cursor Issued For Another OrderBy": {
+                    "summary": "Cursor Issued For Another OrderBy",
+                    "value": {
+                      "error": {
+                        "code": 400,
+                        "message": "Invalid cursor: it was issued for records ordered by 'name', not by '__data_created_millis'. Request the next page with the same orderBy, or omit the cursor to start over.",
                         "responseObject": null
                       }
                     }
@@ -1467,17 +1480,18 @@
           "Dataset Records"
         ],
         "summary": "Search dataset records",
-        "description": "Returns a paginated list of records with optional filters on dataset column names, optional modifiedAt range filters in the request body (use field `modifiedAt` with operators gt, gte, lt, lte and ISO-8601 instant values), and optional field selection. Regular column filters support operators `eq` and `contains`. Pagination and ordering use the same query parameters as GET /{datasetId}/records.\n\n**Filter index cap:** The server may create at most one filter index per distinct filtered dataset column. The total number of filter-indexed columns per dataset is limited by your license (**default 10**; your server may use a different cap). If a search would exceed that limit, the request fails with HTTP 400 and the error message lists columns that are already indexed\u2014reuse those columns or contact support to raise the cap.",
+        "description": "Returns a paginated list of records with optional filters on dataset column names, optional modifiedAt range filters in the request body (use field `modifiedAt` with operators gt, gte, lt, lte and ISO-8601 instant values), and optional field selection. Regular column filters support operators `eq` and `contains`. Pagination and ordering use the same query parameters as GET /{datasetId}/records.\n\n**Filter index cap:** The server may create at most one filter index per distinct filtered dataset column. The total number of filter-indexed columns per dataset is limited by your license (**default 10**; your server may use a different cap). If a search would exceed that limit, the request fails with HTTP 400 and the error message lists columns that are already indexed—reuse those columns or contact support to raise the cap.",
         "operationId": "searchDatasetRecords",
         "parameters": [
           {
             "name": "cursor",
             "in": "query",
-            "description": "Pagination cursor.",
+            "description": "Pagination cursor: the 'nextCursor' value of the previous response, passed unchanged (URL-encoded). Omit it for the first page. It pins the position of the last record served, so records updated or deleted while paging do not shift it, and it is only valid with the orderBy it was issued under (rejected with 400 otherwise, except under the unique-record-field order, whose cursor is a record ID).",
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "k1.X19kYXRhX2NyZWF0ZWRfbWlsbGlz.djE3NDgyOTA5NjM4NTk.RU5VTV8wMDE3NA"
           },
           {
             "name": "limit",
@@ -1620,7 +1634,7 @@
           "Dataset Records"
         ],
         "summary": "Upload records from CSV",
-        "description": "Uploads records to a dataset from a CSV file.\n\n**Request parts** (`multipart/form-data`):\n* **`file`** \u2014 the CSV file. Required.\n* **`metadata`** \u2014 optional JSON part with content type `application/json`, for example `{\"uploadMode\":\"append\"}`. Fields:\n  * `uploadMode` \u2014 one of **`append`** (default; adds the rows to the existing records), **`clear`** (deletes all existing records, then inserts the uploaded rows), or **`merge`** (updates rows matching `joiningField` and inserts the rest).\n  * `joiningField` \u2014 the field to match rows on. Required when `uploadMode` is `merge`, ignored otherwise.\n\nOnly the `metadata` part is read for the upload mode. Sending the mode any other way \u2014 a plain form field, a query parameter \u2014 is ignored, and the upload silently appends.\n\nNote the accepted value for a full replacement is `clear`; `replace` is **not** accepted and currently fails with a 500 rather than a 400.\n\nOnly the `file` part is rendered below: the spec generator cannot yet publish multipart schemas.",
+        "description": "Uploads records to a dataset from a CSV file.\n\n**Request parts** (`multipart/form-data`):\n* **`file`** — the CSV file. Required.\n* **`metadata`** — optional JSON part with content type `application/json`, for example `{\"uploadMode\":\"append\"}`. Fields:\n  * `uploadMode` — one of **`append`** (default; adds the rows to the existing records), **`clear`** (deletes all existing records, then inserts the uploaded rows), or **`merge`** (updates rows matching `joiningField` and inserts the rest).\n  * `joiningField` — the field to match rows on. Required when `uploadMode` is `merge`, ignored otherwise.\n\nOnly the `metadata` part is read for the upload mode. Sending the mode any other way — a plain form field, a query parameter — is ignored, and the upload silently appends.\n\nNote the accepted value for a full replacement is `clear`; `replace` is **not** accepted and currently fails with a 500 rather than a 400.\n\nOnly the `file` part is rendered below: the spec generator cannot yet publish multipart schemas.",
         "operationId": "uploadRecords",
         "parameters": [
           {
@@ -2008,7 +2022,7 @@
           "Forms"
         ],
         "summary": "List form submissions (multipart, encrypted)",
-        "description": "Use **multipart/form-data** when the form stores **encrypted** submission payloads (or whenever you must supply the key as a file). **Multipart part names:**\n- **`private_key`** \u2014 RSA private key in **PEM** format (file upload). Used to decrypt submission XML and corrections; max **50KB**. For encrypted forms you should include this part so field data can be decrypted (without it, responses may only expose non-secret metadata around the encryption manifest).\n- **`search`** \u2014 optional **text** part whose value is a **JSON string** (double-encoded: the part body is literal characters like `{\"filters\":...}`), with the same `filters` / `fields` JSON object shape as **POST** `/submissions/search`.\n\n**Query parameters** (not multipart parts): `cursor`, `limit`, `orderBy`, `orderByDirection` \u2014 same as GET/POST search.\n\nNon-encrypted forms: prefer **GET** `/submissions` or **POST** `/submissions/search` with `Content-Type: application/json`.",
+        "description": "Use **multipart/form-data** when the form stores **encrypted** submission payloads (or whenever you must supply the key as a file). **Multipart part names:**\n- **`private_key`** — RSA private key in **PEM** format (file upload). Used to decrypt submission XML and corrections; max **50KB**. For encrypted forms you should include this part so field data can be decrypted (without it, responses may only expose non-secret metadata around the encryption manifest).\n- **`search`** — optional **text** part whose value is a **JSON string** (double-encoded: the part body is literal characters like `{\"filters\":...}`), with the same `filters` / `fields` JSON object shape as **POST** `/submissions/search`.\n\n**Query parameters** (not multipart parts): `cursor`, `limit`, `orderBy`, `orderByDirection` — same as GET/POST search.\n\nNon-encrypted forms: prefer **GET** `/submissions` or **POST** `/submissions/search` with `Content-Type: application/json`.",
         "operationId": "formSubmissionsPostMultipart",
         "parameters": [
           {
@@ -2082,7 +2096,7 @@
           {
             "name": "search",
             "in": "query",
-            "description": "Optional JSON string (`search` part name) with `filters` and/or `fields` \u2014 same structure as POST .../submissions/search.",
+            "description": "Optional JSON string (`search` part name) with `filters` and/or `fields` — same structure as POST .../submissions/search.",
             "required": false,
             "schema": {
               "type": "string"
@@ -2316,7 +2330,7 @@
           "Forms"
         ],
         "summary": "Download a submission attachment",
-        "description": "Returns a single file attached to one submission \u2014 a photo, audio recording, signature, or any other media captured with the form.\n\nFor **encrypted** forms, send the RSA private key and use **POST**: the key is a `multipart/form-data` field named **`private_key`** holding the PEM file. The server decrypts the attachment before returning it, resolving the stored `.enc` file for you. Unencrypted forms can use GET. (`private_key` is listed below as a query parameter because the spec generator cannot yet express a multipart field; it is a multipart part, not a query string value.)\n\nThe response body is the raw file bytes, with the content type of the attachment itself.\n\nNote that an attachment which does not exist is reported as **400**, not 404.",
+        "description": "Returns a single file attached to one submission — a photo, audio recording, signature, or any other media captured with the form.\n\nFor **encrypted** forms, send the RSA private key and use **POST**: the key is a `multipart/form-data` field named **`private_key`** holding the PEM file. The server decrypts the attachment before returning it, resolving the stored `.enc` file for you. Unencrypted forms can use GET. (`private_key` is listed below as a query parameter because the spec generator cannot yet express a multipart field; it is a multipart part, not a query string value.)\n\nThe response body is the raw file bytes, with the content type of the attachment itself.\n\nNote that an attachment which does not exist is reported as **400**, not 404.",
         "operationId": "submissionAttachmentHandlerV2",
         "parameters": [
           {
@@ -2990,7 +3004,7 @@
           "Users"
         ],
         "summary": "Bulk edit users from CSV file",
-        "description": "Updates multiple users from a CSV file upload.\n\n**Request parts** (`multipart/form-data`): a single part named **`file`** containing the CSV. Only the `file` part is rendered below \u2014 the generator cannot yet publish multipart schemas.\n\n**Required column:** `username`. **Optional columns:** `roleId`, `password`, `confirmPassword` \u2014 each row must carry at least one of `roleId` or `password`, and `confirmPassword` is required whenever `password` is present.\n\nBy default a row whose username does not exist fails. Set **`upsert=true`** to create those users instead, in which case the row must also satisfy the create rules (`roleId`, and a password unless the user is invited to set their own).",
+        "description": "Updates multiple users from a CSV file upload.\n\n**Request parts** (`multipart/form-data`): a single part named **`file`** containing the CSV. Only the `file` part is rendered below — the generator cannot yet publish multipart schemas.\n\n**Required column:** `username`. **Optional columns:** `roleId`, `password`, `confirmPassword` — each row must carry at least one of `roleId` or `password`, and `confirmPassword` is required whenever `password` is present.\n\nBy default a row whose username does not exist fails. Set **`upsert=true`** to create those users instead, in which case the row must also satisfy the create rules (`roleId`, and a password unless the user is invited to set their own).",
         "operationId": "bulkUpdateUsersFromFile",
         "parameters": [
           {
@@ -3048,7 +3062,7 @@
           "Users"
         ],
         "summary": "Bulk create users from CSV file",
-        "description": "Creates multiple users from a CSV file upload.\n\n**Request parts** (`multipart/form-data`): a single part named **`file`** containing the CSV. Only the `file` part is rendered below \u2014 the generator cannot yet publish multipart schemas.\n\n**Required columns:** `username`, `roleId`. **Optional columns:** `passwordOption`, `password`, `confirmPassword`, `includePasswordInEmail` \u2014 same meaning and same rules as the single-user create body.\n\nEach row is validated independently; the response reports per-row successes and failures rather than failing the whole upload.",
+        "description": "Creates multiple users from a CSV file upload.\n\n**Request parts** (`multipart/form-data`): a single part named **`file`** containing the CSV. Only the `file` part is rendered below — the generator cannot yet publish multipart schemas.\n\n**Required columns:** `username`, `roleId`. **Optional columns:** `passwordOption`, `password`, `confirmPassword`, `includePasswordInEmail` — same meaning and same rules as the single-user create body.\n\nEach row is validated independently; the response reports per-row successes and failures rather than failing the whole upload.",
         "operationId": "bulkCreateUsersFromFile",
         "requestBody": {
           "description": "CSV file of users to create. See the description for the required and optional columns.",
@@ -3289,7 +3303,7 @@
           "Users"
         ],
         "summary": "Update a user",
-        "description": "Updates an existing user's password and/or role.\n\nBoth fields are individually optional, but **at least one of `password` or `roleId` must be present** \u2014 an otherwise empty body is rejected. When `password` is present, `confirmPassword` is required and must match it. The role assigned cannot be higher than the calling user's own role.",
+        "description": "Updates an existing user's password and/or role.\n\nBoth fields are individually optional, but **at least one of `password` or `roleId` must be present** — an otherwise empty body is rejected. When `password` is present, `confirmPassword` is required and must match it. The role assigned cannot be higher than the calling user's own role.",
         "operationId": "updateUser",
         "parameters": [
           {
@@ -3502,11 +3516,21 @@
                             "color_primary": "#2E7D32",
                             "color_primary_hover": "#1B5E20"
                           },
+                          "mobile": {
+                            "menu_config": {
+                              "send_finalized_form_label": "Send forms"
+                            },
+                            "form_filling_config": {
+                              "skip_welcome_page": true,
+                              "auto_finalize": true
+                            }
+                          },
                           "open_links_in_new_tab": true
                         },
                         "createdAt": "2026-02-11T10:00:00Z",
                         "updatedAt": "2026-02-11T10:00:00Z",
-                        "version": 1
+                        "version": 1,
+                        "editable": true
                       }
                     ]
                   }
@@ -3518,26 +3542,7 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
-                    "value": {
-                      "error": {
-                        "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
-                        "responseObject": null
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Forbidden - The caller lacks the Edit Users right"
           }
         }
       },
@@ -3546,7 +3551,7 @@
           "Workflow Profiles"
         ],
         "summary": "Create a workflow profile",
-        "description": "Creates a new workflow profile. The name is required and must be unique; the config is optional and defaults to an all-defaults configuration (everything visible, no customizations) when omitted. Validation covers URLs (relative paths / http(s) URLs only), theme colors (hex, rgb, rgba, or named), FontAwesome icon names, the form IDs referenced by post_submit_form_id and by custom items of type 'form', custom item id uniqueness, and locale_overrides id matching. Entries in pinned_forms are stored as given and are not checked against existing forms.",
+        "description": "Creates a new workflow profile. The `name` is required and must be unique; the `config` is optional and defaults to an all-defaults configuration (everything visible, no customizations) when omitted. Validation covers URLs (relative paths or `https` URLs only), theme colors (hex, `rgb`, `rgba`, or named; `#RRGGBB` only in the mobile part), FontAwesome icon names, the form IDs referenced by `post_submit_form_id`, `landing_form_id`, `setup.form_ids` and custom items of type `form`, custom item `id` uniqueness, and `locale_overrides` `id` matching. The mobile part also checks its added tiles (types `form`, `link` and `help`; a `help` tile's `phone` and `email`), and its landing place; the fields only phones read are refused in the web part. The phones' standard home actions are not tiles: they keep the app's order and are named by `menu_config`'s `*_label` fields, translated in `locale_overrides.<lang>.menu_config`; `send_finalized_form_label` and `get_blank_form_label` are phones only. In the mobile part each `locale_overrides` key must be a language code such as `pt` or `fr`, with no region, since a phone sends only its language; a section translated there but not set in the mobile part is stored empty, so the translation reaches the phones. `auto_finalize` is also phones only: the web part refuses it even when `false`; set it in `mobile.form_filling_config`, or for one form in `mobile.form_filling_config.form_overrides.<id>`. `auto_send` is web only: the mobile part keeps the web part's shape, so it accepts and stores `auto_send`, and the apps ignore it. Entries in `pinned_forms` are not checked against existing forms, and are stored as given in the web part; in the mobile part each must be a form ID, as must each key of `form_overrides`. In the mobile part, values a phone acts on (colors, landing, tile fields, addresses, form IDs) must not be blank or have spaces around them: leave a field out instead. `mobile.device_settings` is ignored: only settings sent from a phone and deployed set it.",
         "operationId": "createWorkflowProfile",
         "requestBody": {
           "description": "The workflow profile to create.",
@@ -3585,6 +3590,15 @@
                         "color_primary": "#2E7D32",
                         "color_primary_hover": "#1B5E20"
                       },
+                      "mobile": {
+                        "menu_config": {
+                          "send_finalized_form_label": "Send forms"
+                        },
+                        "form_filling_config": {
+                          "skip_welcome_page": true,
+                          "auto_finalize": true
+                        }
+                      },
                       "locale_overrides": {
                         "fr": {
                           "ui_messages": {
@@ -3605,7 +3619,7 @@
         },
         "responses": {
           "201": {
-            "description": "Created - Returns the created workflow profile with server-assigned id, timestamps, and version 1",
+            "description": "Created - Returns the created workflow profile with server-assigned `id`, timestamps (`createdAt`, `updatedAt`), and `version` 1",
             "content": {
               "application/json": {
                 "schema": {
@@ -3654,11 +3668,21 @@
                           "color_primary": "#2E7D32",
                           "color_primary_hover": "#1B5E20"
                         },
+                        "mobile": {
+                          "menu_config": {
+                            "send_finalized_form_label": "Send forms"
+                          },
+                          "form_filling_config": {
+                            "skip_welcome_page": true,
+                            "auto_finalize": true
+                          }
+                        },
                         "open_links_in_new_tab": true
                       },
                       "createdAt": "2026-02-11T10:00:00Z",
                       "updatedAt": "2026-02-11T10:00:00Z",
-                      "version": 1
+                      "version": 1,
+                      "editable": true
                     }
                   }
                 }
@@ -3666,7 +3690,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Missing/blank name, a name already used by another profile, name over 255 characters, description over 4096 characters, or any config validation failure",
+            "description": "Bad Request - Missing/blank `name`, a `name` already used by another profile, `name` over 255 characters, `description` over 4096 characters, or any `config` validation failure",
             "content": {
               "application/json": {
                 "schema": {
@@ -3731,19 +3755,41 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, or a premium section is set on a server without the workflow profiles feature (the mobile setup never is; `device_settings` is ignored)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Premium section locked": {
+                    "summary": "Premium section locked",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "Workflow profiles are not enabled on this server, so these sections cannot be changed: mobile.ui_messages, theme_config.",
+                        "responseObject": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - the server still uses default device configurations: no profile can be written on any licence until it switches to workflow profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "examples": {
+                  "Legacy mode": {
+                    "summary": "Legacy mode",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "This server still uses default device configurations. Switch it to workflow profiles first.",
                         "responseObject": null
                       }
                     }
@@ -3761,7 +3807,7 @@
           "Workflow Profiles"
         ],
         "summary": "Get the workflow profile attached to a role",
-        "description": "Retrieves the workflow profile attached to a role. When the role exists but has no profile attached, a success message is returned instead of a profile.",
+        "description": "Retrieves the workflow profile attached to a role. When the role exists but has no profile attached, a success message is returned instead of a profile. The role must be less than or equal to the caller's own role.",
         "operationId": "getWorkflowProfileForRole",
         "parameters": [
           {
@@ -3833,11 +3879,21 @@
                           "color_primary": "#2E7D32",
                           "color_primary_hover": "#1B5E20"
                         },
+                        "mobile": {
+                          "menu_config": {
+                            "send_finalized_form_label": "Send forms"
+                          },
+                          "form_filling_config": {
+                            "skip_welcome_page": true,
+                            "auto_finalize": true
+                          }
+                        },
                         "open_links_in_new_tab": true
                       },
                       "createdAt": "2026-02-11T10:00:00Z",
                       "updatedAt": "2026-02-11T10:00:00Z",
-                      "version": 1
+                      "version": 1,
+                      "editable": true
                     }
                   }
                 }
@@ -3848,19 +3904,19 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, or the role is above the caller's own",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Role above the caller's own": {
+                    "summary": "Role above the caller's own",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "I'm sorry, but you can only read the workflow profile of a role less than or equal to your own role.",
                         "responseObject": null
                       }
                     }
@@ -3955,7 +4011,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Missing workflowProfileId in the request body",
+            "description": "Bad Request - Missing `workflowProfileId` in the request body",
             "content": {
               "application/json": {
                 "schema": {
@@ -3980,19 +4036,29 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, the role is above the caller's own, or the profile is read-only to the caller",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Role above the caller's own": {
+                    "summary": "Role above the caller's own",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "I'm sorry, but you can only attach a workflow profile to a role less than or equal to your own role.",
+                        "responseObject": null
+                      }
+                    }
+                  },
+                  "Read-only profile": {
+                    "summary": "Read-only profile",
+                    "value": {
+                      "error": {
+                        "code": 403,
+                        "message": "Read-only. A role you don't manage also uses this profile. To change it, ask a full administrator, or create your own copy with Start from.",
                         "responseObject": null
                       }
                     }
@@ -4032,6 +4098,28 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict - the server still uses default device configurations: no profile can be written on any licence until it switches to workflow profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "examples": {
+                  "Legacy mode": {
+                    "summary": "Legacy mode",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "This server still uses default device configurations. Switch it to workflow profiles first.",
+                        "responseObject": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -4040,7 +4128,7 @@
           "Workflow Profiles"
         ],
         "summary": "Detach the workflow profile from a role",
-        "description": "Detaches the workflow profile from a role. Users with that role revert to the default Web Collect interface. Detaching a role that has no profile attached is a no-op and still succeeds.",
+        "description": "Detaches the workflow profile from a role. Users with that role revert to the default Web Collect interface, and their phones drop the profile's home screen, words, colours and logo at their next connection and keep the device settings they have. Detaching a role that has no profile attached is a no-op and still succeeds.",
         "operationId": "detachWorkflowProfileFromRole",
         "parameters": [
           {
@@ -4078,19 +4166,19 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, or the role is above the caller's own",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Role above the caller's own": {
+                    "summary": "Role above the caller's own",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "I'm sorry, but you can only detach the workflow profile from a role less than or equal to your own role.",
                         "responseObject": null
                       }
                     }
@@ -4113,6 +4201,28 @@
                       "error": {
                         "code": 404,
                         "message": "Role with id 'unknown_role' does not exist.",
+                        "responseObject": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - the server still uses default device configurations: no profile can be written on any licence until it switches to workflow profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "examples": {
+                  "Legacy mode": {
+                    "summary": "Legacy mode",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "This server still uses default device configurations. Switch it to workflow profiles first.",
                         "responseObject": null
                       }
                     }
@@ -4195,11 +4305,21 @@
                           "color_primary": "#2E7D32",
                           "color_primary_hover": "#1B5E20"
                         },
+                        "mobile": {
+                          "menu_config": {
+                            "send_finalized_form_label": "Send forms"
+                          },
+                          "form_filling_config": {
+                            "skip_welcome_page": true,
+                            "auto_finalize": true
+                          }
+                        },
                         "open_links_in_new_tab": true
                       },
                       "createdAt": "2026-02-11T10:00:00Z",
                       "updatedAt": "2026-02-11T10:00:00Z",
-                      "version": 1
+                      "version": 1,
+                      "editable": true
                     }
                   }
                 }
@@ -4210,26 +4330,7 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                },
-                "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
-                    "value": {
-                      "error": {
-                        "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
-                        "responseObject": null
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Forbidden - The caller lacks the Edit Users right"
           },
           "404": {
             "description": "Not Found - No workflow profile with the given ID",
@@ -4260,7 +4361,7 @@
           "Workflow Profiles"
         ],
         "summary": "Update a workflow profile",
-        "description": "Updates an existing workflow profile. The name is always replaced by the request value. A description that is present replaces the stored one (send an empty string to clear it); an omitted or null description keeps the stored one. When a config is present it replaces the stored config whole (no merging), so include every setting you want to keep; when the config is omitted (or null), the previously stored config is kept unchanged. The version field is incremented by the server on every successful update.",
+        "description": "Updates an existing workflow profile. The `name` is always replaced by the request value. A `description` that is present replaces the stored one (send an empty string to clear it); an omitted or `null` `description` keeps the stored one. When a `config` is present it replaces the stored config whole (no merging), so include every setting you want to keep; when the `config` is omitted (or `null`), the previously stored config is kept unchanged. A `config` with no `mobile` part keeps the stored mobile part, setup included; send `mobile` empty (`{}`) to clear it. `mobile.device_settings` is always kept as stored, whatever is sent. An `expectedVersion` in the request names the version this change was based on: if the stored profile has moved on, the update is refused with 409 and the current version is in `error.responseObject.currentVersion`; without it, the update applies whatever the stored version is. The `version` field is incremented by the server on every successful update.",
         "operationId": "updateWorkflowProfile",
         "parameters": [
           {
@@ -4311,6 +4412,15 @@
                         "color_primary": "#2E7D32",
                         "color_primary_hover": "#1B5E20"
                       },
+                      "mobile": {
+                        "menu_config": {
+                          "send_finalized_form_label": "Send forms"
+                        },
+                        "form_filling_config": {
+                          "skip_welcome_page": true,
+                          "auto_finalize": true
+                        }
+                      },
                       "locale_overrides": {
                         "fr": {
                           "ui_messages": {
@@ -4331,7 +4441,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK - Returns the updated workflow profile with incremented version and refreshed updatedAt",
+            "description": "OK - Returns the updated workflow profile with incremented `version` and refreshed `updatedAt`",
             "content": {
               "application/json": {
                 "schema": {
@@ -4380,11 +4490,21 @@
                           "color_primary": "#2E7D32",
                           "color_primary_hover": "#1B5E20"
                         },
+                        "mobile": {
+                          "menu_config": {
+                            "send_finalized_form_label": "Send forms"
+                          },
+                          "form_filling_config": {
+                            "skip_welcome_page": true,
+                            "auto_finalize": true
+                          }
+                        },
                         "open_links_in_new_tab": true
                       },
                       "createdAt": "2026-02-11T10:00:00Z",
                       "updatedAt": "2026-02-11T10:00:00Z",
-                      "version": 1
+                      "version": 1,
+                      "editable": true
                     }
                   }
                 }
@@ -4392,7 +4512,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Missing/blank name, a name already used by another profile, name over 255 characters, description over 4096 characters, or any config validation failure",
+            "description": "Bad Request - Missing/blank `name`, a `name` already used by another profile, `name` over 255 characters, `description` over 4096 characters, or any `config` validation failure",
             "content": {
               "application/json": {
                 "schema": {
@@ -4427,19 +4547,29 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, the profile is read-only to the caller (a role using it is above their own), or a premium section is changed on a server without the workflow profiles feature",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Premium section locked": {
+                    "summary": "Premium section locked",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "Workflow profiles are not enabled on this server, so these sections cannot be changed: mobile.ui_messages, theme_config.",
+                        "responseObject": null
+                      }
+                    }
+                  },
+                  "Read-only profile": {
+                    "summary": "Read-only profile",
+                    "value": {
+                      "error": {
+                        "code": 403,
+                        "message": "Read-only. A role you don't manage also uses this profile. To change it, ask a full administrator, or create your own copy with Start from.",
                         "responseObject": null
                       }
                     }
@@ -4469,6 +4599,40 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict - The request names an `expectedVersion` and the stored profile has moved on since; or the server still uses default device configurations: no profile can be written on any licence until it switches to workflow profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "examples": {
+                  "Legacy mode": {
+                    "summary": "Legacy mode",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "This server still uses default device configurations. Switch it to workflow profiles first.",
+                        "responseObject": null
+                      }
+                    }
+                  },
+                  "Stale version": {
+                    "summary": "Stale version",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "Workflow profile 'Field Worker Profile' has been changed since you opened it, so your changes were not saved. Reload it and make your changes again.",
+                        "responseObject": {
+                          "currentVersion": 4
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -4477,7 +4641,7 @@
           "Workflow Profiles"
         ],
         "summary": "Delete a workflow profile",
-        "description": "Deletes a workflow profile. The profile must first be detached from all roles; deleting a profile that is still attached to any role fails with 409.",
+        "description": "Deletes a workflow profile, and the device settings deployed into it with it. The profile must first be detached from all roles; deleting a profile that is still attached to any role fails with 409.",
         "operationId": "deleteWorkflowProfile",
         "parameters": [
           {
@@ -4515,19 +4679,19 @@
             "description": "Unauthorized - Authentication required"
           },
           "403": {
-            "description": "Forbidden - Workflow profiles feature disabled, or the caller lacks the Full Admin role",
+            "description": "Forbidden - The caller lacks the Edit Users right, or the profile is read-only to the caller (a role using it is above their own)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
-                  "Feature disabled": {
-                    "summary": "Feature disabled",
+                  "Read-only profile": {
+                    "summary": "Read-only profile",
                     "value": {
                       "error": {
                         "code": 403,
-                        "message": "Workflow profiles feature is not enabled on this server.",
+                        "message": "Read-only. A role you don't manage also uses this profile. To change it, ask a full administrator, or create your own copy with Start from.",
                         "responseObject": null
                       }
                     }
@@ -4559,13 +4723,23 @@
             }
           },
           "409": {
-            "description": "Conflict - The profile is still attached to one or more roles",
+            "description": "Conflict - The profile is still attached to one or more roles; or the server still uses default device configurations: no profile can be written on any licence until it switches to workflow profiles",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
                 "examples": {
+                  "Legacy mode": {
+                    "summary": "Legacy mode",
+                    "value": {
+                      "error": {
+                        "code": 409,
+                        "message": "This server still uses default device configurations. Switch it to workflow profiles first.",
+                        "responseObject": null
+                      }
+                    }
+                  },
                   "Still attached": {
                     "summary": "Still attached",
                     "value": {
@@ -4964,334 +5138,170 @@
   },
   "components": {
     "schemas": {
-      "ProgressSummary": {
-        "type": "object"
-      },
-      "DatasetDataResponse": {
-        "type": "object"
-      },
-      "RemoteErrorResponse": {
-        "type": "object"
-      },
-      "DataLinkClass": {
-        "type": "string",
-        "enum": [
-          "FORM",
-          "FUSION_TABLE",
-          "SPREADSHEET",
-          "ZAPIER",
-          "WEBHOOK"
-        ]
-      },
-      "FormHeaderConfigLabels": {
-        "type": "object",
-        "properties": {
-          "save_form_label": {
-            "type": "string",
-            "description": "Translated label for the \"Save\" button. Null = fall through to the base config.",
-            "example": "Enregistrer"
-          },
-          "pinned_forms_label": {
-            "type": "string",
-            "description": "Translated label for the \"Forms\" (pinned forms) menu entry. Null = fall through to the base config.",
-            "example": "Formulaires rapides"
-          },
-          "home_label": {
-            "type": "string",
-            "description": "Translated label for the \"Home\" / \"Main page\" link. Null = fall through to the base config.",
-            "example": "Tableau de bord"
-          },
-          "custom_items": {
-            "type": "array",
-            "description": "Per-item label translations, matched by the stable id of the corresponding item in the base form_header_config.custom_items.",
-            "items": {
-              "$ref": "#/components/schemas/CustomItemLabelOverride"
-            }
-          }
-        },
-        "description": "Label-only subset of form_header_config used inside locale_overrides: translated header/drawer labels and custom item labels. All fields are optional; omitted fields keep their defaults."
-      },
-      "Operator": {
-        "type": "string",
-        "enum": [
-          "GT",
-          "GTE",
-          "LT",
-          "LTE"
-        ]
-      },
-      "CustomItemLabelOverride": {
-        "required": [
-          "id"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The id of the custom item in the base config this translation applies to. Must match an existing item id.",
-            "example": "my_cases"
-          },
-          "label": {
-            "type": "string",
-            "description": "The translated display text for the item.",
-            "example": "Mes cas"
-          }
-        },
-        "description": "Translated label for one custom item, referenced by the item's stable id in the base config's custom_items list. Only the label can be translated; the item structure stays the same."
-      },
-      "DataLinkModel": {
-        "type": "object"
-      },
-      "UserUpdateInput": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "description": "New password. Optional; when present, confirmPassword is required and must match. Must satisfy the server's password requirements.",
-            "example": "N3w-Str0ng-Passw0rd"
-          },
-          "roleId": {
-            "type": "string",
-            "description": "New role. Optional; when present it must be an existing role and no higher than the calling user's own role.",
-            "example": "enumerator"
-          },
-          "confirmPassword": {
-            "type": "string",
-            "description": "Repeat of the new password. Required when password is present, ignored otherwise.",
-            "example": "N3w-Str0ng-Passw0rd"
-          }
-        },
-        "description": "Request body for updating a user. Every field is individually optional, but at least one of password or roleId must be present \u2014 an otherwise empty body is rejected with 400."
-      },
-      "OffsetPaginatedResponse": {
-        "type": "object"
-      },
-      "PublishingStatus": {
-        "type": "object"
-      },
       "MenuConfigLabels": {
         "type": "object",
         "properties": {
+          "get_blank_form_label": {
+            "type": "string",
+            "description": "Collect mobile part only; the web part rejects it. Translated label for the \"Get Blank Form\" action. `null` = fall through to the base config.",
+            "example": "Obtenir les formulaires"
+          },
           "delete_saved_form_label": {
             "type": "string",
-            "description": "Translated label for the \"Delete Saved Form\" button. Null = fall through to the base config.",
+            "description": "Translated label for the \"Delete Saved Form\" button. `null` = fall through to the base config.",
             "example": "Supprimer un formulaire"
           },
           "manage_cases_label": {
             "type": "string",
-            "description": "Translated label for the \"Manage Cases\" button. Null = fall through to the base config.",
+            "description": "Translated label for the \"Manage Cases\" button. `null` = fall through to the base config.",
             "example": "Mes cas"
+          },
+          "send_finalized_form_label": {
+            "type": "string",
+            "description": "Collect mobile part only; the web part rejects it. Translated label for the \"Send Finalized Form\" action. `null` = fall through to the base config.",
+            "example": "Envoyer les formulaires"
           },
           "fill_blank_form_label": {
             "type": "string",
-            "description": "Translated label for the \"Fill Blank Form\" button. Null = fall through to the base config.",
+            "description": "Translated label for the \"Fill Blank Form\" button. `null` = fall through to the base config.",
             "example": "Remplir un formulaire"
           },
           "edit_saved_form_label": {
             "type": "string",
-            "description": "Translated label for the \"Edit Saved Form\" button. Null = fall through to the base config.",
+            "description": "Translated label for the \"Edit Saved Form\" button. `null` = fall through to the base config.",
             "example": "Modifier un formulaire"
           },
           "custom_items": {
             "type": "array",
-            "description": "Per-item label translations, matched by the stable id of the corresponding item in the base menu_config.custom_items.",
+            "description": "Per-item label translations, matched by the stable `id` of the corresponding item in the base `menu_config.custom_items`.",
             "items": {
               "$ref": "#/components/schemas/CustomItemLabelOverride"
             }
           }
         },
-        "description": "Label-only subset of menu_config used inside locale_overrides: translated menu button labels and custom item labels. All fields are optional; omitted fields keep their defaults."
+        "description": "Label-only subset of `menu_config` used inside `locale_overrides`: translated menu button labels and custom item labels. All fields are optional; omitted fields keep their defaults."
       },
-      "AiBatchRequestItem": {
-        "required": [
-          "capabilities",
-          "formId"
-        ],
+      "DatasetChanges": {
         "type": "object",
         "properties": {
-          "formId": {
-            "type": "string",
-            "description": "The form id whose submissions are processed.",
-            "example": "my_survey"
+          "errorMessages": {
+            "type": "array",
+            "description": "List of error messages encountered during the upload",
+            "items": {
+              "type": "string"
+            }
           },
-          "capabilities": {
-            "$ref": "#/components/schemas/AiBatchRequestCapabilities"
-          },
-          "targetLanguage": {
-            "type": "string",
-            "description": "The target language. Required whenever the request produces any translation (translateText or translateTranscripts with audio in scope).",
-            "example": "French"
-          },
-          "fieldScope": {
-            "$ref": "#/components/schemas/AiBatchRequestFieldScope"
-          },
-          "existingResultPolicy": {
-            "$ref": "#/components/schemas/AiBatchRequestExistingResultPolicy"
-          },
-          "submissionScope": {
-            "$ref": "#/components/schemas/AiBatchRequestSubmissionScope"
-          }
-        },
-        "description": "The AI work to perform for one form, including which submissions and fields to process."
-      },
-      "IdFormatOptions": {
-        "type": "object",
-        "properties": {
-          "prefix": {
-            "type": "string",
-            "description": "Prefix to be added at the beginning of the generated ID"
-          },
-          "allowCapitalLetters": {
-            "type": "boolean",
-            "description": "Whether to allow capital letters in the generated ID"
-          },
-          "suffix": {
-            "type": "string",
-            "description": "Suffix to be added at the end of the generated ID"
-          },
-          "numberOfDigits": {
+          "rowsAdded": {
             "type": "integer",
-            "description": "Number of digits to include in the generated ID"
+            "description": "Number of new records added to the dataset"
+          },
+          "rowsUpdated": {
+            "type": "integer",
+            "description": "Number of existing records updated in the dataset"
+          },
+          "valuesTruncated": {
+            "type": "integer",
+            "description": "Number of values that were truncated due to length constraints (maximum length is 255 characters)"
+          },
+          "enumeratorDatasetLinkedMessage": {
+            "type": "string",
+            "description": "Message about enumerator dataset linking, if applicable"
+          },
+          "columnsAdded": {
+            "type": "integer",
+            "description": "Number of new columns added to the dataset"
           }
         },
-        "description": "Configuration options for ID format used in auto-generation of enumerator IDs"
+        "description": "Summary of changes made to the dataset during the upload operation"
       },
-      "AiBatchRequestExistingResultPolicy": {
+      "FormFillingConfig": {
         "type": "object",
         "properties": {
-          "textTranslations": {
-            "$ref": "#/components/schemas/ResultPolicy"
+          "skip_welcome_page": {
+            "type": "boolean",
+            "description": "Skip the form's \"Welcome\" screen and land directly on the first question. On Collect mobile the form opens on its first question too. Default: `false`.",
+            "example": "false"
           },
-          "transcriptions": {
-            "$ref": "#/components/schemas/ResultPolicy"
+          "hide_finalize_checkbox": {
+            "type": "boolean",
+            "description": "Hide the \"Mark form as finalized\" checkbox; the form always submits as finalized. On Collect mobile it combines with the device settings: the checkbox shows only if neither hides it, so `false` never shows it when the device settings hide it; when only the device settings hide it, the phone's own default applies. Default: `false`.",
+            "example": "false"
           },
-          "transcriptTranslations": {
-            "$ref": "#/components/schemas/ResultPolicy"
+          "auto_finalize": {
+            "type": "boolean",
+            "description": "Collect mobile part only; the web part rejects it. Skips the end screen and saves the form as finalized under its default name; never sends, the phone's sending settings decide. `null` = today's end screen.",
+            "example": "true"
+          },
+          "hide_instance_name": {
+            "type": "boolean",
+            "description": "Hide the \"Name this form\" text input on the save-and-exit screen; the auto-generated instance name is used. On Collect mobile it combines with the device settings: the input shows only if neither hides it, so `false` never shows it when the device settings hide it. Default: `false`.",
+            "example": "false"
+          },
+          "pinned_forms": {
+            "type": "array",
+            "description": "Form IDs to pin for quick access from the form-filling header/drawer. Pinned forms appear in a dedicated \"Forms\" menu item and modal while a form is being filled out. The form currently being filled is always excluded from its own pinned-forms menu. Can be overridden per form via `form_overrides`. On Collect mobile: the Quick forms entry of the form's menu; opening one saves the current form as a draft and returns to it afterwards. Default: empty (no pinned forms).",
+            "example": "[\"registration_v2\",\"follow_up_v3\"]",
+            "items": {
+              "type": "string"
+            }
+          },
+          "post_submit_form_id": {
+            "type": "string",
+            "description": "Form ID to navigate to after submission (the client navigates to `/collect/{form_id}`); the thank-you screen is skipped. Must be a valid SurveyCTO form ID. On Collect mobile the phone opens that form, offering Get it now if it is not on the phone.",
+            "example": "follow_up_v3"
+          },
+          "post_submit_url": {
+            "type": "string",
+            "description": "Where to navigate after submission: either a relative path starting with `/` or an absolute `https` URL, which may point outside this server. Protocol-relative URLs (`//host/...`) and any other scheme are rejected. Used only when `post_submit_form_id` is not set. On Collect mobile it opens in the phone's browser.",
+            "example": "/collect/cases.html"
+          },
+          "form_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FormFillingOverride"
+            },
+            "description": "Per-form overrides. Keys are form IDs; values may override any of the global settings for that form. Fields left out (or `null`) inherit the global value."
+          },
+          "auto_send": {
+            "type": "boolean",
+            "description": "Web only; phones ignore it (their field is `auto_finalize`). Completely skip the save-and-exit screen: the form auto-submits as finalized with the auto-generated instance name. When `true`, `hide_instance_name` and `hide_finalize_checkbox` are irrelevant. Default: `false`.",
+            "example": "false"
           }
         },
-        "description": "Choose whether to skip or repeat processing for each kind of saved AI result."
+        "description": "Form-filling behavior: welcome screen, submission flow, save-and-exit screen, and post-submission navigation. Settings apply globally; per-form overrides can be specified via `form_overrides`. All fields are optional; omitted fields keep their defaults."
       },
-      "DataLinkType": {
+      "DatasetDiscriminator": {
         "type": "string",
         "enum": [
-          "INCOMING",
-          "OUTGOING"
+          "CASES",
+          "ENUMERATORS",
+          "DATA"
         ]
       },
-      "ThemeConfig": {
+      "AiRunAcceptedResponse": {
         "type": "object",
         "properties": {
-          "color_primary_hover": {
-            "type": "string",
-            "description": "Hover/active state of the primary color. Default: #035a8c.",
-            "example": "#1B5E20"
+          "acceptedItems": {
+            "type": "integer",
+            "description": "Number of per-form items accepted into the run."
           },
-          "color_navbar_hover": {
-            "type": "string",
-            "description": "Background of a navbar item on hover or while its dropdown is open. Default: #2EA3CF.",
-            "example": "#2E7D32"
+          "runId": {
+            "type": "integer",
+            "description": "Server-generated run id. Use it with the status and cancel endpoints."
           },
-          "color_navbar_hover_text": {
+          "message": {
             "type": "string",
-            "description": "Text color of a navbar item on hover or while its dropdown is open. Default: #FFFFFF.",
-            "example": "#FFFFFF"
+            "description": "Confirmation message for submission or cancellation. Use runId and status for program logic."
           },
-          "color_surface": {
+          "status": {
             "type": "string",
-            "description": "Card, panel, and modal surfaces. Default: #FFFFFF.",
-            "example": "#FFFFFF"
-          },
-          "color_primary": {
-            "type": "string",
-            "description": "Primary accent color: buttons, links, header-page background. Default: #047CC1.",
-            "example": "#2E7D32"
-          },
-          "color_link": {
-            "type": "string",
-            "description": "Hyperlink color, also used for the active navbar item's text. Default: #2EA3CF.",
-            "example": "#1B5E20"
-          },
-          "color_border": {
-            "type": "string",
-            "description": "Panel and card borders. Default: #E8E8E8.",
-            "example": "#E8E8E8"
-          },
-          "color_danger_hover": {
-            "type": "string",
-            "description": "Hover/active state of the destructive-action color. Default: #c9302c.",
-            "example": "#7F0000"
-          },
-          "color_btn_default_hover": {
-            "type": "string",
-            "description": "Default button hover background. Default: #cfedff.",
-            "example": "#cfedff"
-          },
-          "color_navbar_bg": {
-            "type": "string",
-            "description": "Navbar background color. Default: #FFFFFF.",
-            "example": "#E8F5E9"
-          },
-          "color_background": {
-            "type": "string",
-            "description": "Page and section background. Default: #F6F6F6.",
-            "example": "#F1F8E9"
-          },
-          "color_danger": {
-            "type": "string",
-            "description": "Destructive-action buttons (for example Delete Saved Form): background and border. Default: #d9534f.",
-            "example": "#B71C1C"
-          },
-          "color_text": {
-            "type": "string",
-            "description": "Primary text color. Default: rgba(0,0,0,.87).",
-            "example": "rgba(0,0,0,.87)"
-          },
-          "color_btn_secondary": {
-            "type": "string",
-            "description": "Secondary button background. Default: #e3e3e3.",
-            "example": "#e3e3e3"
-          },
-          "color_table_row_hover": {
-            "type": "string",
-            "description": "Row hover background in the cases table and saved-forms lists. Default: #f5f5f5.",
-            "example": "#E8F5E9"
-          },
-          "color_text_secondary": {
-            "type": "string",
-            "description": "Secondary/muted text color. Default: #626262.",
-            "example": "#626262"
-          },
-          "color_navbar_text": {
-            "type": "string",
-            "description": "Navbar text and link color. Default: follows color_text unless set here.",
-            "example": "#1B5E20"
+            "description": "Preparation status: progress selecting submissions and queueing AI work. DONE means preparation finished; AI processing may still be running."
           }
         },
-        "description": "Color scheme overrides applied across all Collect pages (main menu, form filling, cases, saved forms, delete pages). All fields optional; only non-null values are applied. Values must be valid CSS colors: hex, rgb(...), rgba(...), or a named color."
+        "description": "Accepted AI run."
       },
-      "DatasetUploadMode": {
-        "type": "string",
-        "enum": [
-          "append",
-          "merge",
-          "clear"
-        ]
-      },
-      "DatasetStatus": {
-        "type": "string",
-        "description": "**Possible values:**\n\n* **READY**: Dataset is ready for use, all data is synchronized and up-to-date\n* **DIRTY**: Dataset is currently being synchronized, data may be incomplete or in transition",
-        "enum": [
-          "READY",
-          "DIRTY"
-        ],
-        "x-enum-descriptions": [
-          "* **READY**: Dataset is ready for use, all data is synchronized and up-to-date",
-          "* **DIRTY**: Dataset is currently being synchronized, data may be incomplete or in transition"
-        ],
-        "x-enum-varnames": [
-          "READY",
-          "DIRTY"
-        ]
+      "BulkUserSummary": {
+        "type": "object"
       },
       "AiRunStatusResponse": {
         "type": "object",
@@ -5419,98 +5429,25 @@
         },
         "description": "Current status and per-item progress for an AI run."
       },
-      "Direction": {
+      "ResultPolicy": {
         "type": "string",
         "enum": [
-          "ASC",
-          "DESC"
+          "SKIP",
+          "REPROCESS"
         ]
       },
-      "CursorPaginatedResponse": {
+      "ContextItem": {
         "type": "object",
         "properties": {
-          "nextCursor": {
+          "itemClass": {
+            "$ref": "#/components/schemas/ItemClass"
+          },
+          "id": {
             "type": "string",
-            "description": "Cursor for retrieving the next page. If null, there are no more pages available."
-          },
-          "total": {
-            "type": "long",
-            "description": "Total number of items available across all pages"
-          },
-          "data": {
-            "type": "array",
-            "description": "Array of data items for the current page"
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Page size limit for pagination. Maximum allowed is 1000 items per request."
+            "description": "Unique identifier of the item to use as a positioning reference"
           }
         },
-        "description": "Generic paginated response using cursor-based pagination for efficient data retrieval"
-      },
-      "WorkflowProfileInput": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "maxLength": 255,
-            "type": "string",
-            "description": "Profile name. Trimmed; must be non-blank, at most 255 characters, and unique across the server.",
-            "example": "Field Worker Profile"
-          },
-          "description": {
-            "maxLength": 4096,
-            "type": "string",
-            "description": "Optional description. Trimmed; at most 4096 characters.",
-            "example": "Simplified interface for field data collectors"
-          },
-          "config": {
-            "$ref": "#/components/schemas/WorkflowProfileConfig"
-          }
-        },
-        "description": "Request body for creating or updating a workflow profile."
-      },
-      "CasesManagementOptions": {
-        "type": "object",
-        "properties": {
-          "otherUserCode": {
-            "type": "string",
-            "description": "Require users to enter a manager override code to view or select enumerators that aren't explicitly available to their username. Leave blank to allow all usernames to view or select all enumerators."
-          },
-          "showFinalizedSentWhenTree": {
-            "type": "boolean",
-            "description": "Whether to show finalized/sent cases when using tree view",
-            "example": "true"
-          },
-          "enumeratorDatasetId": {
-            "type": "string",
-            "description": "ID of the enumerator dataset used to filter the case list.",
-            "example": "enum_dataset_123"
-          },
-          "showColumnsWhenTable": {
-            "type": "array",
-            "description": "List of column names to display when using table view. Only applicable when displayMode is 'table'",
-            "example": "[\"id\", \"label\"]",
-            "items": {
-              "type": "string"
-            }
-          },
-          "displayMode": {
-            "type": "string",
-            "description": "Display mode for cases - either 'tree' or 'table' view",
-            "example": "table",
-            "enum": [
-              "tree",
-              "table"
-            ]
-          },
-          "entryMode": {
-            "$ref": "#/components/schemas/EnumeratorAppearanceEntryModeDef"
-          }
-        },
-        "description": "Configuration options for cases management."
+        "description": "Reference to an item in the group hierarchy used for relative positioning"
       },
       "DatasetInput": {
         "required": [
@@ -5549,48 +5486,8 @@
         },
         "description": "Input model for creating and updating datasets with all required configuration options"
       },
-      "AiRunAcceptedResponse": {
-        "type": "object",
-        "properties": {
-          "acceptedItems": {
-            "type": "integer",
-            "description": "Number of per-form items accepted into the run."
-          },
-          "runId": {
-            "type": "integer",
-            "description": "Server-generated run id. Use it with the status and cancel endpoints."
-          },
-          "message": {
-            "type": "string",
-            "description": "Confirmation message for submission or cancellation. Use runId and status for program logic."
-          },
-          "status": {
-            "type": "string",
-            "description": "Preparation status: progress selecting submissions and queueing AI work. DONE means preparation finished; AI processing may still be running."
-          }
-        },
-        "description": "Accepted AI run."
-      },
-      "BulkUserDeletionResponse": {
+      "DatasetDto": {
         "type": "object"
-      },
-      "DatasetRecordFieldMap": {
-        "type": "object",
-        "description": "Object whose keys are dataset field names and values are the corresponding string values for one record."
-      },
-      "BulkUserSummary": {
-        "type": "object"
-      },
-      "FormListConfig": {
-        "type": "object",
-        "properties": {
-          "show_metadata": {
-            "type": "boolean",
-            "description": "Show form metadata (form ID, version) alongside form titles. Default: true.",
-            "example": "true"
-          }
-        },
-        "description": "Form list display options for the Manage Cases and form listing pages. All fields are optional; omitted fields keep their defaults."
       },
       "PasswordOption": {
         "type": "string",
@@ -5608,357 +5505,27 @@
           "SET_NOW"
         ]
       },
-      "LocationContext": {
-        "required": [
-          "parentGroupId"
-        ],
-        "type": "object",
-        "properties": {
-          "parentGroupId": {
-            "type": "integer",
-            "description": "ID of the parent group where this dataset will be positioned",
-            "example": "25"
-          },
-          "siblingBelow": {
-            "$ref": "#/components/schemas/ContextItem"
-          },
-          "siblingAbove": {
-            "$ref": "#/components/schemas/ContextItem"
-          }
-        },
-        "description": "Context for positioning the dataset within the group hierarchy and relative to other items"
+      "PublishingStatus": {
+        "type": "object"
       },
-      "CustomMenuItem": {
-        "required": [
-          "type"
-        ],
-        "type": "object",
-        "properties": {
-          "open_in_new_tab": {
-            "type": "boolean",
-            "description": "Per-item override for the link target behavior. When omitted (null), inherits the global open_links_in_new_tab setting; when true or false, overrides it for this item only.",
-            "example": "false"
-          },
-          "icon": {
-            "type": "string",
-            "description": "FontAwesome icon class name matching fa-<name>. Optional.",
-            "example": "fa-briefcase"
-          },
-          "form_id": {
-            "type": "string",
-            "description": "Form ID to link to. Required when type is \"form\", ignored otherwise.",
-            "example": "registration_v2"
-          },
-          "id": {
-            "type": "string",
-            "description": "Stable identifier, unique within the list. Optional in general, but required to translate this item's label via locale_overrides (which references items by id, not position).",
-            "example": "my_cases"
-          },
-          "label": {
-            "type": "string",
-            "description": "Display text for the item.",
-            "example": "My Cases"
-          },
-          "page": {
-            "type": "string",
-            "description": "Standard Collect page name. Required when type is \"page\", ignored otherwise.",
-            "example": "cases",
-            "enum": [
-              "cases",
-              "forms",
-              "saved"
-            ]
-          },
-          "type": {
-            "type": "string",
-            "description": "Item type: \"form\" (link to fill a form), \"link\" (URL), or \"page\" (standard Collect page). Required on every custom item.",
-            "example": "page",
-            "enum": [
-              "form",
-              "link",
-              "page"
-            ]
-          },
-          "url": {
-            "type": "string",
-            "description": "URL to link to. Required when type is \"link\". Either a relative path starting with '/' or an absolute 'https://' URL. Plaintext http, protocol-relative URLs and other schemes are rejected. Validated whenever present, whatever the type.",
-            "example": "/collect/cases.html"
-          }
-        },
-        "description": "A custom menu/navigation item, used by both menu_config.custom_items and form_header_config.custom_items. Only type is always required; formId, url and page are each required for the matching type. All other fields are optional."
-      },
-      "DatasetDiscriminator": {
+      "DatasetStatus": {
         "type": "string",
+        "description": "**Possible values:**\n\n* **READY**: Dataset is ready for use, all data is synchronized and up-to-date\n* **DIRTY**: Dataset is currently being synchronized, data may be incomplete or in transition",
         "enum": [
-          "CASES",
-          "ENUMERATORS",
-          "DATA"
+          "READY",
+          "DIRTY"
+        ],
+        "x-enum-descriptions": [
+          "* **READY**: Dataset is ready for use, all data is synchronized and up-to-date",
+          "* **DIRTY**: Dataset is currently being synchronized, data may be incomplete or in transition"
+        ],
+        "x-enum-varnames": [
+          "READY",
+          "DIRTY"
         ]
       },
       "FieldInfo": {
         "type": "object"
-      },
-      "FieldMode": {
-        "type": "string",
-        "enum": [
-          "ALL",
-          "NONE",
-          "SPECIFIC"
-        ]
-      },
-      "BulkUserFailureResult": {
-        "type": "object"
-      },
-      "AiBatchRequestCapabilities": {
-        "type": "object",
-        "properties": {
-          "transcribeAudio": {
-            "type": "boolean",
-            "description": "Transcribe audio selected by fieldScope.audio."
-          },
-          "translateText": {
-            "type": "boolean",
-            "description": "Translate text answers selected by fieldScope.text into targetLanguage."
-          },
-          "translateTranscripts": {
-            "type": "boolean",
-            "description": "Translate transcripts for audio selected by fieldScope.audio into targetLanguage. Includes saved transcripts and those this run produces when transcribeAudio is true."
-          }
-        },
-        "description": "Choose whether to transcribe audio, translate text answers, or translate transcripts."
-      },
-      "HelpPlaceholder": {
-        "type": "string",
-        "enum": [
-          "CLIENT_NAME"
-        ]
-      },
-      "MenuConfig": {
-        "type": "object",
-        "properties": {
-          "layout": {
-            "type": "string",
-            "description": "Layout mode for the main menu page: \"default\" (vertical buttons), \"header_bar\" (horizontal links in the top navbar; hides the colored header bar), or \"custom\" (replace default items with custom_items). Null = \"default\".",
-            "example": "default",
-            "enum": [
-              "default",
-              "header_bar",
-              "custom"
-            ]
-          },
-          "show_fill_blank_form": {
-            "type": "boolean",
-            "description": "Show the \"Fill Blank Form\" button. Default: true.",
-            "example": "true"
-          },
-          "show_edit_saved_form": {
-            "type": "boolean",
-            "description": "Show the \"Edit Saved Form\" button. Default: true.",
-            "example": "true"
-          },
-          "show_manage_cases": {
-            "type": "boolean",
-            "description": "Show the \"Manage Cases\" button (only shown if cases are enabled on the server). Default: true.",
-            "example": "true"
-          },
-          "delete_saved_form_label": {
-            "type": "string",
-            "description": "Custom label for the \"Delete Saved Form\" button. Null = system default (i18n).",
-            "example": "Discard Survey"
-          },
-          "manage_cases_label": {
-            "type": "string",
-            "description": "Custom label for the \"Manage Cases\" button. Null = system default (i18n).",
-            "example": "My Cases"
-          },
-          "fill_blank_form_label": {
-            "type": "string",
-            "description": "Custom label for the \"Fill Blank Form\" button. Null = system default (i18n).",
-            "example": "Start New Survey"
-          },
-          "show_delete_saved_form": {
-            "type": "boolean",
-            "description": "Show the \"Delete Saved Form\" button. Default: true.",
-            "example": "true"
-          },
-          "edit_saved_form_label": {
-            "type": "string",
-            "description": "Custom label for the \"Edit Saved Form\" button. Null = system default (i18n).",
-            "example": "Continue Survey"
-          },
-          "custom_items": {
-            "type": "array",
-            "description": "Custom menu items. In \"custom\" layout they replace the default items; in \"header_bar\" layout they are appended after the defaults.",
-            "items": {
-              "$ref": "#/components/schemas/CustomMenuItem"
-            }
-          }
-        },
-        "description": "Main menu configuration: which buttons appear on the Collect main menu page, their layout, custom labels, and optional custom items."
-      },
-      "GenericResponse": {
-        "type": "object"
-      },
-      "FormHeaderConfig": {
-        "type": "object",
-        "properties": {
-          "save_form_label": {
-            "type": "string",
-            "description": "Custom label for the \"Save\" button. Null = system default.",
-            "example": "Save Progress"
-          },
-          "pinned_forms_icon": {
-            "type": "string",
-            "description": "Custom FontAwesome icon for the pinned forms entry. Must be a plain FontAwesome class name matching fa-<name>.",
-            "example": "fa-list"
-          },
-          "pinned_forms_label": {
-            "type": "string",
-            "description": "Custom label for the \"Forms\" (pinned forms) menu entry and modal title. Null = system default.",
-            "example": "Quick Forms"
-          },
-          "show_options_button": {
-            "type": "boolean",
-            "description": "Show the \"Options\" dropdown menu. Default: true.",
-            "example": "true"
-          },
-          "home_label": {
-            "type": "string",
-            "description": "Custom label for the \"Home\" breadcrumb (next to the logo) and the drawer's \"Main page\" link. Null = system default.",
-            "example": "Dashboard"
-          },
-          "show_save_form_button": {
-            "type": "boolean",
-            "description": "Show the \"Save Form\" button in the drawer menu and navbar. Default: true.",
-            "example": "true"
-          },
-          "show_home_link": {
-            "type": "boolean",
-            "description": "Show the \"Home\" breadcrumb (next to the logo) and the form screen's \"Main page\" drawer entry. When false, only those two links are hidden -- the Exit/Return links and the post-exit redirects still navigate back to the main menu. Only meaningful while a profile is attached. Default: true.",
-            "example": "true"
-          },
-          "show_languages": {
-            "type": "boolean",
-            "description": "Show the language selector. Default: true.",
-            "example": "true"
-          },
-          "custom_items": {
-            "type": "array",
-            "description": "Custom navigation items shown in the form-filling drawer and navbar alongside built-in items (before the pinned-forms entry). Same structure as menu_config.custom_items.",
-            "items": {
-              "$ref": "#/components/schemas/CustomMenuItem"
-            }
-          },
-          "main_page_url": {
-            "type": "string",
-            "description": "Target of the \"Home\" / \"Main page\" link in the header. A relative path starting with '/' or an absolute https URL. Null = Collect main menu.",
-            "example": "/collect/cases.html"
-          }
-        },
-        "description": "Form-filling header/navbar configuration: button visibility, label overrides, and custom navigation items. Form-filling behavior settings (auto-send, skip welcome, etc.) are in form_filling_config. All fields are optional; omitted fields keep their defaults."
-      },
-      "AiBatchRequestSubmissionScope": {
-        "type": "object",
-        "properties": {
-          "untilMs": {
-            "type": "integer",
-            "description": "Include submissions that finished uploading before this time, in milliseconds since the Unix epoch. When both fromMs and untilMs are provided, fromMs must be before untilMs."
-          },
-          "fromMs": {
-            "type": "integer",
-            "description": "Include submissions that finished uploading at or after this time, in milliseconds since the Unix epoch."
-          },
-          "uuids": {
-            "type": "array",
-            "description": "Restrict processing to these submission instance ids. Omit (null) to process all matching submissions; an explicitly empty list processes nothing.",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "description": "Submission-level scope."
-      },
-      "QualityCheckType": {
-        "type": "string",
-        "enum": [
-          "NOT_UNIQUE_KEY",
-          "NUMERIC_DATA",
-          "VAL_TOO_LOW",
-          "VAL_TOO_HIGH",
-          "VAL_IS_OUTLIER",
-          "MEAN_TOO_LOW",
-          "MEAN_TOO_HIGH",
-          "VALUE_TOO_FREQ",
-          "VALUE_TOO_INFREQ",
-          "GROUP_MEAN_DIFFERENT",
-          "GROUP_DIST_DIFFERENT"
-        ]
-      },
-      "DataStructure": {
-        "type": "string",
-        "enum": [
-          "CSV",
-          "JSON"
-        ]
-      },
-      "LocaleOverride": {
-        "type": "object",
-        "properties": {
-          "ui_messages": {
-            "$ref": "#/components/schemas/UiMessages"
-          },
-          "menu_config": {
-            "$ref": "#/components/schemas/MenuConfigLabels"
-          },
-          "form_header_config": {
-            "$ref": "#/components/schemas/FormHeaderConfigLabels"
-          }
-        },
-        "description": "Per-language partial overlay of translatable profile strings. Only non-null fields replace the top-level defaults; each section is applied only when present in the base config."
-      },
-      "FormFillingOverride": {
-        "type": "object",
-        "properties": {
-          "skip_welcome_page": {
-            "type": "boolean",
-            "description": "Override the global skip_welcome_page for this form. Null = inherit.",
-            "example": "true"
-          },
-          "hide_finalize_checkbox": {
-            "type": "boolean",
-            "description": "Override the global hide_finalize_checkbox for this form. Null = inherit.",
-            "example": "true"
-          },
-          "hide_instance_name": {
-            "type": "boolean",
-            "description": "Override the global hide_instance_name for this form. Null = inherit.",
-            "example": "true"
-          },
-          "pinned_forms": {
-            "type": "array",
-            "description": "Override the global pinned_forms while this form is being filled. Null (or omitted) inherits the global list; an empty list explicitly shows no pinned forms for this form.",
-            "example": "[\"follow_up_v3\"]",
-            "items": {
-              "type": "string"
-            }
-          },
-          "post_submit_form_id": {
-            "type": "string",
-            "description": "Override the global post_submit_form_id for this form. Must be a valid SurveyCTO form ID. Null = inherit.",
-            "example": "follow_up_v3"
-          },
-          "post_submit_url": {
-            "type": "string",
-            "description": "Override the global post_submit_url for this form. Either a relative path starting with '/' or an absolute https URL, which may point outside this server. Null = inherit.",
-            "example": "/collect/cases.html"
-          },
-          "auto_send": {
-            "type": "boolean",
-            "description": "Override the global auto_send for this form. Null = inherit.",
-            "example": "true"
-          }
-        },
-        "description": "Per-form override of form_filling_config settings. All fields are nullable: null (or omitted) means \"inherit the global default\"."
       },
       "DatasetOutput": {
         "type": "object",
@@ -6022,61 +5589,37 @@
           }
         }
       },
-      "FormFillingConfig": {
-        "type": "object",
-        "properties": {
-          "skip_welcome_page": {
-            "type": "boolean",
-            "description": "Skip the form's \"Welcome\" screen and land directly on the first question. Default: false.",
-            "example": "false"
-          },
-          "hide_finalize_checkbox": {
-            "type": "boolean",
-            "description": "Hide the \"Mark form as finalized\" checkbox; the form always submits as finalized. Default: false.",
-            "example": "false"
-          },
-          "hide_instance_name": {
-            "type": "boolean",
-            "description": "Hide the \"Name this form\" text input on the save-and-exit screen; the auto-generated instance name is used. Default: false.",
-            "example": "false"
-          },
-          "pinned_forms": {
-            "type": "array",
-            "description": "Form IDs to pin for quick access from the form-filling header/drawer. Pinned forms appear in a dedicated \"Forms\" menu item and modal while a form is being filled out. The form currently being filled is always excluded from its own pinned-forms menu. Can be overridden per form via form_overrides. Default: empty (no pinned forms).",
-            "example": "[\"registration_v2\",\"follow_up_v3\"]",
-            "items": {
-              "type": "string"
-            }
-          },
-          "post_submit_form_id": {
-            "type": "string",
-            "description": "Form ID to navigate to after submission (the client navigates to /collect/{form_id}); the thank-you screen is skipped. Must be a valid SurveyCTO form ID.",
-            "example": "follow_up_v3"
-          },
-          "post_submit_url": {
-            "type": "string",
-            "description": "Where to navigate after submission: either a relative path starting with '/' or an absolute https URL, which may point outside this server. Protocol-relative URLs ('//host/...') and any other scheme are rejected. Used only when post_submit_form_id is not set.",
-            "example": "/collect/cases.html"
-          },
-          "form_overrides": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FormFillingOverride"
-            },
-            "description": "Per-form overrides. Keys are form IDs; values may override any of the global settings for that form. Fields left out (or null) inherit the global value."
-          },
-          "auto_send": {
-            "type": "boolean",
-            "description": "Completely skip the save-and-exit screen: the form auto-submits as finalized with the auto-generated instance name. When true, hide_instance_name and hide_finalize_checkbox are irrelevant. Default: false.",
-            "example": "false"
-          }
-        },
-        "description": "Form-filling behavior: welcome screen, submission flow, save-and-exit screen, and post-submission navigation. Settings apply globally; per-form overrides can be specified via form_overrides. All fields are optional; omitted fields keep their defaults."
-      },
-      "DatasetSummary": {
+      "BulkUserFailureResult": {
         "type": "object"
       },
-      "DatasetDto": {
+      "RecordSearchRequest": {
+        "type": "object",
+        "description": "Optional search body with \"filters\" and/or \"fields\". Dataset search: filters on dataset columns plus optional modifiedAt filters; form submissions: filters only on submission metadata fields (see Forms operation descriptions)."
+      },
+      "DatasetOptionsModel": {
+        "type": "object"
+      },
+      "LocationContext": {
+        "required": [
+          "parentGroupId"
+        ],
+        "type": "object",
+        "properties": {
+          "parentGroupId": {
+            "type": "integer",
+            "description": "ID of the parent group where this dataset will be positioned",
+            "example": "25"
+          },
+          "siblingBelow": {
+            "$ref": "#/components/schemas/ContextItem"
+          },
+          "siblingAbove": {
+            "$ref": "#/components/schemas/ContextItem"
+          }
+        },
+        "description": "Context for positioning the dataset within the group hierarchy and relative to other items"
+      },
+      "RoleOutput": {
         "type": "object"
       },
       "AiRunStatusItem": {
@@ -6143,73 +5686,262 @@
         },
         "description": "Per-form progress within an AI run."
       },
-      "UserOutput": {
-        "type": "object"
-      },
-      "ContextItem": {
-        "type": "object",
-        "properties": {
-          "itemClass": {
-            "$ref": "#/components/schemas/ItemClass"
-          },
-          "id": {
-            "type": "string",
-            "description": "Unique identifier of the item to use as a positioning reference"
-          }
-        },
-        "description": "Reference to an item in the group hierarchy used for relative positioning"
-      },
-      "DatasetChanges": {
-        "type": "object",
-        "properties": {
-          "errorMessages": {
-            "type": "array",
-            "description": "List of error messages encountered during the upload",
-            "items": {
-              "type": "string"
-            }
-          },
-          "rowsAdded": {
-            "type": "integer",
-            "description": "Number of new records added to the dataset"
-          },
-          "rowsUpdated": {
-            "type": "integer",
-            "description": "Number of existing records updated in the dataset"
-          },
-          "valuesTruncated": {
-            "type": "integer",
-            "description": "Number of values that were truncated due to length constraints (maximum length is 255 characters)"
-          },
-          "enumeratorDatasetLinkedMessage": {
-            "type": "string",
-            "description": "Message about enumerator dataset linking, if applicable"
-          },
-          "columnsAdded": {
-            "type": "integer",
-            "description": "Number of new columns added to the dataset"
-          }
-        },
-        "description": "Summary of changes made to the dataset during the upload operation"
+      "DataStructure": {
+        "type": "string",
+        "enum": [
+          "CSV",
+          "JSON"
+        ]
       },
       "DataLinkSummary": {
         "type": "object"
       },
-      "AiBatchRequestFieldSelection": {
+      "DataLinkClass": {
+        "type": "string",
+        "enum": [
+          "FORM",
+          "FUSION_TABLE",
+          "SPREADSHEET",
+          "ZAPIER",
+          "WEBHOOK"
+        ]
+      },
+      "CursorPaginatedResponse": {
         "type": "object",
         "properties": {
-          "mode": {
-            "$ref": "#/components/schemas/FieldMode"
+          "nextCursor": {
+            "type": "string",
+            "description": "Cursor for retrieving the next page. If null, there are no more pages available."
           },
-          "fields": {
+          "total": {
+            "type": "long",
+            "description": "Total number of items available across all pages"
+          },
+          "data": {
             "type": "array",
-            "description": "Required when mode is SPECIFIC: a nonempty list of eligible field names. Ignored for ALL and NONE.",
-            "items": {
-              "type": "string"
-            }
+            "description": "Array of data items for the current page"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size limit for pagination. Maximum allowed is 1000 items per request."
           }
         },
-        "description": "A capability's field selection."
+        "description": "Generic paginated response using cursor-based pagination for efficient data retrieval"
+      },
+      "Dataset": {
+        "type": "object"
+      },
+      "DatasetDataResponse": {
+        "type": "object"
+      },
+      "FormHeaderConfig": {
+        "type": "object",
+        "properties": {
+          "save_form_label": {
+            "type": "string",
+            "description": "Custom label for the \"Save\" button. `null` = system default. On Collect mobile it renames only the Save item while filling a form, not the end screen's button.",
+            "example": "Save Progress"
+          },
+          "pinned_forms_icon": {
+            "type": "string",
+            "description": "Custom FontAwesome icon for the pinned forms entry. Must be a plain FontAwesome class name matching `fa-<name>`. Not used on Collect mobile.",
+            "example": "fa-list"
+          },
+          "pinned_forms_label": {
+            "type": "string",
+            "description": "Custom label for the \"Forms\" (pinned forms) menu entry and modal title. `null` = system default. On Collect mobile: the name of the pinned forms entry in the form's menu (\"Quick forms\" when `null`).",
+            "example": "Quick Forms"
+          },
+          "show_options_button": {
+            "type": "boolean",
+            "description": "Show the \"Options\" dropdown menu. Not used on Collect mobile. Default: `true`.",
+            "example": "true"
+          },
+          "home_label": {
+            "type": "string",
+            "description": "Custom label for the \"Home\" breadcrumb (next to the logo) and the drawer's \"Main page\" link. `null` = system default. On Collect mobile: the main page tile's name (\"Main page\" when `null`).",
+            "example": "Dashboard"
+          },
+          "show_save_form_button": {
+            "type": "boolean",
+            "description": "Show the \"Save Form\" button in the drawer menu and navbar. Not used on Collect mobile. Default: `true`.",
+            "example": "true"
+          },
+          "show_home_link": {
+            "type": "boolean",
+            "description": "Show the \"Home\" breadcrumb (next to the logo) and the form screen's \"Main page\" drawer entry. When `false`, only those two links are hidden -- the Exit/Return links and the post-exit redirects still navigate back to the main menu. Only meaningful while a profile is attached. On Collect mobile: whether the home screen shows the main page tile, which opens `main_page_url`. Default: `true`.",
+            "example": "true"
+          },
+          "show_languages": {
+            "type": "boolean",
+            "description": "Show the language selector. Not used on Collect mobile. Default: `true`.",
+            "example": "true"
+          },
+          "custom_items": {
+            "type": "array",
+            "description": "Custom navigation items shown in the form-filling drawer and navbar alongside built-in items (before the pinned-forms entry). Same structure as `menu_config.custom_items`. Not used on Collect mobile.",
+            "items": {
+              "$ref": "#/components/schemas/CustomMenuItem"
+            }
+          },
+          "main_page_url": {
+            "type": "string",
+            "description": "Target of the \"Home\" / \"Main page\" link in the header. A relative path starting with `/` or an absolute `https` URL. `null` = Collect main menu. On Collect mobile: the page the home screen's main page tile opens in the phone's browser; no tile when `null`.",
+            "example": "/collect/cases.html"
+          }
+        },
+        "description": "Form-filling header/navbar configuration: button visibility, label overrides, and custom navigation items. Form-filling behavior settings (auto-send, skip welcome, etc.) are in `form_filling_config`. All fields are optional; omitted fields keep their defaults."
+      },
+      "AiBatchRequestCapabilities": {
+        "type": "object",
+        "properties": {
+          "transcribeAudio": {
+            "type": "boolean",
+            "description": "Transcribe audio selected by fieldScope.audio."
+          },
+          "translateText": {
+            "type": "boolean",
+            "description": "Translate text answers selected by fieldScope.text into targetLanguage."
+          },
+          "translateTranscripts": {
+            "type": "boolean",
+            "description": "Translate transcripts for audio selected by fieldScope.audio into targetLanguage. Includes saved transcripts and those this run produces when transcribeAudio is true."
+          }
+        },
+        "description": "Choose whether to transcribe audio, translate text answers, or translate transcripts."
+      },
+      "UiMessages": {
+        "type": "object",
+        "properties": {
+          "empty_cases_message": {
+            "type": "string",
+            "description": "Custom message shown when there are no cases to display (on cases pages). `null` = system default. On Collect mobile: on the case list.",
+            "example": "No households assigned. Please check with your supervisor."
+          },
+          "empty_forms_message": {
+            "type": "string",
+            "description": "Custom message shown when there are no saved forms to display (on instances pages). `null` = system default. On Collect mobile: in Edit Saved Form and Delete Saved Form when there are no saved forms.",
+            "example": "No forms are available for you right now."
+          },
+          "main_menu_message": {
+            "type": "string",
+            "description": "Intro/landing message displayed at the top of the main menu page, below the logo and subtitle. Plain text. On Collect mobile: the greeting on the home screen.",
+            "example": "Welcome! Please select a form below to begin."
+          },
+          "case_list_title": {
+            "type": "string",
+            "description": "Collect mobile only. The case list screen's title, the organization's word for cases. `null` = system default.",
+            "example": "Farms"
+          },
+          "case_filter_label": {
+            "type": "string",
+            "description": "Collect mobile only. The case list's filter. `null` = system default.",
+            "example": "Filter farms"
+          },
+          "main_menu_subtitle": {
+            "type": "string",
+            "description": "Custom subtitle for the main menu page. Replaces the default \"Secure, high-quality data collection\" text. On Collect mobile: the line under the greeting on the home screen.",
+            "example": "Field Data Collection Portal"
+          }
+        },
+        "description": "Custom UI messages: empty-state messages and main menu landing text. All fields are optional; `null` fields use the system defaults."
+      },
+      "ThemeConfig": {
+        "type": "object",
+        "properties": {
+          "color_primary_hover": {
+            "type": "string",
+            "description": "Hover/active state of the primary color. Not used on Collect mobile. Default: `#035a8c`.",
+            "example": "#1B5E20"
+          },
+          "color_navbar_hover": {
+            "type": "string",
+            "description": "Background of a navbar item on hover or while its dropdown is open. Not used on Collect mobile. Default: `#2EA3CF`.",
+            "example": "#2E7D32"
+          },
+          "color_navbar_hover_text": {
+            "type": "string",
+            "description": "Text color of a navbar item on hover or while its dropdown is open. Not used on Collect mobile. Default: `#FFFFFF`.",
+            "example": "#FFFFFF"
+          },
+          "color_surface": {
+            "type": "string",
+            "description": "Card, panel, and modal surfaces. Default: `#FFFFFF`.",
+            "example": "#FFFFFF"
+          },
+          "color_primary": {
+            "type": "string",
+            "description": "Primary accent color: buttons, links, header-page background. Default: `#047CC1`.",
+            "example": "#2E7D32"
+          },
+          "color_link": {
+            "type": "string",
+            "description": "Hyperlink color, also used for the active navbar item's text. On Collect mobile: links in questions, hints and the app's text. Default: `#2EA3CF`.",
+            "example": "#1B5E20"
+          },
+          "color_border": {
+            "type": "string",
+            "description": "Panel and card borders. Default: `#E8E8E8`.",
+            "example": "#E8E8E8"
+          },
+          "color_danger_hover": {
+            "type": "string",
+            "description": "Hover/active state of the destructive-action color. Not used on Collect mobile. Default: `#c9302c`.",
+            "example": "#7F0000"
+          },
+          "color_btn_default_hover": {
+            "type": "string",
+            "description": "Default button hover background. Not used on Collect mobile. Default: `#cfedff`.",
+            "example": "#cfedff"
+          },
+          "color_navbar_bg": {
+            "type": "string",
+            "description": "Navbar background color. On Collect mobile: the background of every screen's top bar; unset keeps today's colour, with no fallback to `color_primary`. Default: `#FFFFFF`.",
+            "example": "#E8F5E9"
+          },
+          "color_background": {
+            "type": "string",
+            "description": "Page and section background. Default: `#F6F6F6`.",
+            "example": "#F1F8E9"
+          },
+          "color_danger": {
+            "type": "string",
+            "description": "Destructive-action buttons (for example Delete Saved Form): background and border. Default: `#d9534f`.",
+            "example": "#B71C1C"
+          },
+          "color_text": {
+            "type": "string",
+            "description": "Primary text color. Default: `rgba(0,0,0,.87)`; in the mobile part, give it as `#RRGGBB`.",
+            "example": "#212121"
+          },
+          "color_btn_secondary": {
+            "type": "string",
+            "description": "Secondary button background. Default: `#e3e3e3`.",
+            "example": "#e3e3e3"
+          },
+          "color_table_row_hover": {
+            "type": "string",
+            "description": "Row hover background in the cases table and saved-forms lists. Not used on Collect mobile. Default: `#f5f5f5`.",
+            "example": "#E8F5E9"
+          },
+          "color_text_secondary": {
+            "type": "string",
+            "description": "Secondary/muted text color. Default: `#626262`.",
+            "example": "#626262"
+          },
+          "color_navbar_text": {
+            "type": "string",
+            "description": "Navbar text and link color. On Collect mobile: the text of every screen's top bar; it does not follow `color_text` there, so unset keeps today's colour. Default: follows `color_text` unless set here.",
+            "example": "#1B5E20"
+          }
+        },
+        "description": "Color scheme overrides applied across all Collect pages (main menu, form filling, cases, saved forms, delete pages). All fields optional; only non-null values are applied. Values must be valid CSS colors: hex, `rgb(...)`, `rgba(...)`, or a named color; in the mobile part (`mobile.theme_config`), `#RRGGBB` only, as sent (for example `#2E7D32`), since the phones parse the stored value."
+      },
+      "HelpPlaceholder": {
+        "type": "string",
+        "enum": [
+          "CLIENT_NAME"
+        ]
       },
       "ItemClass": {
         "type": "string",
@@ -6220,16 +5952,155 @@
           "FORM_WORKBOOK"
         ]
       },
-      "DatasetType": {
+      "Operator": {
         "type": "string",
         "enum": [
-          "SERVER",
-          "CLIENT",
-          "REPORT"
+          "GT",
+          "GTE",
+          "LT",
+          "LTE"
         ]
       },
-      "RoleOutput": {
+      "ProgressSummary": {
         "type": "object"
+      },
+      "OffsetPaginatedResponse": {
+        "type": "object"
+      },
+      "QualityCheckType": {
+        "type": "string",
+        "enum": [
+          "NOT_UNIQUE_KEY",
+          "NUMERIC_DATA",
+          "VAL_TOO_LOW",
+          "VAL_TOO_HIGH",
+          "VAL_IS_OUTLIER",
+          "MEAN_TOO_LOW",
+          "MEAN_TOO_HIGH",
+          "VALUE_TOO_FREQ",
+          "VALUE_TOO_INFREQ",
+          "GROUP_MEAN_DIFFERENT",
+          "GROUP_DIST_DIFFERENT"
+        ]
+      },
+      "GenericResponse": {
+        "type": "object"
+      },
+      "MenuConfig": {
+        "type": "object",
+        "properties": {
+          "show_edit_saved_form": {
+            "type": "boolean",
+            "description": "Show the \"Edit Saved Form\" button. Not used on Collect mobile, where the device settings' admin keys show or hide the standard actions. Default: `true`.",
+            "example": "true"
+          },
+          "get_blank_form_label": {
+            "type": "string",
+            "description": "Collect mobile part only; the web part rejects it. Custom label for the \"Get Blank Form\" action; its name on the phone. `null` = the app's own name. Translated through `locale_overrides.<language>.menu_config`.",
+            "example": "Get visit forms"
+          },
+          "delete_saved_form_label": {
+            "type": "string",
+            "description": "Custom label for the \"Delete Saved Form\" button. `null` = system default (i18n). On Collect mobile: the same standard action's name on the phone.",
+            "example": "Discard Survey"
+          },
+          "show_delete_saved_form": {
+            "type": "boolean",
+            "description": "Show the \"Delete Saved Form\" button. Not used on Collect mobile, where the device settings' admin keys show or hide the standard actions. Default: `true`.",
+            "example": "true"
+          },
+          "edit_saved_form_label": {
+            "type": "string",
+            "description": "Custom label for the \"Edit Saved Form\" button. `null` = system default (i18n). On Collect mobile: the same standard action's name on the phone.",
+            "example": "Continue Survey"
+          },
+          "custom_items": {
+            "type": "array",
+            "description": "Custom menu items. In `custom` layout they replace the default items; in `header_bar` layout they are appended after the defaults. On Collect mobile: the tiles the admin adds, of types `form`, `link` and `help`, in this order, after the standard home actions (`page` is web only).",
+            "items": {
+              "$ref": "#/components/schemas/CustomMenuItem"
+            }
+          },
+          "layout": {
+            "type": "string",
+            "description": "Layout mode for the main menu page: `default` (vertical buttons), `header_bar` (horizontal links in the top navbar; hides the colored header bar), or `custom` (replace default items with `custom_items`). `null` = `default`. Not used on Collect mobile: the standard actions come first in the app's fixed order, then `custom_items`, then the main page tile.",
+            "example": "default",
+            "enum": [
+              "default",
+              "header_bar",
+              "custom"
+            ]
+          },
+          "landing_form_id": {
+            "type": "string",
+            "description": "Collect mobile only. The form Collect opens on when `landing` is `form`, ignored otherwise.",
+            "example": "enumerator_orientation"
+          },
+          "show_fill_blank_form": {
+            "type": "boolean",
+            "description": "Show the \"Fill Blank Form\" button. Not used on Collect mobile, where the device settings' admin keys show or hide the standard actions. Default: `true`.",
+            "example": "true"
+          },
+          "landing": {
+            "type": "string",
+            "description": "Collect mobile only. Where Collect opens, and returns on leaving a form: `main_menu`, `cases` (the case list) or `form` (`landing_form_id`). `null` = `main_menu`.",
+            "example": "cases",
+            "enum": [
+              "main_menu",
+              "cases",
+              "form"
+            ]
+          },
+          "show_manage_cases": {
+            "type": "boolean",
+            "description": "Show the \"Manage Cases\" button (only shown if cases are enabled on the server). Not used on Collect mobile, where the device settings' admin keys show or hide the standard actions. Default: `true`.",
+            "example": "true"
+          },
+          "manage_cases_label": {
+            "type": "string",
+            "description": "Custom label for the \"Manage Cases\" button. `null` = system default (i18n). On Collect mobile: the same standard action's name on the phone.",
+            "example": "My Cases"
+          },
+          "send_finalized_form_label": {
+            "type": "string",
+            "description": "Collect mobile part only; the web part rejects it. Custom label for the \"Send Finalized Form\" action; its name on the phone. `null` = the app's own name. Translated through `locale_overrides.<language>.menu_config`.",
+            "example": "Send visits"
+          },
+          "fill_blank_form_label": {
+            "type": "string",
+            "description": "Custom label for the \"Fill Blank Form\" button. `null` = system default (i18n). On Collect mobile: the same standard action's name on the phone.",
+            "example": "Start New Survey"
+          }
+        },
+        "description": "Main menu configuration: which buttons appear on the Collect main menu page, their layout, custom labels, and optional custom items."
+      },
+      "BulkUserResponse": {
+        "type": "object"
+      },
+      "UserOutput": {
+        "type": "object"
+      },
+      "IdFormatOptions": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "description": "Prefix to be added at the beginning of the generated ID"
+          },
+          "allowCapitalLetters": {
+            "type": "boolean",
+            "description": "Whether to allow capital letters in the generated ID"
+          },
+          "suffix": {
+            "type": "string",
+            "description": "Suffix to be added at the end of the generated ID"
+          },
+          "numberOfDigits": {
+            "type": "integer",
+            "description": "Number of digits to include in the generated ID"
+          }
+        },
+        "description": "Configuration options for ID format used in auto-generation of enumerator IDs"
       },
       "EnumeratorAppearanceEntryModeDef": {
         "type": "string",
@@ -6239,96 +6110,146 @@
           "SCAN"
         ]
       },
-      "WorkflowProfileConfig": {
+      "AiBatchRequest": {
+        "required": [
+          "items"
+        ],
         "type": "object",
         "properties": {
-          "theme_config": {
-            "$ref": "#/components/schemas/ThemeConfig"
+          "items": {
+            "type": "array",
+            "description": "The per-form requests. The caller needs Can use AI features permission on every form; otherwise the whole batch is rejected.",
+            "items": {
+              "$ref": "#/components/schemas/AiBatchRequestItem"
+            }
+          }
+        },
+        "description": "A batch of AI processing requests, with one item per form. Each item specifies the transcription and translation work to perform."
+      },
+      "AiBatchRequestExistingResultPolicy": {
+        "type": "object",
+        "properties": {
+          "textTranslations": {
+            "$ref": "#/components/schemas/ResultPolicy"
           },
-          "locale_overrides": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/LocaleOverride"
-            },
-            "description": "Per-language translations of profile strings. Keys are browser-language codes (e.g. \"fr\", \"es\", \"hi\") or admin-uploaded translation-table basenames; values are partial overlays -- only non-null fields replace the top-level defaults. An override section is applied only when the corresponding base section is present in the profile."
+          "transcriptions": {
+            "$ref": "#/components/schemas/ResultPolicy"
           },
-          "form_list_config": {
-            "$ref": "#/components/schemas/FormListConfig"
-          },
-          "form_filling_config": {
-            "$ref": "#/components/schemas/FormFillingConfig"
-          },
-          "collect_entry_url": {
+          "transcriptTranslations": {
+            "$ref": "#/components/schemas/ResultPolicy"
+          }
+        },
+        "description": "Choose whether to skip or repeat processing for each kind of saved AI result."
+      },
+      "CasesManagementOptions": {
+        "type": "object",
+        "properties": {
+          "otherUserCode": {
             "type": "string",
-            "description": "Landing page when the user navigates to /collect. Either a relative path starting with '/' or an absolute https URL, which may point outside this server. Protocol-relative URLs ('//host/...') and any other scheme are rejected. Null or blank = default main menu (/collect/main.html).",
-            "example": "/collect/cases.html"
+            "description": "Require users to enter a manager override code to view or select enumerators that aren't explicitly available to their username. Leave blank to allow all usernames to view or select all enumerators."
           },
-          "menu_config": {
-            "$ref": "#/components/schemas/MenuConfig"
-          },
-          "ui_messages": {
-            "$ref": "#/components/schemas/UiMessages"
-          },
-          "open_links_in_new_tab": {
+          "showFinalizedSentWhenTree": {
             "type": "boolean",
-            "description": "Global default for whether links (form fill-out buttons, pinned forms, custom menu items) open in a new browser tab. Individual custom items can override this via their own open_in_new_tab field. Default: true.",
+            "description": "Whether to show finalized/sent cases when using tree view",
             "example": "true"
           },
-          "form_header_config": {
-            "$ref": "#/components/schemas/FormHeaderConfig"
+          "enumeratorDatasetId": {
+            "type": "string",
+            "description": "ID of the enumerator dataset used to filter the case list.",
+            "example": "enum_dataset_123"
+          },
+          "showColumnsWhenTable": {
+            "type": "array",
+            "description": "List of column names to display when using table view. Only applicable when displayMode is 'table'",
+            "example": "[\"id\", \"label\"]",
+            "items": {
+              "type": "string"
+            }
+          },
+          "displayMode": {
+            "type": "string",
+            "description": "Display mode for cases - either 'tree' or 'table' view",
+            "example": "table",
+            "enum": [
+              "tree",
+              "table"
+            ]
+          },
+          "entryMode": {
+            "$ref": "#/components/schemas/EnumeratorAppearanceEntryModeDef"
           }
         },
-        "description": "Workflow profile configuration. All sections and fields are optional; omitted sections/fields use their defaults (everything visible, no custom labels, messages, or theme)."
+        "description": "Configuration options for cases management."
       },
-      "WorkflowProfileOutput": {
+      "CustomMenuItem": {
+        "required": [
+          "type"
+        ],
         "type": "object",
         "properties": {
-          "createdAt": {
+          "phone": {
             "type": "string",
-            "description": "Creation time, ISO 8601, UTC.",
-            "readOnly": true,
-            "example": "2026-02-11T10:00:00Z"
+            "description": "Collect mobile only. The phone number a `help` item calls, ignored otherwise.",
+            "example": "+254 700 000 000"
           },
-          "name": {
-            "type": "string",
-            "description": "Unique profile name.",
-            "example": "Field Worker Profile"
+          "open_in_new_tab": {
+            "type": "boolean",
+            "description": "Per-item override for the link target behavior. When omitted (`null`), inherits the global `open_links_in_new_tab` setting; when `true` or `false`, overrides it for this item only. Not used on Collect mobile, which opens web pages in the phone's browser.",
+            "example": "false"
           },
-          "description": {
+          "icon": {
             "type": "string",
-            "description": "Optional description.",
-            "example": "Simplified interface for field data collectors"
+            "description": "FontAwesome icon class name matching `fa-<name>`. Optional. Not used on Collect mobile, whose tiles show no icons.",
+            "example": "fa-briefcase"
+          },
+          "form_id": {
+            "type": "string",
+            "description": "Form ID to link to. Required when `type` is `form`, ignored otherwise. On Collect mobile a form that is not on the phone offers Get it now.",
+            "example": "registration_v2"
           },
           "id": {
-            "type": "integer",
-            "description": "Server-assigned profile ID. Use it in /{id} URLs and when attaching the profile to roles.",
-            "readOnly": true,
-            "example": "1"
-          },
-          "config": {
-            "$ref": "#/components/schemas/WorkflowProfileConfig"
-          },
-          "version": {
-            "type": "integer",
-            "description": "Starts at 1 and is incremented by the server on every successful update. Read-only.",
-            "readOnly": true,
-            "example": "2"
-          },
-          "updatedAt": {
             "type": "string",
-            "description": "Last-update time, ISO 8601, UTC.",
-            "readOnly": true,
-            "example": "2026-02-11T10:05:00Z"
+            "description": "Stable identifier, unique within the list. Optional in general, but required to translate this item's label via `locale_overrides` (which references items by `id`, not position).",
+            "example": "my_cases"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display text for the item. On Collect mobile: the tile's text.",
+            "example": "My Cases"
+          },
+          "page": {
+            "type": "string",
+            "description": "Standard Collect page name. Required when `type` is `page`, ignored otherwise. Web only: refused on Collect mobile, where the standard pages are the home screen's standard actions.",
+            "example": "cases",
+            "enum": [
+              "cases",
+              "forms",
+              "saved"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "Item type: `form` (link to fill a form), `link` (URL), or `page` (standard Collect page). Collect mobile only: `help` (a help contact). Required on every custom item.",
+            "example": "page",
+            "enum": [
+              "form",
+              "link",
+              "page",
+              "help"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to link to. Required when `type` is `link`. Either a relative path starting with `/` or an absolute `https://` URL. Plaintext `http`, protocol-relative URLs (`//host/...`) and other schemes are rejected. Validated whenever present, whatever the type. On Collect mobile a `link` or `help` tile opens it in the phone's browser.",
+            "example": "/collect/cases.html"
+          },
+          "email": {
+            "type": "string",
+            "description": "Collect mobile only. The email address a `help` item writes to, ignored otherwise.",
+            "example": "field@example.org"
           }
         },
-        "description": "A workflow profile as returned by the API."
-      },
-      "ResultPolicy": {
-        "type": "string",
-        "enum": [
-          "SKIP",
-          "REPROCESS"
-        ]
+        "description": "A custom menu/navigation item, used by both `menu_config.custom_items` and `form_header_config.custom_items`. Only `type` is always required; `form_id`, `url` and `page` are each required for the matching type. All other fields are optional."
       },
       "AiBatchRequestFieldScope": {
         "type": "object",
@@ -6342,15 +6263,158 @@
         },
         "description": "Field-level scope, per capability."
       },
-      "DatasetOptionsModel": {
-        "type": "object"
-      },
-      "BulkUserResponse": {
-        "type": "object"
-      },
-      "RecordSearchRequest": {
+      "AiBatchRequestItem": {
+        "required": [
+          "capabilities",
+          "formId"
+        ],
         "type": "object",
-        "description": "Optional search body with \"filters\" and/or \"fields\". Dataset search: filters on dataset columns plus optional modifiedAt filters; form submissions: filters only on submission metadata fields (see Forms operation descriptions)."
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "The form id whose submissions are processed.",
+            "example": "my_survey"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/AiBatchRequestCapabilities"
+          },
+          "targetLanguage": {
+            "type": "string",
+            "description": "The target language. Required whenever the request produces any translation (translateText or translateTranscripts with audio in scope).",
+            "example": "French"
+          },
+          "fieldScope": {
+            "$ref": "#/components/schemas/AiBatchRequestFieldScope"
+          },
+          "existingResultPolicy": {
+            "$ref": "#/components/schemas/AiBatchRequestExistingResultPolicy"
+          },
+          "submissionScope": {
+            "$ref": "#/components/schemas/AiBatchRequestSubmissionScope"
+          }
+        },
+        "description": "The AI work to perform for one form, including which submissions and fields to process."
+      },
+      "AiBatchRequestSubmissionScope": {
+        "type": "object",
+        "properties": {
+          "untilMs": {
+            "type": "integer",
+            "description": "Include submissions that finished uploading before this time, in milliseconds since the Unix epoch. When both fromMs and untilMs are provided, fromMs must be before untilMs."
+          },
+          "fromMs": {
+            "type": "integer",
+            "description": "Include submissions that finished uploading at or after this time, in milliseconds since the Unix epoch."
+          },
+          "uuids": {
+            "type": "array",
+            "description": "Restrict processing to these submission instance ids. Omit (null) to process all matching submissions; an explicitly empty list processes nothing.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Submission-level scope."
+      },
+      "WorkflowProfileConfig": {
+        "type": "object",
+        "properties": {
+          "theme_config": {
+            "$ref": "#/components/schemas/ThemeConfig"
+          },
+          "locale_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LocaleOverride"
+            },
+            "description": "Per-language translations of profile strings. Keys are browser-language codes (e.g. `fr`, `es`, `hi`) or admin-uploaded translation-table basenames; values are partial overlays -- only non-null fields replace the top-level defaults. An override section is applied only when the corresponding base section is present in the profile."
+          },
+          "form_list_config": {
+            "$ref": "#/components/schemas/FormListConfig"
+          },
+          "form_filling_config": {
+            "$ref": "#/components/schemas/FormFillingConfig"
+          },
+          "collect_entry_url": {
+            "type": "string",
+            "description": "Landing page when the user navigates to `/collect`. Either a relative path starting with `/` or an absolute `https` URL, which may point outside this server. Protocol-relative URLs (`//host/...`) and any other scheme are rejected. `null` or blank = default main menu (`/collect/main.html`).",
+            "example": "/collect/cases.html"
+          },
+          "menu_config": {
+            "$ref": "#/components/schemas/MenuConfig"
+          },
+          "ui_messages": {
+            "$ref": "#/components/schemas/UiMessages"
+          },
+          "mobile": {
+            "$ref": "#/components/schemas/MobileConfig"
+          },
+          "open_links_in_new_tab": {
+            "type": "boolean",
+            "description": "Global default for whether links (form fill-out buttons, pinned forms, custom menu items) open in a new browser tab. Individual custom items can override this via their own `open_in_new_tab` field. Default: `true`.",
+            "example": "true"
+          },
+          "form_header_config": {
+            "$ref": "#/components/schemas/FormHeaderConfig"
+          }
+        },
+        "description": "Workflow profile configuration. All sections and fields are optional; omitted sections/fields use their defaults (everything visible, no custom labels, messages, or theme)."
+      },
+      "SetupConfig": {
+        "type": "object",
+        "properties": {
+          "include_cases_dataset": {
+            "type": "boolean",
+            "description": "Download the cases dataset at setup. Default: `false`.",
+            "example": "true"
+          },
+          "form_ids": {
+            "type": "array",
+            "description": "The ids of the forms downloaded at setup.",
+            "example": "[\"farm_census\",\"farm_visit\"]",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extra_instructions": {
+            "type": "string",
+            "description": "Instructions shown to the user after setup. `null` = none.",
+            "example": "Open the orientation form first."
+          }
+        },
+        "description": "What a phone gets at setup besides its settings."
+      },
+      "BulkUserDeletionResponse": {
+        "type": "object"
+      },
+      "WorkflowProfileInput": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string",
+            "description": "Profile name. Trimmed; must be non-blank, at most 255 characters, and unique across the server.",
+            "example": "Field Worker Profile"
+          },
+          "description": {
+            "maxLength": 4096,
+            "type": "string",
+            "description": "Optional description. Trimmed; at most 4096 characters.",
+            "example": "Simplified interface for field data collectors"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "description": "On update, optional: the version of the profile this change was based on, the version returned when it was read. If the stored profile has moved on since, the update is refused with 409, so it cannot silently overwrite someone else's newer changes. When omitted, the update applies whatever the stored version is. Ignored on create. A separate field from the version in the response, which is ignored on input, so a request body saved from an earlier read keeps working.",
+            "example": "3"
+          },
+          "config": {
+            "$ref": "#/components/schemas/WorkflowProfileConfig"
+          }
+        },
+        "description": "Request body for creating or updating a workflow profile."
       },
       "UserInput": {
         "required": [
@@ -6389,50 +6453,323 @@
         },
         "description": "A user in a create or bulk-edit request. This one schema serves POST /api/v2/users, the bulk create endpoints, and the bulk edit endpoints, so only username is required on every one of them. On the create paths roleId is required as well, and password/confirmPassword follow passwordOption; on the bulk edit paths supply only the fields you want to change, with at least one of password or roleId present. Each operation's description states its own rules."
       },
-      "Dataset": {
-        "type": "object"
-      },
-      "AiBatchRequest": {
-        "required": [
-          "items"
-        ],
+      "MobileConfig": {
         "type": "object",
         "properties": {
-          "items": {
+          "theme_config": {
+            "$ref": "#/components/schemas/ThemeConfig"
+          },
+          "locale_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LocaleOverride"
+            },
+            "description": "Per-language translations of the mobile part's strings, keyed by language code, with the web part's shape."
+          },
+          "form_filling_config": {
+            "$ref": "#/components/schemas/FormFillingConfig"
+          },
+          "device_settings": {
+            "$ref": "#/components/schemas/DeviceSettings"
+          },
+          "menu_config": {
+            "$ref": "#/components/schemas/MenuConfig"
+          },
+          "ui_messages": {
+            "$ref": "#/components/schemas/UiMessages"
+          },
+          "setup": {
+            "$ref": "#/components/schemas/SetupConfig"
+          },
+          "form_header_config": {
+            "$ref": "#/components/schemas/FormHeaderConfig"
+          }
+        },
+        "description": "The mobile part of a workflow profile, for Collect on Android and iOS. Its sections have the same shapes as the web part's and their own values; a section left out (`null`) means Collect's defaults."
+      },
+      "FormHeaderConfigLabels": {
+        "type": "object",
+        "properties": {
+          "save_form_label": {
+            "type": "string",
+            "description": "Translated label for the \"Save\" button. `null` = fall through to the base config.",
+            "example": "Enregistrer"
+          },
+          "pinned_forms_label": {
+            "type": "string",
+            "description": "Translated label for the \"Forms\" (pinned forms) menu entry. `null` = fall through to the base config.",
+            "example": "Formulaires rapides"
+          },
+          "home_label": {
+            "type": "string",
+            "description": "Translated label for the \"Home\" / \"Main page\" link. `null` = fall through to the base config.",
+            "example": "Tableau de bord"
+          },
+          "custom_items": {
             "type": "array",
-            "description": "The per-form requests. The caller needs Can use AI features permission on every form; otherwise the whole batch is rejected.",
+            "description": "Per-item label translations, matched by the stable `id` of the corresponding item in the base `form_header_config.custom_items`.",
             "items": {
-              "$ref": "#/components/schemas/AiBatchRequestItem"
+              "$ref": "#/components/schemas/CustomItemLabelOverride"
             }
           }
         },
-        "description": "A batch of AI processing requests, with one item per form. Each item specifies the transcription and translation work to perform."
+        "description": "Label-only subset of `form_header_config` used inside `locale_overrides`: translated header/drawer labels and custom item labels. All fields are optional; omitted fields keep their defaults."
       },
-      "UiMessages": {
+      "DataLinkType": {
+        "type": "string",
+        "enum": [
+          "INCOMING",
+          "OUTGOING"
+        ]
+      },
+      "DataLinkModel": {
+        "type": "object"
+      },
+      "AiBatchRequestFieldSelection": {
         "type": "object",
         "properties": {
-          "empty_cases_message": {
-            "type": "string",
-            "description": "Custom message shown when there are no cases to display (on cases pages). Null = system default.",
-            "example": "No households assigned. Please check with your supervisor."
+          "mode": {
+            "$ref": "#/components/schemas/FieldMode"
           },
-          "empty_forms_message": {
-            "type": "string",
-            "description": "Custom message shown when there are no saved forms to display (on instances pages). Null = system default.",
-            "example": "No forms are available for you right now."
-          },
-          "main_menu_message": {
-            "type": "string",
-            "description": "Intro/landing message displayed at the top of the main menu page, below the logo and subtitle. Plain text.",
-            "example": "Welcome! Please select a form below to begin."
-          },
-          "main_menu_subtitle": {
-            "type": "string",
-            "description": "Custom subtitle for the main menu page. Replaces the default \"Secure, high-quality data collection\" text.",
-            "example": "Field Data Collection Portal"
+          "fields": {
+            "type": "array",
+            "description": "Required when mode is SPECIFIC: a nonempty list of eligible field names. Ignored for ALL and NONE.",
+            "items": {
+              "type": "string"
+            }
           }
         },
-        "description": "Custom UI messages: empty-state messages and main menu landing text. All fields are optional; null fields use the system defaults."
+        "description": "A capability's field selection."
+      },
+      "DeviceSettings": {
+        "type": "object",
+        "properties": {
+          "base64_encrypted_settings": {
+            "type": "string",
+            "description": "Only in the profile a phone downloads: the settings encrypted for the phone's role, base64-encoded, as the setup bundle carries them. Never stored in the profile, never shown or accepted by the profile API."
+          },
+          "device_id": {
+            "type": "string",
+            "description": "The id of the phone that sent the settings.",
+            "example": "collect:0123456789abcdef"
+          },
+          "username": {
+            "type": "string",
+            "description": "The user who sent the settings.",
+            "example": "supervisor1"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "In milliseconds since the epoch. In the stored profile and the profile API: when the server received the settings. In the profile a phone downloads: when they were last deployed.",
+            "example": "1762171200000"
+          }
+        },
+        "description": "Who sent the profile's Collect settings, from which phone and when. The settings themselves are never shown."
+      },
+      "WorkflowProfileOutput": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "Creation time, ISO 8601, UTC.",
+            "readOnly": true,
+            "example": "2026-02-11T10:00:00Z"
+          },
+          "editable": {
+            "type": "boolean",
+            "description": "Whether the caller may change this profile. False when a role using it is above the caller's own role, so they cannot manage it: the profile is then read-only to them, and they may copy it instead.",
+            "readOnly": true,
+            "example": "true"
+          },
+          "name": {
+            "type": "string",
+            "description": "Unique profile name.",
+            "example": "Field Worker Profile"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description.",
+            "example": "Simplified interface for field data collectors"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Server-assigned profile ID. Use it in /{id} URLs and when attaching the profile to roles.",
+            "readOnly": true,
+            "example": "1"
+          },
+          "config": {
+            "$ref": "#/components/schemas/WorkflowProfileConfig"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Starts at 1 and is incremented by the server on every successful update and on every deploy of device settings into the profile; attaching or detaching a role does not change it. Read-only.",
+            "readOnly": true,
+            "example": "2"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last-update time, ISO 8601, UTC.",
+            "readOnly": true,
+            "example": "2026-02-11T10:05:00Z"
+          }
+        },
+        "description": "A workflow profile as returned by the API."
+      },
+      "DatasetRecordFieldMap": {
+        "type": "object",
+        "description": "Object whose keys are dataset field names and values are the corresponding string values for one record."
+      },
+      "UserUpdateInput": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "New password. Optional; when present, confirmPassword is required and must match. Must satisfy the server's password requirements.",
+            "example": "N3w-Str0ng-Passw0rd"
+          },
+          "roleId": {
+            "type": "string",
+            "description": "New role. Optional; when present it must be an existing role and no higher than the calling user's own role.",
+            "example": "enumerator"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "description": "Repeat of the new password. Required when password is present, ignored otherwise.",
+            "example": "N3w-Str0ng-Passw0rd"
+          }
+        },
+        "description": "Request body for updating a user. Every field is individually optional, but at least one of password or roleId must be present — an otherwise empty body is rejected with 400."
+      },
+      "CustomItemLabelOverride": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The `id` of the custom item in the base config this translation applies to. Must match an existing item `id`.",
+            "example": "my_cases"
+          },
+          "label": {
+            "type": "string",
+            "description": "The translated display text for the item.",
+            "example": "Mes cas"
+          }
+        },
+        "description": "Translated label for one custom item, referenced by the item's stable `id` in the base config's `custom_items` list. Only the label can be translated; the item structure stays the same."
+      },
+      "RemoteErrorResponse": {
+        "type": "object"
+      },
+      "FormListConfig": {
+        "type": "object",
+        "properties": {
+          "show_metadata": {
+            "type": "boolean",
+            "description": "Show form metadata (form ID, version) alongside form titles. Default: `true`.",
+            "example": "true"
+          }
+        },
+        "description": "Form list display options for the Manage Cases and form listing pages. All fields are optional; omitted fields keep their defaults."
+      },
+      "DatasetUploadMode": {
+        "type": "string",
+        "enum": [
+          "append",
+          "merge",
+          "clear"
+        ]
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ]
+      },
+      "FieldMode": {
+        "type": "string",
+        "enum": [
+          "ALL",
+          "NONE",
+          "SPECIFIC"
+        ]
+      },
+      "DatasetSummary": {
+        "type": "object"
+      },
+      "DatasetType": {
+        "type": "string",
+        "enum": [
+          "SERVER",
+          "CLIENT",
+          "REPORT"
+        ]
+      },
+      "LocaleOverride": {
+        "type": "object",
+        "properties": {
+          "ui_messages": {
+            "$ref": "#/components/schemas/UiMessages"
+          },
+          "menu_config": {
+            "$ref": "#/components/schemas/MenuConfigLabels"
+          },
+          "form_header_config": {
+            "$ref": "#/components/schemas/FormHeaderConfigLabels"
+          }
+        },
+        "description": "Per-language partial overlay of translatable profile strings. Only non-null fields replace the top-level defaults; each section is applied only when present in the base config."
+      },
+      "FormFillingOverride": {
+        "type": "object",
+        "properties": {
+          "skip_welcome_page": {
+            "type": "boolean",
+            "description": "Override the global `skip_welcome_page` for this form. On Collect mobile the form opens on its first question. `null` = inherit.",
+            "example": "true"
+          },
+          "hide_finalize_checkbox": {
+            "type": "boolean",
+            "description": "Override the global `hide_finalize_checkbox` for this form. On Collect mobile it combines with the device settings as the global field does: the checkbox shows only if neither hides it; when only the device settings hide it, the phone's own default applies. `null` = inherit.",
+            "example": "true"
+          },
+          "auto_finalize": {
+            "type": "boolean",
+            "description": "Collect mobile part only; the web part rejects it. Override the global `auto_finalize` for this form. `null` = inherit.",
+            "example": "true"
+          },
+          "hide_instance_name": {
+            "type": "boolean",
+            "description": "Override the global `hide_instance_name` for this form. On Collect mobile it combines with the device settings as the global field does: the input shows only if neither hides it. `null` = inherit.",
+            "example": "true"
+          },
+          "pinned_forms": {
+            "type": "array",
+            "description": "Override the global `pinned_forms` while this form is being filled. `null` (or omitted) inherits the global list; an empty list explicitly shows no pinned forms for this form. On Collect mobile: the Quick forms entry of this form's menu.",
+            "example": "[\"follow_up_v3\"]",
+            "items": {
+              "type": "string"
+            }
+          },
+          "post_submit_form_id": {
+            "type": "string",
+            "description": "Override the global `post_submit_form_id` for this form. Must be a valid SurveyCTO form ID. On Collect mobile the phone opens that form, offering Get it now if it is not on the phone. `null` = inherit.",
+            "example": "follow_up_v3"
+          },
+          "post_submit_url": {
+            "type": "string",
+            "description": "Override the global `post_submit_url` for this form. Either a relative path starting with `/` or an absolute `https` URL, which may point outside this server. On Collect mobile it opens in the phone's browser. `null` = inherit.",
+            "example": "/collect/cases.html"
+          },
+          "auto_send": {
+            "type": "boolean",
+            "description": "Override the global `auto_send` for this form. Web only; phones ignore it. `null` = inherit.",
+            "example": "true"
+          }
+        },
+        "description": "Per-form override of `form_filling_config` settings. All fields are nullable: `null` (or omitted) means \"inherit the global default\"."
       }
     },
     "securitySchemes": {

@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import {
   buildOpenapi,
   capture,
   contentHash,
+  decodeSpecBytes,
   mergeOpenapi,
   detect,
   parseSpec,
@@ -226,4 +228,9 @@ test('mergeOpenapi adds a further vendor document and refuses conflicting redefi
   assert.throws(() => mergeOpenapi(base, clash, 'x.yaml'), /components\.schemas\.Err is already defined differently/);
   const opClash: any = { paths: { '/v3/lists': { get: { operationId: 'other', responses: {} } } } };
   assert.throws(() => mergeOpenapi(base, opClash, 'x.yaml'), /GET \/v3\/lists is already defined differently/);
+});
+
+test('a gzip-compressed spec file is gunzipped before it is parsed and hashed', () => {
+  assert.equal(decodeSpecBytes(gzipSync(Buffer.from(OPENAPI_31))), OPENAPI_31);
+  assert.equal(decodeSpecBytes(Buffer.from(OPENAPI_31)), OPENAPI_31, 'plain bytes pass through');
 });

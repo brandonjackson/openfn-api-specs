@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude/BetaCmekControlEnabled",
+  "title": "CmekControlEnabled",
+  "x-openfn-adaptor": "claude",
+  "x-source": {
+    "openapi": "#/components/schemas/BetaCmekControlEnabled",
+    "capturedAt": "2026-12-09"
+  },
+  "properties": {
+    "external_key_ids": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object",
+      "title": "External Key Ids",
+      "description": "The ID of the External Key configured for each region (`ekey_...`), keyed by region code. A region with no key is left out.",
+      "examples": [
+        {
+          "us": "ekey_01SDCCSbTxrXDpWc1phhtcfK"
+        }
+      ]
+    },
+    "retired_keys": {
+      "items": {
+        "$ref": "BetaRetiredKey.json"
+      },
+      "type": "array",
+      "title": "Retired Keys",
+      "description": "Keys that a region has retired, earliest `expires_at` first."
+    },
+    "status": {
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "BetaCmekRegionNotConfigured.json"
+          },
+          {
+            "$ref": "BetaCmekRegionPending.json"
+          },
+          {
+            "$ref": "BetaCmekRegionActive.json"
+          },
+          {
+            "$ref": "BetaCmekRegionFailed.json"
+          },
+          {
+            "$ref": "BetaCmekRegionSuspended.json"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "active": "#/components/schemas/BetaCmekRegionActive",
+            "failed": "#/components/schemas/BetaCmekRegionFailed",
+            "not_configured": "#/components/schemas/BetaCmekRegionNotConfigured",
+            "pending": "#/components/schemas/BetaCmekRegionPending",
+            "suspended": "#/components/schemas/BetaCmekRegionSuspended"
+          }
+        }
+      },
+      "type": "object",
+      "title": "Status",
+      "description": "Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions."
+    },
+    "type": {
+      "type": "string",
+      "const": "enabled",
+      "title": "Type",
+      "default": "enabled"
+    }
+  },
+  "type": "object",
+  "required": [
+    "external_key_ids",
+    "retired_keys",
+    "status",
+    "type"
+  ],
+  "description": "The control is on and has a key for at least one region."
+}
