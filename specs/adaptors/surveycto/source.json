@@ -16,38 +16,46 @@
     "https://cdn.jsdelivr.net/npm/@openfn/language-surveycto/dist/index.cjs",
     "https://github.com/OpenFn/adaptors/tree/main/packages/surveycto"
   ],
-  "capturedAt": "2026-11-21",
-  "notes": "Dobility's SurveyCTO developer portal (developer.surveycto.com) is a VitePress site whose per-endpoint reference pages are rendered client-side from two vendor-published OpenAPI 3.0.1 documents at /specs/api-v1.json and /specs/api-v2.json (found by noticing the sidebar's exact method+title listing smelled like a generated-from-spec doc site, then guessing the conventional /specs/<page>.json path off the page's own slug -- confirmed live, not a lead). Previously this adaptor's spec was hand-authored, docs-only, and explicitly scoped to \"the endpoints the adaptor actually calls\" (9 ops); reading the adaptor's compiled source shows it has a real generic builder (http.get/post/request/_delete, reaching any relative path), so per AGENTS.md that narrow scope was the disallowed anti-pattern, not a legitimate design choice. api-v2.json (46 ops / 72 schemas as of 2026-11-21, incl. the AI batch endpoints, the current API: datasets, dataset records, form submissions, users, roles, teams, groups, workflow profiles) is committed verbatim as upstream.json. api-v1.json (6 ops, legacy form-export endpoints: long/wide/per-repeat-group CSV, file URL listing, CSV linebreak settings -- none of which api-v2 exposes) is committed verbatim as upstream-v1.json (sha256:8bad59ec2cc94d696d37603afb60fc6b9f0073f9d11f3b1322a00d7bf686835c); its 6 exclusive paths are merged into the served openapi.json alongside v2's 25, and its schemas are a strict subset of v2's under identical names (verified field-for-field equal before merging, so no renaming was needed). Both versions are genuinely reachable: the adaptor's buildUrl reads apiVersion from the credential (default 'v1') and inserts it into every request path, so which document applies depends on how a given credential is configured, not on anything the adaptor hardcodes. Verified against ast.json/adaptor source: fetchSubmissions builds forms/data/(wide/<format>|csv)/<formId>, matching both the v1 and v2 forms endpoints; list/upsertDataset/upsertRecord/uploadCsvRecords build /datasets(...) paths that only exist in v2. Server URL is the vendor's own placeholder (https://your-server.surveycto.com); the adaptor's real host is servername.surveycto.com, servername coming from the credential. Known imprecision in the upstream document, found via openfn-mocker conformance testing: v1's wide-JSON download (formJsonWideDataHandlerV1) types its response as a bare string, while v2's equivalent operation (formJsonHandlerV2) documents the same conceptual export as \"the submissions as a JSON array in wide format\" (type: array) -- the vendor's own v1 doc-generation was simply less precise than v2's for this response. The mock returns a real array (matching v2's explicit description and how wide-JSON exports are actually consumed), not a JSON-encoded string, and test:conformance flags that one divergence against v1's literal (mis-)typed schema; left as-is per the verbatim-upstream rule rather than edited away. 2026-11-21: both documents re-fetched (both had drifted) and the merge redone mechanically (v2 converted, then v1's exclusive paths appended; v1's schemas re-verified equal to v2's); +3 operations (POST /api/v2/ai/batch, GET/DELETE /api/v2/ai/batch/{runId}).",
+  "capturedAt": "2026-12-09",
+  "notes": "Dobility's SurveyCTO developer portal (developer.surveycto.com) is a VitePress site whose per-endpoint reference pages are rendered client-side from two vendor-published OpenAPI 3.0.1 documents at /specs/api-v1.json and /specs/api-v2.json (found by noticing the sidebar's exact method+title listing smelled like a generated-from-spec doc site, then guessing the conventional /specs/<page>.json path off the page's own slug -- confirmed live, not a lead). Previously this adaptor's spec was hand-authored, docs-only, and explicitly scoped to \"the endpoints the adaptor actually calls\" (9 ops); reading the adaptor's compiled source shows it has a real generic builder (http.get/post/request/_delete, reaching any relative path), so per AGENTS.md that narrow scope was the disallowed anti-pattern, not a legitimate design choice. api-v2.json (46 ops / 72 schemas as of 2026-11-21, incl. the AI batch endpoints, the current API: datasets, dataset records, form submissions, users, roles, teams, groups, workflow profiles) is committed verbatim as upstream.json. api-v1.json (6 ops, legacy form-export endpoints: long/wide/per-repeat-group CSV, file URL listing, CSV linebreak settings -- none of which api-v2 exposes) is committed verbatim as upstream-v1.json; its 6 exclusive paths are merged into the served openapi.json alongside v2's 25, and its schemas are a strict subset of v2's under identical names (verified field-for-field equal before merging, so no renaming was needed). Both versions are genuinely reachable: the adaptor's buildUrl reads apiVersion from the credential (default 'v1') and inserts it into every request path, so which document applies depends on how a given credential is configured, not on anything the adaptor hardcodes. Verified against ast.json/adaptor source: fetchSubmissions builds forms/data/(wide/<format>|csv)/<formId>, matching both the v1 and v2 forms endpoints; list/upsertDataset/upsertRecord/uploadCsvRecords build /datasets(...) paths that only exist in v2. Server URL is the vendor's own placeholder (https://your-server.surveycto.com); the adaptor's real host is servername.surveycto.com, servername coming from the credential. Known imprecision in the upstream document, found via openfn-mocker conformance testing: v1's wide-JSON download (formJsonWideDataHandlerV1) types its response as a bare string, while v2's equivalent operation (formJsonHandlerV2) documents the same conceptual export as \"the submissions as a JSON array in wide format\" (type: array) -- the vendor's own v1 doc-generation was simply less precise than v2's for this response. The mock returns a real array (matching v2's explicit description and how wide-JSON exports are actually consumed), not a JSON-encoded string, and test:conformance flags that one divergence against v1's literal (mis-)typed schema; left as-is per the verbatim-upstream rule rather than edited away. 2026-11-21: both documents re-fetched (both had drifted) and the merge redone mechanically (v2 converted, then v1's exclusive paths appended; v1's schemas re-verified equal to v2's); +3 operations (POST /api/v2/ai/batch, GET/DELETE /api/v2/ai/batch/{runId}). 2026-12-09: both documents had drifted again (api-v2: 72 -> 75 schemas, SetupConfig/MobileConfig/DeviceSettings for the mobile section of workflow profiles; cursor pagination of dataset records re-described as an opaque nextCursor token; workflow-profile 403s re-worded and a 409 added to its writes; no operation added or removed, still 46 + 7 = 53). The hand merge is retired: api-v1.json is now an upstream part (upstream.parts[0], hash-locked), so `pnpm specs convert surveycto [--url=...]` re-derives the merge mechanically and mergeOpenapi fails if v1 ever redefines a v2 path or schema differently. Verified first on the previous upstreams that the parts merge reproduces the old hand-merged openapi.json exactly in paths and components; the only differences are info.title/info.description, which the hand merge had rewritten ('SurveyCTO Server API (v1 + v2)') and are now the vendor's own v2 values, and tag order.",
   "upstream": {
     "specUrl": "https://developer.surveycto.com/specs/api-v2.json",
     "format": "openapi-3.0",
-    "contentHash": "sha256:be123600083d080281bfbe47af74cfb4744a4491805c338d08bc32096dda1ed4",
-    "fetchedAt": "2026-11-21",
-    "note": "Primary/current document. api-v1.json (the legacy addendum) is committed separately as upstream-v1.json; see notes for its hash."
+    "contentHash": "sha256:fcc56549f15b7cc68b02fc3243ed85589055ed7dbdbb69a210d81c4228672967",
+    "fetchedAt": "2026-12-09",
+    "parts": [
+      {
+        "file": "upstream-v1.json",
+        "specUrl": "https://developer.surveycto.com/specs/api-v1.json",
+        "format": "openapi-3.0",
+        "contentHash": "sha256:deec94974b5694df550e3fc246ca1d8865fbea0fd31ce9f7771f16240acf6272",
+        "fetchedAt": "2026-12-09"
+      }
+    ],
+    "note": "Primary/current document. api-v1.json (the legacy addendum) is committed verbatim as upstream-v1.json and hash-locked under upstream.parts; `pnpm specs convert surveycto` merges it into openapi.json on every derivation."
   },
   "attempts": [
-    {
-      "kind": "openapi",
-      "url": "https://developer.surveycto.com/specs/api-v2.json",
-      "result": "used",
-      "note": "found by guessing the VitePress site's own /specs/<page>.json convention off its sidebar slug, then confirming live; not linked from the rendered docs page itself"
-    },
-    {
-      "kind": "openapi",
-      "url": "https://developer.surveycto.com/specs/api-v1.json",
-      "result": "used",
-      "note": "same discovery path; the legacy version, additive to api-v2"
-    },
     {
       "kind": "postman",
       "url": "https://api.apis.guru/v2/list.json",
       "result": "not-found",
       "note": "no surveycto/dobility entry"
+    },
+    {
+      "kind": "openapi",
+      "url": "https://developer.surveycto.com/specs/api-v1.json",
+      "result": "used",
+      "note": "same discovery path; the legacy version, additive to api-v2. Recorded as upstream part `v1` since 2026-12-09."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://developer.surveycto.com/specs/api-v2.json",
+      "result": "used"
     }
   ],
   "verifiedAgainst": [
     "ast.json",
     "adaptor-source"
   ],
-  "lastCheckedAt": "2026-11-21"
+  "lastCheckedAt": "2026-12-09"
 }

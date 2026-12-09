@@ -5,28 +5,33 @@
   "x-openfn-adaptor": "surveycto",
   "x-source": {
     "openapi": "#/components/schemas/FormFillingConfig",
-    "capturedAt": "2026-11-21"
+    "capturedAt": "2026-12-09"
   },
   "type": "object",
   "properties": {
     "skip_welcome_page": {
       "type": "boolean",
-      "description": "Skip the form's \"Welcome\" screen and land directly on the first question. Default: false.",
+      "description": "Skip the form's \"Welcome\" screen and land directly on the first question. On Collect mobile the form opens on its first question too. Default: `false`.",
       "example": "false"
     },
     "hide_finalize_checkbox": {
       "type": "boolean",
-      "description": "Hide the \"Mark form as finalized\" checkbox; the form always submits as finalized. Default: false.",
+      "description": "Hide the \"Mark form as finalized\" checkbox; the form always submits as finalized. On Collect mobile it combines with the device settings: the checkbox shows only if neither hides it, so `false` never shows it when the device settings hide it; when only the device settings hide it, the phone's own default applies. Default: `false`.",
       "example": "false"
+    },
+    "auto_finalize": {
+      "type": "boolean",
+      "description": "Collect mobile part only; the web part rejects it. Skips the end screen and saves the form as finalized under its default name; never sends, the phone's sending settings decide. `null` = today's end screen.",
+      "example": "true"
     },
     "hide_instance_name": {
       "type": "boolean",
-      "description": "Hide the \"Name this form\" text input on the save-and-exit screen; the auto-generated instance name is used. Default: false.",
+      "description": "Hide the \"Name this form\" text input on the save-and-exit screen; the auto-generated instance name is used. On Collect mobile it combines with the device settings: the input shows only if neither hides it, so `false` never shows it when the device settings hide it. Default: `false`.",
       "example": "false"
     },
     "pinned_forms": {
       "type": "array",
-      "description": "Form IDs to pin for quick access from the form-filling header/drawer. Pinned forms appear in a dedicated \"Forms\" menu item and modal while a form is being filled out. The form currently being filled is always excluded from its own pinned-forms menu. Can be overridden per form via form_overrides. Default: empty (no pinned forms).",
+      "description": "Form IDs to pin for quick access from the form-filling header/drawer. Pinned forms appear in a dedicated \"Forms\" menu item and modal while a form is being filled out. The form currently being filled is always excluded from its own pinned-forms menu. Can be overridden per form via `form_overrides`. On Collect mobile: the Quick forms entry of the form's menu; opening one saves the current form as a draft and returns to it afterwards. Default: empty (no pinned forms).",
       "example": "[\"registration_v2\",\"follow_up_v3\"]",
       "items": {
         "type": "string"
@@ -34,12 +39,12 @@
     },
     "post_submit_form_id": {
       "type": "string",
-      "description": "Form ID to navigate to after submission (the client navigates to /collect/{form_id}); the thank-you screen is skipped. Must be a valid SurveyCTO form ID.",
+      "description": "Form ID to navigate to after submission (the client navigates to `/collect/{form_id}`); the thank-you screen is skipped. Must be a valid SurveyCTO form ID. On Collect mobile the phone opens that form, offering Get it now if it is not on the phone.",
       "example": "follow_up_v3"
     },
     "post_submit_url": {
       "type": "string",
-      "description": "Where to navigate after submission: either a relative path starting with '/' or an absolute https URL, which may point outside this server. Protocol-relative URLs ('//host/...') and any other scheme are rejected. Used only when post_submit_form_id is not set.",
+      "description": "Where to navigate after submission: either a relative path starting with `/` or an absolute `https` URL, which may point outside this server. Protocol-relative URLs (`//host/...`) and any other scheme are rejected. Used only when `post_submit_form_id` is not set. On Collect mobile it opens in the phone's browser.",
       "example": "/collect/cases.html"
     },
     "form_overrides": {
@@ -47,13 +52,13 @@
       "additionalProperties": {
         "$ref": "FormFillingOverride.json"
       },
-      "description": "Per-form overrides. Keys are form IDs; values may override any of the global settings for that form. Fields left out (or null) inherit the global value."
+      "description": "Per-form overrides. Keys are form IDs; values may override any of the global settings for that form. Fields left out (or `null`) inherit the global value."
     },
     "auto_send": {
       "type": "boolean",
-      "description": "Completely skip the save-and-exit screen: the form auto-submits as finalized with the auto-generated instance name. When true, hide_instance_name and hide_finalize_checkbox are irrelevant. Default: false.",
+      "description": "Web only; phones ignore it (their field is `auto_finalize`). Completely skip the save-and-exit screen: the form auto-submits as finalized with the auto-generated instance name. When `true`, `hide_instance_name` and `hide_finalize_checkbox` are irrelevant. Default: `false`.",
       "example": "false"
     }
   },
-  "description": "Form-filling behavior: welcome screen, submission flow, save-and-exit screen, and post-submission navigation. Settings apply globally; per-form overrides can be specified via form_overrides. All fields are optional; omitted fields keep their defaults."
+  "description": "Form-filling behavior: welcome screen, submission flow, save-and-exit screen, and post-submission navigation. Settings apply globally; per-form overrides can be specified via `form_overrides`. All fields are optional; omitted fields keep their defaults."
 }

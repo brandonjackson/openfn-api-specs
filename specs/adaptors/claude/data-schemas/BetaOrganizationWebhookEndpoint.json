@@ -5,14 +5,15 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaOrganizationWebhookEndpoint",
-    "capturedAt": "2026-11-21"
+    "capturedAt": "2026-12-09"
   },
   "properties": {
     "created_at": {
       "type": "string",
       "format": "date-time",
       "title": "Created At",
-      "description": "When the endpoint was created, in RFC 3339 format."
+      "description": "When the endpoint was created, in RFC 3339 format.",
+      "x-stainless-terraform-field-type": "computed"
     },
     "description": {
       "type": "string",
@@ -22,7 +23,8 @@
     "disabled_reason": {
       "type": "string",
       "title": "Disabled Reason",
-      "description": "Why Anthropic disabled the endpoint automatically. An empty string when the endpoint is enabled, or when you disabled it."
+      "description": "Why Anthropic disabled the endpoint automatically. An empty string when the endpoint is enabled, or when you disabled it.",
+      "x-stainless-terraform-field-type": "volatile"
     },
     "enabled_events": {
       "items": {
@@ -30,6 +32,8 @@
         "enum": [
           "external_key.failed",
           "external_key.recovered",
+          "external_storage.failed",
+          "external_storage.recovered",
           "user_profile.enforcement_action_opened",
           "user_profile.enforcement_action_resolved",
           "user_profile.program_status_updated"
@@ -37,7 +41,9 @@
       },
       "type": "array",
       "title": "Enabled Events",
-      "description": "The event types delivered to the endpoint."
+      "description": "The event types delivered to the endpoint.",
+      "x-stainless-collection-type": "set",
+      "x-stainless-terraform-field-type": "required"
     },
     "id": {
       "type": "string",
@@ -51,18 +57,24 @@
     },
     "state": {
       "$ref": "BetaOrganizationWebhookEndpointState.json",
-      "description": "Whether deliveries are sent to the endpoint."
+      "description": "Whether deliveries are sent to the endpoint.",
+      "x-stainless-description": {
+        "terraform": "Whether deliveries are sent to the endpoint.\n\nTerraform does not change `state`. To disable an endpoint, or to enable it again after the API disables it (`disabled_reason` says why), use the API."
+      },
+      "x-stainless-terraform-field-type": "volatile"
     },
     "updated_at": {
       "type": "string",
       "format": "date-time",
       "title": "Updated At",
-      "description": "When the endpoint was last changed, in RFC 3339 format."
+      "description": "When the endpoint was last changed, in RFC 3339 format.",
+      "x-stainless-terraform-field-type": "volatile"
     },
     "url": {
       "type": "string",
       "title": "Url",
-      "description": "The HTTPS URL that deliveries are sent to."
+      "description": "The HTTPS URL that deliveries are sent to.",
+      "x-stainless-sensitive": true
     }
   },
   "type": "object",
@@ -77,5 +89,8 @@
     "updated_at",
     "url"
   ],
-  "description": "A webhook endpoint that belongs to the organization rather than to one of\nits workspaces."
+  "description": "A webhook endpoint that belongs to the organization rather than to one of\nits workspaces.",
+  "x-stainless-description": {
+    "terraform": "A webhook endpoint that belongs to the organization rather than to one of its workspaces: an HTTPS URL that receives a signed request for each event it subscribes to.\n\nIt needs an organization-level credential. The API returns a 404 if Anthropic has not enabled the feature for your organization, or if the `org:admin` token is tied to a workspace other than the default one.\n\nThe signing secret is not an attribute, so Terraform does not store it. After the endpoint is created, regenerate the secret with the API (`POST /v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret`, with the resource's `id`) and store the value it returns. Deliveries can start as soon as the endpoint is created, so the receiver cannot verify them until the secret is regenerated and stored. A replacement creates a new endpoint with a new secret, so regenerate the secret again after one."
+  }
 }

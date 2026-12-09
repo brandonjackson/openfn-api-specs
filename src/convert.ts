@@ -24,6 +24,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { discoveryToOpenApi } from './discovery.js';
 import { smithyToOpenApi } from './smithy.js';
 import { swaggerToOpenApi } from './swagger.js';
@@ -243,6 +244,17 @@ export interface CaptureResult extends BuildResult {
 }
 
 /**
+ * The text of a fetched spec. A vendor that only ships its spec gzip-compressed
+ * as a file (Anthropic's `scripts/mock-spec.json.gz`, which is a gzip body, not
+ * a `content-encoding`) is gunzipped here, so the committed upstream and its
+ * `contentHash` are of the decompressed document: `curl | gunzip | sha256sum`.
+ */
+export function decodeSpecBytes(bytes: Uint8Array): string {
+  const gzipped = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+  return (gzipped ? gunzipSync(bytes) : Buffer.from(bytes)).toString('utf8');
+}
+
+/**
  * Fetch (or accept) an upstream spec, commit it verbatim, and write the derived
  * `openapi.json`. Returns everything source.json needs to record the capture.
  */
@@ -251,7 +263,7 @@ export async function capture(opts: CaptureOptions): Promise<CaptureResult> {
   if (text === undefined) {
     const res = await fetch(opts.specUrl, { headers: { accept: 'application/json, application/yaml, text/yaml, */*' } });
     if (!res.ok) throw new Error(`Fetch failed: ${res.status} ${res.statusText} — ${opts.specUrl}`);
-    text = await res.text();
+    text = decodeSpecBytes(new Uint8Array(await res.arrayBuffer()));
   }
 
   const { doc, ext } = await parseSpec(text);

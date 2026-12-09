@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude/BetaStorageControlEnabled",
+  "title": "StorageControlEnabled",
+  "x-openfn-adaptor": "claude",
+  "x-source": {
+    "openapi": "#/components/schemas/BetaStorageControlEnabled",
+    "capturedAt": "2026-12-09"
+  },
+  "properties": {
+    "buckets": {
+      "additionalProperties": {
+        "$ref": "BetaStorageBucket.json"
+      },
+      "type": "object",
+      "title": "Buckets",
+      "description": "The bucket configured for each region, keyed by region code. A region with no bucket is left out."
+    },
+    "retired_buckets": {
+      "items": {
+        "$ref": "BetaRetiredBucket.json"
+      },
+      "type": "array",
+      "title": "Retired Buckets",
+      "description": "Buckets that a region has retired, earliest `expires_at` first."
+    },
+    "status": {
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "BetaStorageRegionNotConfigured.json"
+          },
+          {
+            "$ref": "BetaStorageRegionPending.json"
+          },
+          {
+            "$ref": "BetaStorageRegionActive.json"
+          },
+          {
+            "$ref": "BetaStorageRegionFailed.json"
+          },
+          {
+            "$ref": "BetaStorageRegionSuspended.json"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "active": "#/components/schemas/BetaStorageRegionActive",
+            "failed": "#/components/schemas/BetaStorageRegionFailed",
+            "not_configured": "#/components/schemas/BetaStorageRegionNotConfigured",
+            "pending": "#/components/schemas/BetaStorageRegionPending",
+            "suspended": "#/components/schemas/BetaStorageRegionSuspended"
+          }
+        }
+      },
+      "type": "object",
+      "title": "Status",
+      "description": "Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions."
+    },
+    "type": {
+      "type": "string",
+      "const": "enabled",
+      "title": "Type",
+      "default": "enabled"
+    }
+  },
+  "type": "object",
+  "required": [
+    "buckets",
+    "retired_buckets",
+    "status",
+    "type"
+  ],
+  "description": "The control is on and has a bucket for at least one region."
+}

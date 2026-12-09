@@ -5,14 +5,15 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaNewOrganizationWebhookEndpoint",
-    "capturedAt": "2026-11-21"
+    "capturedAt": "2026-12-09"
   },
   "properties": {
     "created_at": {
       "type": "string",
       "format": "date-time",
       "title": "Created At",
-      "description": "When the endpoint was created, in RFC 3339 format."
+      "description": "When the endpoint was created, in RFC 3339 format.",
+      "x-stainless-terraform-field-type": "computed"
     },
     "description": {
       "type": "string",
@@ -22,7 +23,8 @@
     "disabled_reason": {
       "type": "string",
       "title": "Disabled Reason",
-      "description": "Why Anthropic disabled the endpoint automatically. An empty string when the endpoint is enabled, or when you disabled it."
+      "description": "Why Anthropic disabled the endpoint automatically. An empty string when the endpoint is enabled, or when you disabled it.",
+      "x-stainless-terraform-field-type": "volatile"
     },
     "enabled_events": {
       "items": {
@@ -30,6 +32,8 @@
         "enum": [
           "external_key.failed",
           "external_key.recovered",
+          "external_storage.failed",
+          "external_storage.recovered",
           "user_profile.enforcement_action_opened",
           "user_profile.enforcement_action_resolved",
           "user_profile.program_status_updated"
@@ -37,7 +41,9 @@
       },
       "type": "array",
       "title": "Enabled Events",
-      "description": "The event types delivered to the endpoint."
+      "description": "The event types delivered to the endpoint.",
+      "x-stainless-collection-type": "set",
+      "x-stainless-terraform-field-type": "required"
     },
     "id": {
       "type": "string",
@@ -52,22 +58,32 @@
     "signing_secret": {
       "type": "string",
       "title": "Signing Secret",
-      "description": "The secret Anthropic signs deliveries to the endpoint with (prefix `whsec_`). No other response returns it, so store it now. To replace it, regenerate the signing secret."
+      "description": "The secret Anthropic signs deliveries to the endpoint with (prefix `whsec_`). No other response returns it, so store it now. To replace it, regenerate the signing secret.",
+      "x-stainless-sensitive": true,
+      "x-stainless-skip": [
+        "terraform"
+      ]
     },
     "state": {
       "$ref": "BetaOrganizationWebhookEndpointState.json",
-      "description": "Whether deliveries are sent to the endpoint."
+      "description": "Whether deliveries are sent to the endpoint.",
+      "x-stainless-description": {
+        "terraform": "Whether deliveries are sent to the endpoint.\n\nTerraform does not change `state`. To disable an endpoint, or to enable it again after the API disables it (`disabled_reason` says why), use the API."
+      },
+      "x-stainless-terraform-field-type": "volatile"
     },
     "updated_at": {
       "type": "string",
       "format": "date-time",
       "title": "Updated At",
-      "description": "When the endpoint was last changed, in RFC 3339 format."
+      "description": "When the endpoint was last changed, in RFC 3339 format.",
+      "x-stainless-terraform-field-type": "volatile"
     },
     "url": {
       "type": "string",
       "title": "Url",
-      "description": "The HTTPS URL that deliveries are sent to."
+      "description": "The HTTPS URL that deliveries are sent to.",
+      "x-stainless-sensitive": true
     }
   },
   "type": "object",

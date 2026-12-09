@@ -213,7 +213,7 @@ conformer-matched operation to its group. The storybook shows all three.
    - Record every `attempt` (including the misses) and `verifiedAgainst`.
    - Re-capturing a drifted upstream: `convert --url` merges into `source.json`
      but drops the curated note on the re-used attempt; restore it. An adaptor
-     whose `openapi.json` merges several upstreams (surveycto, sunbird-rc) or
+     whose `openapi.json` merges several upstreams by hand (sunbird-rc) or
      whose upstream carries `modifications[]` (mailgun) needs that step redone
      by hand after `convert`; check that it reproduces the committed
      `openapi.json` from the old upstream before trusting it on the new one.

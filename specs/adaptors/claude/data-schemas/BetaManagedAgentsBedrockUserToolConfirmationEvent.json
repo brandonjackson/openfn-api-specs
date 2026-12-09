@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude/BetaManagedAgentsBedrockUserToolConfirmationEvent",
+  "title": "BetaManagedAgentsBedrockUserToolConfirmationEvent",
+  "x-openfn-adaptor": "claude",
+  "x-source": {
+    "openapi": "#/components/schemas/BetaManagedAgentsBedrockUserToolConfirmationEvent",
+    "capturedAt": "2026-12-09"
+  },
+  "description": "A tool confirmation event that approves or denies a pending tool execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "tool_use_id",
+    "result",
+    "sent_by"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "user.tool_confirmation"
+    },
+    "id": {
+      "description": "Unique identifier for this event.",
+      "type": "string",
+      "pattern": "^sevt_(local_)?01[1-9A-HJ-NP-Za-km-z]{22}$"
+    },
+    "tool_use_id": {
+      "description": "The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.",
+      "type": "string",
+      "pattern": "^(sevt_|toolu_)[A-Za-z0-9_-]+$"
+    },
+    "result": {
+      "description": "The confirmation result: 'allow' or 'deny'.",
+      "allOf": [
+        {
+          "$ref": "BetaManagedAgentsUserToolConfirmationResult.json"
+        }
+      ]
+    },
+    "deny_message": {
+      "description": "Message providing context for a 'deny' decision.",
+      "type": "string"
+    },
+    "processed_at": {
+      "description": "Timestamp when the confirmation was processed. Omitted while the event is queued.",
+      "allOf": [
+        {
+          "$ref": "BetaTimestamp.json"
+        }
+      ]
+    },
+    "session_thread_id": {
+      "description": "Set by the server to the subagent thread this confirmation was routed to. Omitted when it was routed to the primary thread.",
+      "type": "string",
+      "pattern": "^sthr_(local_)?01[1-9A-HJ-NP-Za-km-z]{22}$"
+    },
+    "sent_by": {
+      "description": "The caller that sent this event. Null when no sender was recorded.",
+      "anyOf": [
+        {
+          "$ref": "BetaManagedAgentsCallerIdentity.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
