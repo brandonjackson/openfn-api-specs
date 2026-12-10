@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index msgraph` — do not edit by hand -->
 
-base: https://graph.microsoft.com/v1.0 | auth: not declared | 2677 operations in 194 resources
+base: https://graph.microsoft.com/v1.0 | auth: not declared | 2697 operations in 196 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -1559,6 +1559,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /servicePrincipals/{servicePrincipal-id}/homeRealmDiscoveryPolicies/$ref — servicePrincipals.CreateRefHomeRealmDiscoveryPolicies: Assign homeRealmDiscoveryPolicy
 - DELETE /servicePrincipals/{servicePrincipal-id}/homeRealmDiscoveryPolicies/$ref — servicePrincipals.DeleteRefHomeRealmDiscoveryPolicies: Remove homeRealmDiscoveryPolicy
 
+## servicePrincipals.identityLifecycle
+- GET /servicePrincipals/{servicePrincipal-id}/lifecycle — servicePrincipals.GetLifecycle: Get lifecycle from servicePrincipals
+- PATCH /servicePrincipals/{servicePrincipal-id}/lifecycle — servicePrincipals.UpdateLifecycle: Update the navigation property lifecycle in servicePrincipals
+- DELETE /servicePrincipals/{servicePrincipal-id}/lifecycle — servicePrincipals.DeleteLifecycle: Delete navigation property lifecycle for servicePrincipals
+- GET /servicePrincipals/{servicePrincipal-id}/lifecycle/complianceIssues — servicePrincipals.lifecycle.ListComplianceIssues: Get complianceIssues from servicePrincipals
+- GET /servicePrincipals/{servicePrincipal-id}/lifecycle/complianceIssues/{complianceIssue-id} — servicePrincipals.lifecycle.GetComplianceIssues: Get complianceIssues from servicePrincipals
+- GET /servicePrincipals/{servicePrincipal-id}/lifecycle/complianceIssues/$count — servicePrincipals.lifecycle.complianceIssues.GetCount-b94c: Get the number of the resource
+- GET /servicePrincipals/{servicePrincipal-id}/lifecycle/effectiveGoverningPolicy — servicePrincipals.lifecycle.GetEffectiveGoverningPolicy: Get effectiveGoverningPolicy from servicePrincipals
+
 ## servicePrincipals.oAuth2PermissionGrant
 - GET /servicePrincipals/{servicePrincipal-id}/oauth2PermissionGrants — servicePrincipals.ListOauth2PermissionGrants: List oauth2PermissionGrants granted to a service principal
 - GET /servicePrincipals/{servicePrincipal-id}/oauth2PermissionGrants/{oAuth2PermissionGrant-id} — servicePrincipals.GetOauth2PermissionGrants: Get oauth2PermissionGrants from servicePrincipals
@@ -1597,6 +1606,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /servicePrincipals/{servicePrincipal-id}/checkMemberObjects — servicePrincipals.servicePrincipal.checkMemberObjects: Invoke action checkMemberObjects
 - POST /servicePrincipals/{servicePrincipal-id}/getMemberGroups — servicePrincipals.servicePrincipal.getMemberGroups: Invoke action getMemberGroups
 - POST /servicePrincipals/{servicePrincipal-id}/getMemberObjects — servicePrincipals.servicePrincipal.getMemberObjects: Invoke action getMemberObjects
+- POST /servicePrincipals/{servicePrincipal-id}/microsoft.graph.identityGovernance.attest — servicePrincipals.servicePrincipal.attest: Invoke action attest
 - POST /servicePrincipals/{servicePrincipal-id}/removeKey — servicePrincipals.servicePrincipal.removeKey: Invoke action removeKey
 - POST /servicePrincipals/{servicePrincipal-id}/removePassword — servicePrincipals.servicePrincipal.removePassword: Invoke action removePassword
 - POST /servicePrincipals/{servicePrincipal-id}/restore — servicePrincipals.servicePrincipal.restore: Invoke action restore
@@ -2630,6 +2640,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /users/{user-id}/mailFolders/{mailFolder-id}/messages — users.mailFolders.ListMessages: Get messages from users
 - POST /users/{user-id}/mailFolders/{mailFolder-id}/messages — users.mailFolders.CreateMessages: Create new navigation property to messages for users
 - POST /users/{user-id}/mailFolders/{mailFolder-id}/copy — users.user.mailFolders.mailFolder.copy: Invoke action copy
+- POST /users/{user-id}/mailFolders/{mailFolder-id}/importMime — users.user.mailFolders.mailFolder.importMime: Invoke action importMime
 - POST /users/{user-id}/mailFolders/{mailFolder-id}/move — users.user.mailFolders.mailFolder.move: Invoke action move
 - POST /users/{user-id}/mailFolders/{mailFolder-id}/permanentDelete — users.user.mailFolders.mailFolder.permanentDelete: Invoke action permanentDelete
 - GET /users/{user-id}/mailFolders/$count — users.mailFolders.GetCount-7dc9: Get the number of the resource
@@ -2705,6 +2716,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /users/{user-id}/messages/{message-id}/permanentDelete — users.user.messages.message.permanentDelete: Invoke action permanentDelete
 - POST /users/{user-id}/messages/{message-id}/reply — users.user.messages.message.reply: Invoke action reply
 - POST /users/{user-id}/messages/{message-id}/replyAll — users.user.messages.message.replyAll: Invoke action replyAll
+- POST /users/{user-id}/messages/{message-id}/reportMessage — users.user.messages.message.reportMessage: Invoke action reportMessage
 - POST /users/{user-id}/messages/{message-id}/send — users.user.messages.message.send: Invoke action send
 - GET /users/{user-id}/messages/$count — users.messages.GetCount-0f52: Get the number of the resource
 - GET /users/{user-id}/messages/delta() — users.user.messages.delta: Invoke function delta
@@ -2954,6 +2966,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /users/{user-id}/getMailTips — users.user.getMailTips: Invoke action getMailTips
 - POST /users/{user-id}/getMemberGroups — users.user.getMemberGroups: Invoke action getMemberGroups
 - POST /users/{user-id}/getMemberObjects — users.user.getMemberObjects: Invoke action getMemberObjects
+- POST /users/{user-id}/microsoft.graph.identityGovernance.addSelfAsSponsor — users.user.addSelfAsSponsor: Invoke action addSelfAsSponsor
+- POST /users/{user-id}/microsoft.graph.identityGovernance.attest — users.user.attest: Invoke action attest
+- POST /users/{user-id}/microsoft.graph.identityGovernance.removeSelfAsSponsor — users.user.removeSelfAsSponsor: Invoke action removeSelfAsSponsor
 - POST /users/{user-id}/removeAllDevicesFromManagement — users.user.removeAllDevicesFromManagement: Invoke action removeAllDevicesFromManagement
 - POST /users/{user-id}/reprocessLicenseAssignment — users.user.reprocessLicenseAssignment: Invoke action reprocessLicenseAssignment
 - POST /users/{user-id}/restore — users.user.restore: Invoke action restore
@@ -3008,6 +3023,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /users/{user-id}/dataSecurityAndGovernance/sensitivityLabels/$count — users.dataSecurityAndGovernance.sensitivityLabels.GetCount-8e86: Get the number of the resource
 - GET /users/{user-id}/dataSecurityAndGovernance/sensitivityLabels/computeInheritance(labelIds={labelIds},locale='{locale}',contentFormats={contentFormats}) — users.user.dataSecurityAndGovernance.sensitivityLabels.computeInheritance: Invoke function computeInheritance
 - POST /users/{user-id}/dataSecurityAndGovernance/sensitivityLabels/computeRightsAndInheritance — users.user.dataSecurityAndGovernance.sensitivityLabels.computeRightsAndInheritance: Invoke action computeRightsAndInheritance
+
+## users.userIdentityLifecycle
+- GET /users/{user-id}/lifecycle — users.GetLifecycle: Get lifecycle from users
+- PATCH /users/{user-id}/lifecycle — users.UpdateLifecycle: Update the navigation property lifecycle in users
+- DELETE /users/{user-id}/lifecycle — users.DeleteLifecycle: Delete navigation property lifecycle for users
+- GET /users/{user-id}/lifecycle/complianceIssues — users.lifecycle.ListComplianceIssues: Get complianceIssues from users
+- GET /users/{user-id}/lifecycle/complianceIssues/{complianceIssue-id} — users.lifecycle.GetComplianceIssues: Get complianceIssues from users
+- GET /users/{user-id}/lifecycle/complianceIssues/$count — users.lifecycle.complianceIssues.GetCount-1107: Get the number of the resource
+- GET /users/{user-id}/lifecycle/effectiveGoverningPolicy — users.lifecycle.GetEffectiveGoverningPolicy: Get effectiveGoverningPolicy from users
 
 ## users.userSettings
 - GET /users/{user-id}/settings — users.GetSettings: Get settings from users

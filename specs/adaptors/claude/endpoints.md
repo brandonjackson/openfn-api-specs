@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 447 operations in 16 resources
+base: https://api.anthropic.com | auth: not declared | 465 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -151,6 +151,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/claude_tag/bundles?beta=true — BetaListBundles: List Bundles
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}?beta=true — BetaGetBundle: Get Bundle
 - POST /v1/organizations/claude_tag/bundles/{bundle_id}?beta=true — BetaUpdateBundle: Update Bundle
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/plugins?beta=true — BetaGetBundlePlugins: Get Bundle Plugins
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/plugins?beta=true — BetaUpdateBundlePlugins: Update Bundle Plugins
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/repositories?beta=true — BetaGetBundleRepositories: Get Bundle Repositories
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/repositories?beta=true — BetaUpdateBundleRepositories: Update Bundle Repositories
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}/targets?beta=true — BetaListBundleTargets: List Bundle Targets
 - POST /v1/organizations/claude_tag/bundles/{bundle_id}/targets?beta=true — BetaCreateBundleTarget: Attach Bundle
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}?beta=true — BetaGetBundleTarget: Get Bundle Target
@@ -281,12 +285,26 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /v1/organizations/claude_code/managed_settings/rbac_groups/{rbac_group_id}?beta=true — beta_delete_claude_code_rbac_group_managed_settings_v1_organizations_claude_code_managed_settings_rbac_groups__rbac_group_id__delete: Delete RBAC Group Claude Code Managed Settings
 - GET /v1/organizations/claude_code/managed_settings/rbac_group_default?beta=true — beta_get_claude_code_rbac_group_default_managed_settings_v1_organizations_claude_code_managed_settings_rbac_group_default_get: Get RBAC Group Default Claude Code Managed Settings
 - POST /v1/organizations/claude_code/managed_settings/rbac_group_default?beta=true — beta_update_claude_code_rbac_group_default_managed_settings_v1_organizations_claude_code_managed_settings_rbac_group_default_post: Update RBAC Group Default Claude Code Managed Settings
+- GET /v1/organizations/connector_requests?beta=true — beta_list_connector_requests_v1_organizations_connector_requests_get: List Connector Requests
+- GET /v1/organizations/connector_requests/{directory_connector_id}?beta=true — beta_get_connector_request_v1_organizations_connector_requests__directory_connector_id__get: Get Connector Request
+- GET /v1/organizations/connector_requests/{directory_connector_id}/requesters?beta=true — beta_list_connector_request_requesters_v1_organizations_connector_requests__directory_connector_id__requesters_get: List Connector Request Requesters
+- POST /v1/organizations/connector_requests/{directory_connector_id}/deny?beta=true — beta_deny_connector_request_v1_organizations_connector_requests__directory_connector_id__deny_post: Deny Connector Request
+- POST /v1/organizations/connector_requests/{directory_connector_id}/approve?beta=true — beta_approve_connector_request_v1_organizations_connector_requests__directory_connector_id__approve_post: Approve Connector Request
+- GET /v1/organizations/connector_request_blocks?beta=true — beta_list_connector_request_blocks_v1_organizations_connector_request_blocks_get: List Connector Request Blocks
+- GET /v1/organizations/connector_request_blocks/{directory_connector_id}?beta=true — beta_get_connector_request_block_v1_organizations_connector_request_blocks__directory_connector_id__get: Get Connector Request Block
+- POST /v1/organizations/connector_request_blocks/{directory_connector_id}?beta=true — beta_set_connector_request_block_v1_organizations_connector_request_blocks__directory_connector_id__post: Set Connector Request Block
+- DELETE /v1/organizations/connector_request_blocks/{directory_connector_id}?beta=true — beta_delete_connector_request_block_v1_organizations_connector_request_blocks__directory_connector_id__delete: Delete Connector Request Block
+- GET /v1/organizations/connectors?beta=true — beta_list_connectors_v1_organizations_connectors_get: List Connectors
+- GET /v1/organizations/connectors/{connector_id}?beta=true — beta_get_connector_v1_organizations_connectors__connector_id__get: Get Connector
+- GET /v1/organizations/connectors/{connector_id}/rbac_roles?beta=true — beta_list_connector_rbac_roles_v1_organizations_connectors__connector_id__rbac_roles_get: List Connector RBAC Roles
 - GET /v1/organizations/webhooks?beta=true — beta_list_organization_webhook_endpoints_v1_organizations_webhooks_get: List Organization Webhook Endpoints
 - POST /v1/organizations/webhooks?beta=true — beta_create_organization_webhook_endpoint_v1_organizations_webhooks_post: Create Organization Webhook Endpoint
 - GET /v1/organizations/webhooks/{webhook_endpoint_id}?beta=true — beta_get_organization_webhook_endpoint_v1_organizations_webhooks__webhook_endpoint_id__get: Get Organization Webhook Endpoint
 - POST /v1/organizations/webhooks/{webhook_endpoint_id}?beta=true — beta_update_organization_webhook_endpoint_v1_organizations_webhooks__webhook_endpoint_id__post: Update Organization Webhook Endpoint
 - DELETE /v1/organizations/webhooks/{webhook_endpoint_id}?beta=true — beta_delete_organization_webhook_endpoint_v1_organizations_webhooks__webhook_endpoint_id__delete: Delete Organization Webhook Endpoint
 - POST /v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret?beta=true — beta_regenerate_organization_webhook_endpoint_signing_secret_v1_organizations_webhooks__webhook_endpoint_id__regenerate_signing_secret_post: Regenerate Organization Webhook Endpoint Signing Secret
+- GET /v1/organizations/ip_allowlist?beta=true — beta_get_ip_allowlist_v1_organizations_ip_allowlist_get: Get IP Allowlist
+- POST /v1/organizations/ip_allowlist?beta=true — beta_replace_organization_ip_allowlist_v1_organizations_ip_allowlist_post: Replace IP Allowlist
 - GET /v1/organizations/analytics/user_usage_report?beta=true — beta_get_user_usage_report_v1_organizations_analytics_user_usage_report_get: Get Per-User Token Usage
 - GET /v1/organizations/analytics/user_cost_report?beta=true — beta_get_user_cost_report_v1_organizations_analytics_user_cost_report_get: Get Per-User Cost
 - GET /v1/organizations/analytics/usage_report?beta=true — beta_get_usage_report_v1_organizations_analytics_usage_report_get: Get Token Usage Over Time
