@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claude/BetaConnectorSchema",
+  "title": "ConnectorSchema",
+  "x-openfn-adaptor": "claude",
+  "x-source": {
+    "openapi": "#/components/schemas/BetaConnectorSchema",
+    "capturedAt": "2026-12-10"
+  },
+  "properties": {
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At",
+      "description": "RFC 3339 datetime string: when the organization added the connector."
+    },
+    "created_by": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "$ref": "BetaMemberActorSchema.json"
+            },
+            {
+              "$ref": "BetaApiActorSchema.json"
+            },
+            {
+              "$ref": "BetaSystemActorSchema.json"
+            }
+          ],
+          "discriminator": {
+            "propertyName": "type",
+            "mapping": {
+              "api_actor": "#/components/schemas/BetaApiActorSchema",
+              "system_actor": "#/components/schemas/BetaSystemActorSchema",
+              "user_actor": "#/components/schemas/BetaMemberActorSchema"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Created By",
+      "description": "Who added the connector: a `user_actor` for a member, an `api_actor` for an Admin API key, or a `system_actor` for an automated Anthropic process (see its `service`). null when this is not known: a connector at the URL of one of the default connectors Anthropic adds to organizations, added before 2026-07-01 UTC, when either Anthropic or a member may have added it; or, rarely, one added by an account that no longer exists. A `user_actor`'s `name` and `email_address` are null once the person has left the organization or deleted their account."
+    },
+    "directory_connector": {
+      "anyOf": [
+        {
+          "$ref": "BetaDirectoryConnectorSchema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The directory listing the connector was added from; null for a custom connector."
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "description": "The owner's on/off switch: false exactly when `tool_policies` has a `*` entry of `blocked`."
+    },
+    "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "Tagged ID of the connector (`mcpsrv_` prefix)."
+    },
+    "installation_source": {
+      "type": "string",
+      "enum": [
+        "custom",
+        "directory"
+      ],
+      "title": "Installation Source",
+      "description": "`directory` when added from a directory listing, otherwise `custom`."
+    },
+    "managed_auth": {
+      "type": "boolean",
+      "title": "Managed Auth",
+      "description": "Whether managed sign-in through the organization's identity provider is on."
+    },
+    "name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Name",
+      "description": "Display name; null when it cannot currently be read."
+    },
+    "tool_policies": {
+      "items": {
+        "$ref": "BetaConnectorToolPolicySchema.json"
+      },
+      "type": "array",
+      "title": "Tool Policies",
+      "description": "The most the owner lets members allow for each tool. A tool without an entry is unrestricted; `*` comes first, then entries by `tool_name`, each name once."
+    },
+    "type": {
+      "type": "string",
+      "const": "connector",
+      "title": "Type",
+      "description": "Object type. Always `connector`.",
+      "default": "connector"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At",
+      "description": "RFC 3339 datetime string: when the connector's name, URL or other settings last changed. Setting a tool restriction alone does not change it."
+    },
+    "updated_by": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "$ref": "BetaMemberActorSchema.json"
+            },
+            {
+              "$ref": "BetaApiActorSchema.json"
+            }
+          ],
+          "discriminator": {
+            "propertyName": "type",
+            "mapping": {
+              "api_actor": "#/components/schemas/BetaApiActorSchema",
+              "user_actor": "#/components/schemas/BetaMemberActorSchema"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Updated By",
+      "description": "Who last changed the connector's own settings; null until someone has, or when the last change was Anthropic's. A `user_actor`'s `name` and `email_address` follow the same rule as on `created_by`."
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Url",
+      "description": "The origin (scheme://host[:port]) of the connector's URL, never its path or query; null when the stored URL has no publishable origin."
+    }
+  },
+  "type": "object",
+  "required": [
+    "created_at",
+    "created_by",
+    "directory_connector",
+    "enabled",
+    "id",
+    "installation_source",
+    "managed_auth",
+    "name",
+    "tool_policies",
+    "type",
+    "updated_at",
+    "updated_by",
+    "url"
+  ],
+  "description": "A remote MCP server the organization has added. `enabled` is false exactly when\n`tool_policies` has a `*` entry of `blocked`, and `installation_source` is\n`directory` exactly when `directory_connector` is set."
+}

@@ -5,24 +5,38 @@
   "x-openfn-adaptor": "bigquery",
   "x-source": {
     "openapi": "#/components/schemas/ExternalDataConfiguration",
-    "capturedAt": "2026-12-08"
+    "capturedAt": "2026-12-10"
   },
   "type": "object",
   "properties": {
+    "hivePartitioningOptions": {
+      "$ref": "HivePartitioningOptions.json"
+    },
+    "timeFormat": {
+      "type": "string",
+      "description": "Optional. Format used to parse TIME values. Supports C-style and SQL-style values."
+    },
+    "timestampFormat": {
+      "type": "string",
+      "description": "Optional. Format used to parse TIMESTAMP values. Supports C-style and SQL-style values."
+    },
+    "objectMetadata": {
+      "type": "string",
+      "description": "Optional. ObjectMetadata is used to create Object Tables. Object Tables contain a listing of objects (with their metadata) found at the source_uris. If ObjectMetadata is set, source_format should be omitted. Currently SIMPLE is the only supported Object Metadata type.",
+      "enum": [
+        "OBJECT_METADATA_UNSPECIFIED",
+        "DIRECTORY",
+        "SIMPLE"
+      ]
+    },
     "maxBadRecords": {
       "type": "integer",
       "format": "int32",
       "description": "Optional. The maximum number of bad records that BigQuery can ignore when reading data. If the number of bad records exceeds this value, an invalid error is returned in the job result. The default value is 0, which requires that all records are valid. This setting is ignored for Google Cloud Bigtable, Google Cloud Datastore backups, Avro, ORC and Parquet formats."
     },
-    "sourceUris": {
-      "type": "array",
-      "description": "[Required] The fully-qualified URIs that point to your data in Google Cloud. For Google Cloud Storage URIs: Each URI can contain one '*' wildcard character and it must come after the 'bucket' name. Size limits related to load jobs apply to external data sources. For Google Cloud Bigtable URIs: Exactly one URI can be specified and it has be a fully specified and valid HTTPS URL for a Google Cloud Bigtable table. For Google Cloud Datastore backups, exactly one URI can be specified. Also, the '*' wildcard character is not allowed.",
-      "items": {
-        "type": "string"
-      }
-    },
-    "googleSheetsOptions": {
-      "$ref": "GoogleSheetsOptions.json"
+    "referenceFileSchemaUri": {
+      "type": "string",
+      "description": "Optional. When creating an external table, the user can provide a reference file with the table schema. This is enabled for the following formats: AVRO, PARQUET, ORC."
     },
     "timestampTargetPrecision": {
       "type": "array",
@@ -31,6 +45,26 @@
         "type": "integer",
         "format": "int32"
       }
+    },
+    "sourceFormat": {
+      "type": "string",
+      "description": "[Required] The data format. For CSV files, specify \"CSV\". For Google sheets, specify \"GOOGLE_SHEETS\". For newline-delimited JSON, specify \"NEWLINE_DELIMITED_JSON\". For Avro files, specify \"AVRO\". For Google Cloud Datastore backups, specify \"DATASTORE_BACKUP\". For Apache Iceberg tables, specify \"ICEBERG\". For ORC files, specify \"ORC\". For Parquet files, specify \"PARQUET\". [Beta] For Google Cloud Bigtable, specify \"BIGTABLE\"."
+    },
+    "compression": {
+      "type": "string",
+      "description": "Optional. The compression type of the data source. Possible values include GZIP and NONE. The default value is NONE. This setting is ignored for Google Cloud Bigtable, Google Cloud Datastore backups, Avro, ORC and Parquet formats. An empty string is an invalid value."
+    },
+    "autodetect": {
+      "type": "boolean",
+      "description": "Try to detect schema and format options automatically. Any option specified explicitly will be honored."
+    },
+    "ignoreUnknownValues": {
+      "type": "boolean",
+      "description": "Optional. Indicates if BigQuery should allow extra values that are not represented in the table schema. If true, the extra values are ignored. If false, records with extra columns are treated as bad records, and if there are too many bad records, an invalid error is returned in the job result. The default value is false. The sourceFormat property determines what BigQuery treats as an extra value: CSV: Trailing columns JSON: Named values that don't match any column names Google Cloud Bigtable: This setting is ignored. Google Cloud Datastore backups: This setting is ignored. Avro: This setting is ignored. ORC: This setting is ignored. Parquet: This setting is ignored."
+    },
+    "datetimeFormat": {
+      "type": "string",
+      "description": "Optional. Format used to parse DATETIME values. Supports C-style and SQL-style values."
     },
     "decimalTargetTypes": {
       "type": "array",
@@ -45,60 +79,26 @@
         ]
       }
     },
+    "timeZone": {
+      "type": "string",
+      "description": "Optional. Time zone used when parsing timestamp values that do not have specific time zone information (e.g. 2024-04-20 12:34:56). The expected format is a IANA timezone string (e.g. America/Los_Angeles)."
+    },
+    "sourceUris": {
+      "type": "array",
+      "description": "[Required] The fully-qualified URIs that point to your data in Google Cloud. For Google Cloud Storage URIs: Each URI can contain one '*' wildcard character and it must come after the 'bucket' name. Size limits related to load jobs apply to external data sources. For Google Cloud Bigtable URIs: Exactly one URI can be specified and it has be a fully specified and valid HTTPS URL for a Google Cloud Bigtable table. For Google Cloud Datastore backups, exactly one URI can be specified. Also, the '*' wildcard character is not allowed.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "avroOptions": {
+      "$ref": "AvroOptions.json"
+    },
     "jsonExtension": {
       "type": "string",
       "description": "Optional. Load option to be used together with source_format newline-delimited JSON to indicate that a variant of JSON is being loaded. To load newline-delimited GeoJSON, specify GEOJSON (and source_format must be set to NEWLINE_DELIMITED_JSON).",
       "enum": [
         "JSON_EXTENSION_UNSPECIFIED",
         "GEOJSON"
-      ]
-    },
-    "datetimeFormat": {
-      "type": "string",
-      "description": "Optional. Format used to parse DATETIME values. Supports C-style and SQL-style values."
-    },
-    "parquetOptions": {
-      "$ref": "ParquetOptions.json"
-    },
-    "compression": {
-      "type": "string",
-      "description": "Optional. The compression type of the data source. Possible values include GZIP and NONE. The default value is NONE. This setting is ignored for Google Cloud Bigtable, Google Cloud Datastore backups, Avro, ORC and Parquet formats. An empty string is an invalid value."
-    },
-    "csvOptions": {
-      "$ref": "CsvOptions.json"
-    },
-    "schema": {
-      "$ref": "TableSchema.json"
-    },
-    "autodetect": {
-      "type": "boolean",
-      "description": "Try to detect schema and format options automatically. Any option specified explicitly will be honored."
-    },
-    "bigtableOptions": {
-      "$ref": "BigtableOptions.json"
-    },
-    "timeFormat": {
-      "type": "string",
-      "description": "Optional. Format used to parse TIME values. Supports C-style and SQL-style values."
-    },
-    "dateFormat": {
-      "type": "string",
-      "description": "Optional. Format used to parse DATE values. Supports C-style and SQL-style values."
-    },
-    "sourceFormat": {
-      "type": "string",
-      "description": "[Required] The data format. For CSV files, specify \"CSV\". For Google sheets, specify \"GOOGLE_SHEETS\". For newline-delimited JSON, specify \"NEWLINE_DELIMITED_JSON\". For Avro files, specify \"AVRO\". For Google Cloud Datastore backups, specify \"DATASTORE_BACKUP\". For Apache Iceberg tables, specify \"ICEBERG\". For ORC files, specify \"ORC\". For Parquet files, specify \"PARQUET\". [Beta] For Google Cloud Bigtable, specify \"BIGTABLE\"."
-    },
-    "jsonOptions": {
-      "$ref": "JsonOptions.json"
-    },
-    "metadataCacheMode": {
-      "type": "string",
-      "description": "Optional. Metadata Cache Mode for the table. Set this to enable caching of metadata from external data source.",
-      "enum": [
-        "METADATA_CACHE_MODE_UNSPECIFIED",
-        "AUTOMATIC",
-        "MANUAL"
       ]
     },
     "fileSetSpecType": {
@@ -109,36 +109,36 @@
         "FILE_SET_SPEC_TYPE_NEW_LINE_DELIMITED_MANIFEST"
       ]
     },
-    "hivePartitioningOptions": {
-      "$ref": "HivePartitioningOptions.json"
+    "schema": {
+      "$ref": "TableSchema.json"
     },
-    "referenceFileSchemaUri": {
+    "parquetOptions": {
+      "$ref": "ParquetOptions.json"
+    },
+    "bigtableOptions": {
+      "$ref": "BigtableOptions.json"
+    },
+    "jsonOptions": {
+      "$ref": "JsonOptions.json"
+    },
+    "csvOptions": {
+      "$ref": "CsvOptions.json"
+    },
+    "googleSheetsOptions": {
+      "$ref": "GoogleSheetsOptions.json"
+    },
+    "metadataCacheMode": {
       "type": "string",
-      "description": "Optional. When creating an external table, the user can provide a reference file with the table schema. This is enabled for the following formats: AVRO, PARQUET, ORC."
-    },
-    "ignoreUnknownValues": {
-      "type": "boolean",
-      "description": "Optional. Indicates if BigQuery should allow extra values that are not represented in the table schema. If true, the extra values are ignored. If false, records with extra columns are treated as bad records, and if there are too many bad records, an invalid error is returned in the job result. The default value is false. The sourceFormat property determines what BigQuery treats as an extra value: CSV: Trailing columns JSON: Named values that don't match any column names Google Cloud Bigtable: This setting is ignored. Google Cloud Datastore backups: This setting is ignored. Avro: This setting is ignored. ORC: This setting is ignored. Parquet: This setting is ignored."
-    },
-    "objectMetadata": {
-      "type": "string",
-      "description": "Optional. ObjectMetadata is used to create Object Tables. Object Tables contain a listing of objects (with their metadata) found at the source_uris. If ObjectMetadata is set, source_format should be omitted. Currently SIMPLE is the only supported Object Metadata type.",
+      "description": "Optional. Metadata Cache Mode for the table. Set this to enable caching of metadata from external data source.",
       "enum": [
-        "OBJECT_METADATA_UNSPECIFIED",
-        "DIRECTORY",
-        "SIMPLE"
+        "METADATA_CACHE_MODE_UNSPECIFIED",
+        "AUTOMATIC",
+        "MANUAL"
       ]
     },
-    "timestampFormat": {
+    "dateFormat": {
       "type": "string",
-      "description": "Optional. Format used to parse TIMESTAMP values. Supports C-style and SQL-style values."
-    },
-    "timeZone": {
-      "type": "string",
-      "description": "Optional. Time zone used when parsing timestamp values that do not have specific time zone information (e.g. 2024-04-20 12:34:56). The expected format is a IANA timezone string (e.g. America/Los_Angeles)."
-    },
-    "avroOptions": {
-      "$ref": "AvroOptions.json"
+      "description": "Optional. Format used to parse DATE values. Supports C-style and SQL-style values."
     },
     "connectionId": {
       "type": "string",

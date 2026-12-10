@@ -5,36 +5,25 @@
   "x-openfn-adaptor": "googlehealthcare",
   "x-source": {
     "openapi": "#/components/schemas/FhirStore",
-    "capturedAt": "2026-12-08"
+    "capturedAt": "2026-12-10"
   },
   "type": "object",
   "description": "Represents a FHIR store.",
   "properties": {
-    "enableUpdateCreate": {
-      "type": "boolean",
-      "description": "Optional. Whether this FHIR store has the [updateCreate capability](https://www.hl7.org/fhir/capabilitystatement-definitions.html#CapabilityStatement.rest.resource.updateCreate). This determines if the client can use an Update operation to create a new resource with a client-specified ID. If false, all IDs are server-assigned through the Create operation and attempts to update a non-existent resource return errors. It is strongly advised not to include or encode any sensitive data such as patient identifiers in client-specified resource IDs. Those IDs are part of the FHIR resource path recorded in Cloud audit logs and Pub/Sub notifications. Those IDs can also be contained in reference fields within other resources. Defaults to false."
-    },
-    "consentConfig": {
-      "$ref": "ConsentConfig.json"
-    },
-    "notificationConfig": {
-      "$ref": "NotificationConfig.json"
-    },
-    "bulkExportGcsDestination": {
-      "$ref": "BulkExportGcsDestination.json"
+    "complexDataTypeReferenceParsing": {
+      "type": "string",
+      "description": "Optional. Enable parsing of references within complex FHIR data types such as Extensions. If this value is set to ENABLED, then features like referential integrity and Bundle reference rewriting apply to all references. If this flag has not been specified the behavior of the FHIR store will not change, references in complex data types will not be parsed. New stores will have this value set to ENABLED after a notification period. Warning: turning on this flag causes processing existing resources to fail if they contain references to non-existent resources. Cannot be disabled in R5.",
+      "enum": [
+        "COMPLEX_DATA_TYPE_REFERENCE_PARSING_UNSPECIFIED",
+        "DISABLED",
+        "ENABLED"
+      ]
     },
     "notificationConfigs": {
       "type": "array",
       "description": "Optional. Specifies where and whether to send notifications upon changes to a FHIR store.",
       "items": {
         "$ref": "FhirNotificationConfig.json"
-      }
-    },
-    "streamConfigs": {
-      "type": "array",
-      "description": "Optional. A list of streaming configs that configure the destinations of streaming export for every resource mutation in this FHIR store. Each store is allowed to have up to 10 streaming configs. After a new config is added, the next resource mutation is streamed to the new location in addition to the existing ones. When a location is removed from the list, the server stops streaming to that location. Before adding a new config, you must add the required [`bigquery.dataEditor`](https://cloud.google.com/bigquery/docs/access-control#bigquery.dataEditor) role to your project's **Cloud Healthcare Service Agent** [service account](https://cloud.google.com/iam/docs/service-accounts). Some lag (typically on the order of dozens of seconds) is expected before the results show up in the streaming destination.",
-      "items": {
-        "$ref": "StreamConfig.json"
       }
     },
     "defaultSearchHandlingStrict": {
@@ -52,12 +41,24 @@
         "R5"
       ]
     },
+    "disableResourceVersioning": {
+      "type": "boolean",
+      "description": "Immutable. Whether to disable resource versioning for this FHIR store. This field can not be changed after the creation of FHIR store. If set to false, all write operations cause historical versions to be recorded automatically. The historical versions can be fetched through the history APIs, but cannot be updated. If set to true, no historical versions are kept. The server sends errors for attempts to read the historical versions. Defaults to false."
+    },
+    "enableUpdateCreate": {
+      "type": "boolean",
+      "description": "Optional. Whether this FHIR store has the [updateCreate capability](https://www.hl7.org/fhir/capabilitystatement-definitions.html#CapabilityStatement.rest.resource.updateCreate). This determines if the client can use an Update operation to create a new resource with a client-specified ID. If false, all IDs are server-assigned through the Create operation and attempts to update a non-existent resource return errors. It is strongly advised not to include or encode any sensitive data such as patient identifiers in client-specified resource IDs. Those IDs are part of the FHIR resource path recorded in Cloud audit logs and Pub/Sub notifications. Those IDs can also be contained in reference fields within other resources. Defaults to false."
+    },
     "disableReferentialIntegrity": {
       "type": "boolean",
       "description": "Immutable. Whether to disable referential integrity in this FHIR store. This field is immutable after FHIR store creation. The default value is false, meaning that the API enforces referential integrity and fails the requests that result in inconsistent state in the FHIR store. When this field is set to true, the API skips referential integrity checks. Consequently, operations that rely on references, such as GetPatientEverything, do not return all the results if broken references exist."
     },
-    "validationConfig": {
-      "$ref": "ValidationConfig.json"
+    "streamConfigs": {
+      "type": "array",
+      "description": "Optional. A list of streaming configs that configure the destinations of streaming export for every resource mutation in this FHIR store. Each store is allowed to have up to 10 streaming configs. After a new config is added, the next resource mutation is streamed to the new location in addition to the existing ones. When a location is removed from the list, the server stops streaming to that location. Before adding a new config, you must add the required [`bigquery.dataEditor`](https://cloud.google.com/bigquery/docs/access-control#bigquery.dataEditor) role to your project's **Cloud Healthcare Service Agent** [service account](https://cloud.google.com/iam/docs/service-accounts). Some lag (typically on the order of dozens of seconds) is expected before the results show up in the streaming destination.",
+      "items": {
+        "$ref": "StreamConfig.json"
+      }
     },
     "name": {
       "type": "string",
@@ -70,18 +71,17 @@
         "type": "string"
       }
     },
-    "complexDataTypeReferenceParsing": {
-      "type": "string",
-      "description": "Optional. Enable parsing of references within complex FHIR data types such as Extensions. If this value is set to ENABLED, then features like referential integrity and Bundle reference rewriting apply to all references. If this flag has not been specified the behavior of the FHIR store will not change, references in complex data types will not be parsed. New stores will have this value set to ENABLED after a notification period. Warning: turning on this flag causes processing existing resources to fail if they contain references to non-existent resources. Cannot be disabled in R5.",
-      "enum": [
-        "COMPLEX_DATA_TYPE_REFERENCE_PARSING_UNSPECIFIED",
-        "DISABLED",
-        "ENABLED"
-      ]
+    "consentConfig": {
+      "$ref": "ConsentConfig.json"
     },
-    "disableResourceVersioning": {
-      "type": "boolean",
-      "description": "Immutable. Whether to disable resource versioning for this FHIR store. This field can not be changed after the creation of FHIR store. If set to false, all write operations cause historical versions to be recorded automatically. The historical versions can be fetched through the history APIs, but cannot be updated. If set to true, no historical versions are kept. The server sends errors for attempts to read the historical versions. Defaults to false."
+    "bulkExportGcsDestination": {
+      "$ref": "BulkExportGcsDestination.json"
+    },
+    "notificationConfig": {
+      "$ref": "NotificationConfig.json"
+    },
+    "validationConfig": {
+      "$ref": "ValidationConfig.json"
     }
   }
 }

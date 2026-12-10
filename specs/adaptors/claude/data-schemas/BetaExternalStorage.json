@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaExternalStorage",
-    "capturedAt": "2026-12-09"
+    "capturedAt": "2026-12-10"
   },
   "properties": {
     "created_at": {
@@ -14,7 +14,8 @@
       "title": "Created At",
       "examples": [
         "2024-10-30T23:58:27.427722Z"
-      ]
+      ],
+      "x-stainless-terraform-field-type": "computed"
     },
     "display_name": {
       "anyOf": [
@@ -67,7 +68,8 @@
       "description": "The version of Anthropic's setup template whose IAM role names this storage was found to use at activation. Null if no version was recorded, as for storage not yet activated or not on S3.",
       "examples": [
         "2"
-      ]
+      ],
+      "x-stainless-terraform-field-type": "volatile"
     },
     "status": {
       "oneOf": [
@@ -93,7 +95,8 @@
           "draining": "#/components/schemas/BetaDrainingExternalStorageStatus",
           "pending_configuration": "#/components/schemas/BetaPendingConfigurationExternalStorageStatus"
         }
-      }
+      },
+      "x-stainless-terraform-field-type": "volatile"
     },
     "type": {
       "type": "string",
@@ -107,7 +110,8 @@
       "title": "Updated At",
       "examples": [
         "2024-10-30T23:58:27.427722Z"
-      ]
+      ],
+      "x-stainless-terraform-field-type": "volatile"
     },
     "user_profile_id": {
       "anyOf": [
@@ -137,5 +141,8 @@
     "updated_at",
     "user_profile_id"
   ],
-  "description": "A storage bucket in the organization's own cloud account. Anthropic writes\ninference data to it from each Workspace it is attached to."
+  "description": "A storage bucket in the organization's own cloud account. Anthropic writes\ninference data to it from each Workspace it is attached to.",
+  "x-stainless-description": {
+    "terraform": "A storage bucket in your organization's own cloud account. Anthropic writes inference data to it from each workspace it is attached to.\n\nIt needs an organization-level credential. The API returns a 404 if Anthropic has not enabled External Storage for your organization.\n\nNew storage is `pending_configuration`, and Terraform doesn't activate it. Once the bucket and Anthropic's access to it are set up, activate the storage with the API (`POST /v1/organizations/external_storage/{external_storage_id}/activate`, with the resource's `id`). The next refresh reads the new `status`.\n\nThe API refuses to delete storage that is in use. A destroy, or a change that replaces the storage, then fails with the API's message, and Terraform keeps the storage in its state. On `draining` storage a refused delete can start a removal that cannot be undone: `status.draining.removal_started` is then true, and another destroy finishes the removal."
+  }
 }

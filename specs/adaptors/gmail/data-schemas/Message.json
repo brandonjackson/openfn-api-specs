@@ -5,11 +5,38 @@
   "x-openfn-adaptor": "gmail",
   "x-source": {
     "openapi": "#/components/schemas/Message",
-    "capturedAt": "2026-12-08"
+    "capturedAt": "2026-12-10"
   },
   "type": "object",
   "description": "An email message.",
   "properties": {
+    "labelIds": {
+      "type": "array",
+      "description": "List of IDs of labels applied to this message.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "internalDate": {
+      "type": "string",
+      "format": "int64",
+      "description": "The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header."
+    },
+    "classificationLabelValues": {
+      "type": "array",
+      "description": "Classification Label values on the message. Available Classification Label schemas can be queried using the Google Drive Labels API. Each classification label ID must be unique. If duplicate IDs are provided, only one will be retained, and the selection is arbitrary. Only used for Google Workspace accounts. There's a limit of 20 Classification Label values per request. If the Classification Label values exceeds the maximum allowed number, the request fails.",
+      "items": {
+        "$ref": "ClassificationLabelValue.json"
+      }
+    },
+    "payload": {
+      "$ref": "MessagePart.json"
+    },
+    "raw": {
+      "type": "string",
+      "format": "byte",
+      "description": "The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. @required gmail.users.drafts.create gmail.users.drafts.update"
+    },
     "threadId": {
       "type": "string",
       "description": "The ID of the thread the message belongs to. To add a message or draft to a thread, the following criteria must be met: 1. The requested `threadId` must be specified on the `Message` or `Draft.Message` you supply with your request. 2. The `References` and `In-Reply-To` headers must be set in compliance with the [RFC 2822](https://tools.ietf.org/html/rfc2822) standard. 3. The `Subject` headers must match. "
@@ -19,18 +46,6 @@
       "format": "int32",
       "description": "Estimated size in bytes of the message."
     },
-    "historyId": {
-      "type": "string",
-      "format": "uint64",
-      "description": "The ID of the last history record that modified this message."
-    },
-    "labelIds": {
-      "type": "array",
-      "description": "List of IDs of labels applied to this message.",
-      "items": {
-        "type": "string"
-      }
-    },
     "id": {
       "type": "string",
       "description": "The immutable ID of the message."
@@ -39,25 +54,10 @@
       "type": "string",
       "description": "A short part of the message text."
     },
-    "classificationLabelValues": {
-      "type": "array",
-      "description": "Classification Label values on the message. Available Classification Label schemas can be queried using the Google Drive Labels API. Each classification label ID must be unique. If duplicate IDs are provided, only one will be retained, and the selection is arbitrary. Only used for Google Workspace accounts. There's a limit of 20 Classification Label values per request. If the Classification Label values exceeds the maximum allowed number, the request fails.",
-      "items": {
-        "$ref": "ClassificationLabelValue.json"
-      }
-    },
-    "internalDate": {
+    "historyId": {
       "type": "string",
-      "format": "int64",
-      "description": "The internal message creation timestamp (epoch ms), which determines ordering in the inbox. For normal SMTP-received email, this represents the time the message was originally accepted by Google, which is more reliable than the `Date` header. However, for API-migrated mail, it can be configured by client to be based on the `Date` header."
-    },
-    "payload": {
-      "$ref": "MessagePart.json"
-    },
-    "raw": {
-      "type": "string",
-      "format": "byte",
-      "description": "The entire email message in an RFC 2822 formatted and base64url encoded string. Returned in `messages.get` and `drafts.get` responses when the `format=RAW` parameter is supplied. @required gmail.users.drafts.create gmail.users.drafts.update"
+      "format": "uint64",
+      "description": "The ID of the last history record that modified this message."
     }
   }
 }

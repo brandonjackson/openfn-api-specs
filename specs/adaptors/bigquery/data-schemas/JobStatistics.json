@@ -5,22 +5,13 @@
   "x-openfn-adaptor": "bigquery",
   "x-source": {
     "openapi": "#/components/schemas/JobStatistics",
-    "capturedAt": "2026-12-08"
+    "capturedAt": "2026-12-10"
   },
   "type": "object",
   "description": "Statistics for a single job execution.",
   "properties": {
-    "numChildJobs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Number of child jobs executed.",
-      "readOnly": true
-    },
-    "copy": {
-      "$ref": "JobStatistics5.json"
-    },
-    "rowLevelSecurityStatistics": {
-      "$ref": "RowLevelSecurityStatistics.json"
+    "dataMaskingStatistics": {
+      "$ref": "DataMaskingStatistics.json"
     },
     "creationTime": {
       "type": "string",
@@ -28,27 +19,69 @@
       "description": "Output only. Creation time of this job, in milliseconds since the epoch. This field will be present on all jobs.",
       "readOnly": true
     },
-    "scriptStatistics": {
-      "$ref": "ScriptStatistics.json"
-    },
-    "reservation_id": {
+    "startTime": {
       "type": "string",
-      "description": "Output only. Name of the primary reservation assigned to this job. Note that this could be different than reservations reported in the reservation usage field if parent reservations were used to execute this job.",
+      "format": "int64",
+      "description": "Output only. Start time of this job, in milliseconds since the epoch. This field will be present when the job transitions from the PENDING state to either RUNNING or DONE.",
       "readOnly": true
     },
-    "globalQueryRemoteRegions": {
-      "type": "array",
-      "description": "Output only. The list of remote regions from which a global query accesses data. This field is populated only for parent global query jobs in the primary execution region. It is empty for child global query jobs and single-region queries. For more information, see [Global queries](https://cloud.google.com/bigquery/docs/global-queries).",
-      "readOnly": true,
-      "items": {
-        "type": "string"
-      }
+    "edition": {
+      "type": "string",
+      "description": "Output only. Name of edition corresponding to the reservation for this job at the time of this update.",
+      "enum": [
+        "RESERVATION_EDITION_UNSPECIFIED",
+        "STANDARD",
+        "ENTERPRISE",
+        "ENTERPRISE_PLUS"
+      ],
+      "readOnly": true
     },
-    "query": {
-      "$ref": "JobStatistics2.json"
+    "rowLevelSecurityStatistics": {
+      "$ref": "RowLevelSecurityStatistics.json"
+    },
+    "parentGlobalQueryJob": {
+      "$ref": "JobReference.json"
     },
     "load": {
       "$ref": "JobStatistics3.json"
+    },
+    "totalSlotMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. Slot-milliseconds for the job.",
+      "readOnly": true
+    },
+    "finalExecutionDurationMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. The duration in milliseconds of the execution of the final attempt of this job, as BigQuery may internally re-attempt to execute the job.",
+      "readOnly": true
+    },
+    "completionRatio": {
+      "type": "number",
+      "format": "double",
+      "description": "Output only. [TrustedTester] Job progress (0.0 -> 1.0) for LOAD and EXTRACT jobs.",
+      "readOnly": true
+    },
+    "copy": {
+      "$ref": "JobStatistics5.json"
+    },
+    "numChildJobs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. Number of child jobs executed.",
+      "readOnly": true
+    },
+    "scriptStatistics": {
+      "$ref": "ScriptStatistics.json"
+    },
+    "transactionInfo": {
+      "$ref": "TransactionInfo.json"
+    },
+    "parentJobId": {
+      "type": "string",
+      "description": "Output only. If this is a child job, specifies the job ID of the parent.",
+      "readOnly": true
     },
     "reservationUsage": {
       "type": "array",
@@ -71,11 +104,25 @@
         }
       }
     },
-    "dataMaskingStatistics": {
-      "$ref": "DataMaskingStatistics.json"
+    "endTime": {
+      "type": "string",
+      "format": "int64",
+      "description": "Output only. End time of this job, in milliseconds since the epoch. This field will be present whenever a job is in the DONE state.",
+      "readOnly": true
     },
-    "parentGlobalQueryJob": {
-      "$ref": "JobReference.json"
+    "globalQueryRemoteRegions": {
+      "type": "array",
+      "description": "Output only. The list of remote regions from which a global query accesses data. This field is populated only for parent global query jobs in the primary execution region. It is empty for child global query jobs and single-region queries. For more information, see [Global queries](https://cloud.google.com/bigquery/docs/global-queries).",
+      "readOnly": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "sessionInfo": {
+      "$ref": "SessionInfo.json"
+    },
+    "extract": {
+      "$ref": "JobStatistics4.json"
     },
     "reservationGroupPath": {
       "type": "array",
@@ -85,24 +132,6 @@
         "type": "string"
       }
     },
-    "totalSlotMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Slot-milliseconds for the job.",
-      "readOnly": true
-    },
-    "endTime": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. End time of this job, in milliseconds since the epoch. This field will be present whenever a job is in the DONE state.",
-      "readOnly": true
-    },
-    "completionRatio": {
-      "type": "number",
-      "format": "double",
-      "description": "Output only. [TrustedTester] Job progress (0.0 -> 1.0) for LOAD and EXTRACT jobs.",
-      "readOnly": true
-    },
     "quotaDeferments": {
       "type": "array",
       "description": "Output only. Quotas which delayed this job's start time.",
@@ -111,48 +140,19 @@
         "type": "string"
       }
     },
-    "edition": {
-      "type": "string",
-      "description": "Output only. Name of edition corresponding to the reservation for this job at the time of this update.",
-      "enum": [
-        "RESERVATION_EDITION_UNSPECIFIED",
-        "STANDARD",
-        "ENTERPRISE",
-        "ENTERPRISE_PLUS"
-      ],
-      "readOnly": true
-    },
-    "extract": {
-      "$ref": "JobStatistics4.json"
-    },
-    "parentJobId": {
-      "type": "string",
-      "description": "Output only. If this is a child job, specifies the job ID of the parent.",
-      "readOnly": true
-    },
-    "finalExecutionDurationMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. The duration in milliseconds of the execution of the final attempt of this job, as BigQuery may internally re-attempt to execute the job.",
-      "readOnly": true
-    },
-    "startTime": {
-      "type": "string",
-      "format": "int64",
-      "description": "Output only. Start time of this job, in milliseconds since the epoch. This field will be present when the job transitions from the PENDING state to either RUNNING or DONE.",
-      "readOnly": true
-    },
     "totalBytesProcessed": {
       "type": "string",
       "format": "int64",
       "description": "Output only. Total bytes processed for the job.",
       "readOnly": true
     },
-    "transactionInfo": {
-      "$ref": "TransactionInfo.json"
+    "reservation_id": {
+      "type": "string",
+      "description": "Output only. Name of the primary reservation assigned to this job. Note that this could be different than reservations reported in the reservation usage field if parent reservations were used to execute this job.",
+      "readOnly": true
     },
-    "sessionInfo": {
-      "$ref": "SessionInfo.json"
+    "query": {
+      "$ref": "JobStatistics2.json"
     }
   }
 }

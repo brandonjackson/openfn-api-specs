@@ -1,8 +1,8 @@
-# OCL API (ocl) v2.3.285-33fedd19
+# OCL API (ocl) v2.3.290-e48bcc7f
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
-base: https://api.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1522 operations in 25 resources
+base: https://api.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1525 operations in 25 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -197,6 +197,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /orgs/{org}/ — orgs_update
 - PATCH /orgs/{org}/ — orgs_partial_update
 - DELETE /orgs/{org}/ — orgs_delete
+- GET /orgs/{org}/banner/ — orgs_banner_read
+- POST /orgs/{org}/banner/ — orgs_banner_create
+- DELETE /orgs/{org}/banner/ — orgs_banner_delete
 - GET /orgs/{org}/collections/ — orgs_collections_list
 - POST /orgs/{org}/collections/ — orgs_collections_create
 - GET /orgs/{org}/collections/{collection}/ — getOrgsOrgCollectionsCollection
