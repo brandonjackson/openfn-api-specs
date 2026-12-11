@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index telerivet` — do not edit by hand -->
 
-base: https://api.telerivet.com | auth: http/basic, oauth2 (authorizationCode, deviceAuthorization) | 178 operations in 18 resources
+base: https://api.telerivet.com | auth: http/basic, oauth2 (authorizationCode, deviceAuthorization) | 180 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -180,6 +180,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/projects/{project_id}/scheduled_services/{id} — ScheduledService_save: Update scheduled service
 - DELETE /v1/projects/{project_id}/scheduled_services/{id} — ScheduledService_delete: Delete a scheduled service
 - GET /v1/projects/{project_id}/service_logs — Project_queryServiceLogs: Query service logs
+- GET /v1/projects/{project_id}/service_templates — Project_getServiceTemplates: Get service templates
 - GET /v1/projects/{project_id}/services — Project_queryServices: Query services
 - POST /v1/projects/{project_id}/services — Project_createService: Create a service
 - GET /v1/projects/{project_id}/services/{id} — Project_getServiceById: Get service by ID
@@ -188,6 +189,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/projects/{project_id}/services/{id}/config — Service_getConfig: Get service configuration
 - POST /v1/projects/{project_id}/services/{id}/config — Service_setConfig: Update service configuration
 - POST /v1/projects/{project_id}/services/{id}/invoke — Service_invoke: Invoke a service
+- POST /v1/projects/{project_id}/services/{id}/make_template — Service_makeTemplate: Make a service template
 - GET /v1/projects/{project_id}/services/{id}/states — Service_queryContactStates: Query contacts' states for a service
 - GET /v1/projects/{project_id}/services/{id}/states/{contact_id} — Service_getContactState: Get a contact's state for a service
 - POST /v1/projects/{project_id}/services/{id}/states/{contact_id} — Service_setContactState: Update a contact's state for a service

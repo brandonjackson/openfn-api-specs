@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index asana` — do not edit by hand -->
 
-base: https://app.asana.com/api/1.0 | auth: http/bearer, oauth2 (authorizationCode) | 306 operations in 58 resources
+base: https://app.asana.com/api/1.0 | auth: http/bearer, oauth2 (authorizationCode) | 311 operations in 59 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -54,6 +54,13 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## Command Labels
 - POST /command/labels — createCommandLabel: Create a label
 - DELETE /command/labels/{label_gid} — deleteCommandLabel: Delete a label
+
+## Command Memberships
+- GET /command/memberships — getCommandMemberships: Get memberships on a Command object
+- POST /command/memberships — createCommandMembership: Add a member to a Command object
+- GET /command/memberships/{membership_gid} — getCommandMembership: Get a Command membership
+- PUT /command/memberships/{membership_gid} — updateCommandMembership: Update a Command membership
+- DELETE /command/memberships/{membership_gid} — deleteCommandMembership: Delete a Command membership
 
 ## Command Releases
 - GET /command/releases — getCommandReleases: Get releases in a workspace
