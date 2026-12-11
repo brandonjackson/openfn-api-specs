@@ -211,6 +211,12 @@ conformer-matched operation to its group. The storybook shows all three.
      `completeness: best-effort` with a reason.
    - Non-REST → synthesize the full operation surface from the adaptor.
    - Record every `attempt` (including the misses) and `verifiedAgainst`.
+   - Google Discovery documents (bigquery, gemini, gmail, googledrive,
+     googlehealthcare, googlesheets) come back with keys and parameters in a
+     different order on every fetch, so their `contentHash` always differs.
+     Before re-capturing one, compare the derived `openapi.json` with keys and
+     arrays sorted; if only the order (or just `x-discovery-revision`) moved,
+     keep the committed copy and log `checked`.
    - Re-capturing a drifted upstream: `convert --url` merges into `source.json`
      but drops the curated note on the re-used attempt; restore it. An adaptor
      whose `openapi.json` merges several upstreams by hand (sunbird-rc) or
