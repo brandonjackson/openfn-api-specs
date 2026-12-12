@@ -174,7 +174,10 @@ conformer-matched operation to its group. The storybook shows all three.
 
 1. **Refresh the environment.** `pnpm specs list --refresh`; diff against
    `_adaptors.json` to find added/removed adaptors.
-2. **Get feedback.** `pnpm specs report` to bucket every adaptor. Also check
+2. **Get feedback.** `pnpm specs report` to bucket every adaptor. The report
+   does not re-fetch anything (`--check` is not implemented, and at-risk is
+   never filled in by the tool): to find drift, fetch each `upstream.specUrl`
+   yourself and compare its sha256 with `upstream.contentHash`. Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's
    ledgers (`unknown-operation`) that match no operation in our spec. Each is a

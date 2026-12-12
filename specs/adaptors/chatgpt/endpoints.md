@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index chatgpt` — do not edit by hand -->
 
-base: https://api.openai.com/v1 | auth: http/bearer | 421 operations in 47 resources
+base: https://api.openai.com/v1 | auth: http/bearer | 425 operations in 47 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -461,6 +461,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /organization/external_keys/{external_key_id} — Retrieveanexternalkeyregistration: Retrieve an external key registration
 - DELETE /organization/external_keys/{external_key_id} — Deleteanexternalkeyconfigfortheuser'sorganization: Delete an external key config for the user's organization
 - POST /organization/external_keys/{external_key_id}/validate — Validateanexternalkeyconfigfortheuser'sorganization: Validate an external key config for the user's organization
+- GET /organization/text_watermarking — Getorganizationtextwatermarkingsettings: Get organization text watermarking settings
+- POST /organization/text_watermarking — Updateorganizationtextwatermarkingsettings: Update organization text watermarking settings
+- GET /organization/projects/{project_id}/text_watermarking — Getprojecttextwatermarkingsettings: Get project text watermarking settings
+- POST /organization/projects/{project_id}/text_watermarking — Updateprojecttextwatermarkingsettings: Update project text watermarking settings
 - GET /organization — GetOrganizationProfile: Get organization
 - POST /organization — UpdateOrganizationProfile: Update organization
 - GET /organization/service_tier_settings — Retrieveorganizationservicetiersettings: Retrieve organization service tier settings

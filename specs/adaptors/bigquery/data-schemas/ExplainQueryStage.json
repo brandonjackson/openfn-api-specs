@@ -5,20 +5,45 @@
   "x-openfn-adaptor": "bigquery",
   "x-source": {
     "openapi": "#/components/schemas/ExplainQueryStage",
-    "capturedAt": "2026-12-10"
+    "capturedAt": "2026-12-12"
   },
   "type": "object",
   "description": "A single stage of query execution.",
   "properties": {
-    "readRatioMax": {
+    "computeRatioAvg": {
       "type": "number",
       "format": "double",
-      "description": "Relative amount of time the slowest shard spent reading input."
+      "description": "Relative amount of time the average shard spent on CPU-bound tasks."
     },
-    "writeMsMax": {
+    "endMs": {
       "type": "string",
       "format": "int64",
-      "description": "Milliseconds the slowest shard spent on writing output."
+      "description": "Stage end time represented as milliseconds since the epoch."
+    },
+    "computeMsMax": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the slowest shard spent on CPU-bound tasks."
+    },
+    "recordsRead": {
+      "type": "string",
+      "format": "int64",
+      "description": "Number of records read into the stage."
+    },
+    "completedParallelInputs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Number of parallel input segments completed."
+    },
+    "waitMsMax": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the slowest shard spent waiting to be scheduled."
+    },
+    "readRatioAvg": {
+      "type": "number",
+      "format": "double",
+      "description": "Relative amount of time the average shard spent reading input."
     },
     "readMsMax": {
       "type": "string",
@@ -32,63 +57,6 @@
         "$ref": "ExplainQueryStep.json"
       }
     },
-    "inputStages": {
-      "type": "array",
-      "description": "IDs for stages that are inputs to this stage.",
-      "items": {
-        "type": "string",
-        "format": "int64"
-      }
-    },
-    "waitRatioMax": {
-      "type": "number",
-      "format": "double",
-      "description": "Relative amount of time the slowest shard spent waiting to be scheduled."
-    },
-    "computeMsMax": {
-      "type": "string",
-      "format": "int64",
-      "description": "Milliseconds the slowest shard spent on CPU-bound tasks."
-    },
-    "slotMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Slot-milliseconds used by the stage."
-    },
-    "completedParallelInputs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Number of parallel input segments completed."
-    },
-    "endMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Stage end time represented as milliseconds since the epoch."
-    },
-    "status": {
-      "type": "string",
-      "description": "Current status for this stage."
-    },
-    "computeMsAvg": {
-      "type": "string",
-      "format": "int64",
-      "description": "Milliseconds the average shard spent on CPU-bound tasks."
-    },
-    "readRatioAvg": {
-      "type": "number",
-      "format": "double",
-      "description": "Relative amount of time the average shard spent reading input."
-    },
-    "recordsWritten": {
-      "type": "string",
-      "format": "int64",
-      "description": "Number of records written by the stage."
-    },
-    "writeRatioMax": {
-      "type": "number",
-      "format": "double",
-      "description": "Relative amount of time the slowest shard spent on writing output."
-    },
     "shuffleOutputBytes": {
       "type": "string",
       "format": "int64",
@@ -99,60 +67,101 @@
       "format": "int64",
       "description": "Milliseconds the average shard spent reading input."
     },
-    "writeRatioAvg": {
+    "writeRatioMax": {
       "type": "number",
       "format": "double",
-      "description": "Relative amount of time the average shard spent on writing output."
-    },
-    "computeRatioAvg": {
-      "type": "number",
-      "format": "double",
-      "description": "Relative amount of time the average shard spent on CPU-bound tasks."
-    },
-    "waitMsAvg": {
-      "type": "string",
-      "format": "int64",
-      "description": "Milliseconds the average shard spent waiting to be scheduled."
-    },
-    "startMs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Stage start time represented as milliseconds since the epoch."
-    },
-    "recordsRead": {
-      "type": "string",
-      "format": "int64",
-      "description": "Number of records read into the stage."
-    },
-    "waitMsMax": {
-      "type": "string",
-      "format": "int64",
-      "description": "Milliseconds the slowest shard spent waiting to be scheduled."
-    },
-    "parallelInputs": {
-      "type": "string",
-      "format": "int64",
-      "description": "Number of parallel input segments to be processed"
-    },
-    "writeMsAvg": {
-      "type": "string",
-      "format": "int64",
-      "description": "Milliseconds the average shard spent on writing output."
-    },
-    "id": {
-      "type": "string",
-      "format": "int64",
-      "description": "Unique ID for the stage within the plan."
+      "description": "Relative amount of time the slowest shard spent on writing output."
     },
     "computeRatioMax": {
       "type": "number",
       "format": "double",
       "description": "Relative amount of time the slowest shard spent on CPU-bound tasks."
     },
+    "writeMsMax": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the slowest shard spent on writing output."
+    },
+    "writeRatioAvg": {
+      "type": "number",
+      "format": "double",
+      "description": "Relative amount of time the average shard spent on writing output."
+    },
+    "writeMsAvg": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the average shard spent on writing output."
+    },
+    "recordsWritten": {
+      "type": "string",
+      "format": "int64",
+      "description": "Number of records written by the stage."
+    },
+    "inputStages": {
+      "type": "array",
+      "description": "IDs for stages that are inputs to this stage.",
+      "items": {
+        "type": "string",
+        "format": "int64"
+      }
+    },
+    "startMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Stage start time represented as milliseconds since the epoch."
+    },
+    "id": {
+      "type": "string",
+      "format": "int64",
+      "description": "Unique ID for the stage within the plan."
+    },
+    "readRatioMax": {
+      "type": "number",
+      "format": "double",
+      "description": "Relative amount of time the slowest shard spent reading input."
+    },
+    "waitRatioMax": {
+      "type": "number",
+      "format": "double",
+      "description": "Relative amount of time the slowest shard spent waiting to be scheduled."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for the stage."
+    },
+    "waitMsAvg": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the average shard spent waiting to be scheduled."
+    },
     "waitRatioAvg": {
       "type": "number",
       "format": "double",
       "description": "Relative amount of time the average shard spent waiting to be scheduled."
+    },
+    "parallelInputs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Number of parallel input segments to be processed"
+    },
+    "status": {
+      "type": "string",
+      "description": "Current status for this stage."
+    },
+    "slotMs": {
+      "type": "string",
+      "format": "int64",
+      "description": "Slot-milliseconds used by the stage."
+    },
+    "computeMsAvg": {
+      "type": "string",
+      "format": "int64",
+      "description": "Milliseconds the average shard spent on CPU-bound tasks."
+    },
+    "shuffleOutputBytesSpilled": {
+      "type": "string",
+      "format": "int64",
+      "description": "Total number of bytes written to shuffle and spilled to disk."
     },
     "computeMode": {
       "type": "string",
@@ -163,15 +172,6 @@
         "BI_ENGINE"
       ],
       "readOnly": true
-    },
-    "shuffleOutputBytesSpilled": {
-      "type": "string",
-      "format": "int64",
-      "description": "Total number of bytes written to shuffle and spilled to disk."
-    },
-    "name": {
-      "type": "string",
-      "description": "Human-readable name for the stage."
     }
   }
 }
