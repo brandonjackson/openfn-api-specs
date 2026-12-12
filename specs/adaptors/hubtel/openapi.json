@@ -1,30 +1,131 @@
 {
-  "openapi": "3.0.3",
+  "openapi": "3.1.0",
   "info": {
-    "title": "Hubtel Messaging API (SMS and OTP)",
-    "version": "v1",
-    "description": "Hubtel's messaging APIs as documented on developers.hubtel.com: the SMS API (simple, batch and personalised sends, message and batch status) at sms.hubtel.com/v1 for business accounts and smsc.hubtel.com/v1 for personal accounts, and the OTP API at api-otp.hubtel.com. The OpenFn hubtel adaptor posts to {baseUrl}/messages/send with HTTP Basic auth (client id and secret); its request() can reach any path under the configured baseUrl.",
+    "title": "Hubtel SMS API",
+    "version": "1.0.0",
+    "summary": "Send individual, batch and personalised SMS messages, and track delivery.",
+    "description": "Send individual, batch and personalised SMS messages, and track delivery.\n\nThis reference describes the production **v1** API.",
+    "x-hubtel-service": {
+      "slug": "sms",
+      "group": "Messaging",
+      "availability": [
+        "business"
+      ],
+      "allowlist": false,
+      "thirdParty": null
+    },
+    "x-hubtel-response-codes": [
+      {
+        "source": "business/api_documentation/notification_apis/1.sms.md",
+        "columns": [
+          "Http Code",
+          "Status",
+          "Description"
+        ],
+        "rows": [
+          [
+            "200",
+            "0",
+            "The request was successful and the message has been sent for onward delivery"
+          ],
+          [
+            "201",
+            "0",
+            "The request was successful and the message has been sent for onward delivery"
+          ],
+          [
+            "201",
+            "100",
+            "General invalid request. Returned when no data is sent or a malformed request is received"
+          ],
+          [
+            "201",
+            "1",
+            "Invalid Destination address received. The recipient's phone number is not a valid phone number"
+          ],
+          [
+            "201",
+            "2",
+            "Invalid Source address was sent. You need to be aware of the sender address restrictions"
+          ],
+          [
+            "400",
+            "3",
+            "The message body was too long."
+          ],
+          [
+            "400",
+            "4",
+            "The message is not routable on Hubtel gateway"
+          ],
+          [
+            "400",
+            "5",
+            "The delivery time specified was not a valid time."
+          ],
+          [
+            "",
+            "6",
+            "The message content was rejected or is invalid."
+          ],
+          [
+            "",
+            "7",
+            "One or more parameters are not allowed in the message. Details will be provided as part of the response."
+          ],
+          [
+            "",
+            "8",
+            "One or more parameters are not valid for the message. Details will be provided as part of the response."
+          ],
+          [
+            "",
+            "12",
+            "Payment required on account; Kindly fund your account"
+          ],
+          [
+            "401",
+            "",
+            "The request authorization failed"
+          ],
+          [
+            "402",
+            "",
+            "Your account does not have enough messaging credit to send the message."
+          ],
+          [
+            "403",
+            "",
+            "Forbidden. This means that the recipient has not given his/her approval to receive messages"
+          ],
+          [
+            "404",
+            "",
+            "The specified message was not found."
+          ],
+          [
+            "500",
+            "",
+            "The request failed on the server"
+          ],
+          [
+            "502",
+            "",
+            "Bad Gateway. The server could not find any appropriate gateway for the request."
+          ]
+        ]
+      }
+    ],
     "x-openfn-adaptor": "hubtel"
   },
   "servers": [
     {
-      "url": "https://sms.hubtel.com/v1",
-      "description": "SMS API, business accounts"
+      "url": "https://sms.hubtel.com",
+      "description": "Production"
     },
     {
-      "url": "https://smsc.hubtel.com/v1",
-      "description": "SMS API, personal accounts (send and status-check endpoints only)"
-    }
-  ],
-  "tags": [
-    {
-      "name": "Messages"
-    },
-    {
-      "name": "Batches"
-    },
-    {
-      "name": "OTP"
+      "url": "https://developers.hubtel.com/sandbox/v1/sms",
+      "description": "Hubtel Sandbox (test keys)"
     }
   ],
   "security": [
@@ -32,28 +133,26 @@
       "basicAuth": []
     }
   ],
+  "tags": [
+    {
+      "name": "SMS",
+      "description": "Send individual, batch and personalised SMS messages, and track delivery."
+    },
+    {
+      "name": "OTP",
+      "description": "One-time passwords (api-otp.hubtel.com). Carried over from the retired personal-account docs."
+    }
+  ],
   "paths": {
-    "/messages/send": {
+    "/v1/messages/send": {
       "get": {
-        "operationId": "quickSendMessage",
+        "operationId": "sendSmsQuick",
+        "summary": "Send an SMS with a GET request",
+        "description": "Sends one SMS with credentials and content in the query string. Prefer **Send an SMS** (POST): query strings may be recorded in server logs and expose your client secret.",
         "tags": [
-          "Messages"
-        ],
-        "summary": "Send a message (quick send, URL authentication)",
-        "description": "Credentials are passed as query parameters instead of Basic auth.",
-        "security": [
-          {}
+          "SMS"
         ],
         "parameters": [
-          {
-            "name": "clientid",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "API client id."
-          },
           {
             "name": "clientsecret",
             "in": "query",
@@ -61,7 +160,18 @@
             "schema": {
               "type": "string"
             },
-            "description": "API client secret."
+            "example": "sgrorne",
+            "description": "The client secret used to authenticate SMS requests. See [API keys and authentication](/docs/get-started/keys)."
+          },
+          {
+            "name": "clientid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "qoohqvcp",
+            "description": "The client ID used to authenticate SMS requests. See [API keys and authentication](/docs/get-started/keys)."
           },
           {
             "name": "from",
@@ -70,7 +180,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Sender ID (max 11 characters)."
+            "example": "Abrantie",
+            "description": "Sender ID or Name recipients will see. Maximum characters for this value is 11."
           },
           {
             "name": "to",
@@ -79,7 +190,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Recipient MSISDN."
+            "example": "233546335113",
+            "description": "Mobile number of recipient."
           },
           {
             "name": "content",
@@ -88,220 +200,562 @@
             "schema": {
               "type": "string"
             },
-            "description": "Message content."
+            "example": "GoTesting",
+            "description": "Content of the simple message"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Business result in ResponseCode: `0`, `1`, `2`. See the response code table.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentMessage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "rate": {
+                      "type": "number",
+                      "description": "Cost per SMS."
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of messages"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "The request status code."
+                    },
+                    "networkId": {
+                      "type": "string",
+                      "description": "networkId of message"
+                    },
+                    "clientReference": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The client reference for the message. Can be null."
+                    },
+                    "statusDescription": {
+                      "type": "string",
+                      "description": "Brief description of request status"
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "rate": 0.0309,
+                      "messageId": "9c5f3edc-529e-4182-959b-aeb17b9ddad4",
+                      "status": 0,
+                      "networkId": "62001",
+                      "clientReference": null,
+                      "statusDescription": "request submitted successfully"
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [
+            "0",
+            "1",
+            "2"
+          ],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       },
       "post": {
-        "operationId": "sendMessage",
+        "operationId": "sendSms",
+        "summary": "Send an SMS",
+        "description": "Sends one SMS from an approved sender ID. The response includes a `messageId`; delivery is reported to your callback and via **Get a message**. Sender IDs are approved per business; in test mode any sender ID works.",
         "tags": [
-          "Messages"
+          "SMS"
         ],
-        "summary": "Send a message",
-        "description": "Used by the adaptor's sendSMS().",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SendMessageRequest"
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "string",
+                    "description": "SenderId or Name recipients will see. Maximum characters for this value is 11."
+                  },
+                  "To": {
+                    "type": "string",
+                    "description": "Mobile number of recipient."
+                  },
+                  "Content": {
+                    "type": "string",
+                    "description": "Content of the message."
+                  }
+                },
+                "required": [
+                  "From",
+                  "To",
+                  "Content"
+                ]
+              },
+              "example": {
+                "From": "AbrantieLai",
+                "To": "233546335113",
+                "Content": "This is a test. Kindly ignore."
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Business result in ResponseCode: `0`, `1`, `2`. See the response code table.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentMessage"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "Submitted; also returned with a non-zero status for invalid source/destination",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SentMessage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "rate": {
+                      "type": "number",
+                      "description": "Cost per SMS."
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of messages"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "The request status code."
+                    },
+                    "networkId": {
+                      "type": "string",
+                      "description": "networkId of message"
+                    },
+                    "clientReference": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The client reference for the message. Can be null."
+                    },
+                    "statusDescription": {
+                      "type": "string",
+                      "description": "Brief description of request status"
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "rate": 0.0246,
+                      "messageId": "fab43849-6c5b-4334-a88b-d06520b1ace8",
+                      "status": 0,
+                      "networkId": "62002",
+                      "clientReference": null,
+                      "statusDescription": "request submitted successfully"
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [
+            "0",
+            "1",
+            "2"
+          ],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       }
     },
-    "/messages/batch/simple/send": {
+    "/v1/messages/batch/simple/send": {
       "post": {
-        "operationId": "sendBatchMessage",
+        "operationId": "sendSmsBatch",
+        "summary": "Send the same SMS to many recipients",
+        "description": "Sends one message to a list of recipients and returns a `batchId` plus a `messageId` per recipient.",
         "tags": [
-          "Batches"
+          "SMS"
         ],
-        "summary": "Send one message to many recipients",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BatchSimpleSendRequest"
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "string",
+                    "description": "SenderId or Name recipients will see. Maximum characters for this value is 11."
+                  },
+                  "Recipients": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "MSISDNs to receive of message"
+                  },
+                  "Content": {
+                    "type": "string",
+                    "description": "Content of the simple message"
+                  }
+                },
+                "required": [
+                  "From",
+                  "Recipients",
+                  "Content"
+                ]
+              },
+              "example": {
+                "From": "AbrantieLai",
+                "Recipients": [
+                  "233546335113",
+                  "233501431586"
+                ],
+                "Content": "Welcome to the first ever bulk SMS via API in Ghana"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Success.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentBatch"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string",
+                      "description": "The ID of the batch of messages"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "Status code of the request returned by SMS API"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "messageId": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "Contains nested objects."
+                    },
+                    "recipient": {
+                      "type": "string",
+                      "description": "MSISDNs to receive message"
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Content of the simple message"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of message"
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "batchId": "165949ee-431b-4bf8-9eca-108058a8bc32",
+                      "status": 0,
+                      "data": [
+                        {
+                          "recipient": "233546335113",
+                          "content": "Welcome to the first ever bulk SMS via API in Ghana",
+                          "messageId": "e80133f9-e822-457c-98fb-d217bc4a1f83"
+                        },
+                        {
+                          "recipient": "233501431586",
+                          "content": "Welcome to the first ever bulk SMS via API in Ghana",
+                          "messageId": "ebc7948a-7c81-4396-9104-9c99fc921069"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       }
     },
-    "/messages/batch/personalized/send": {
+    "/v1/messages/batch/personalized/send": {
       "post": {
-        "operationId": "sendPersonalizedBatch",
+        "operationId": "sendSmsPersonalized",
+        "summary": "Send a different SMS to each recipient",
+        "description": "Sends a different message to each recipient in one request, for example with each customer's name or balance. Returns a `batchId` and a `messageId` per recipient for delivery tracking.",
         "tags": [
-          "Batches"
+          "SMS"
         ],
-        "summary": "Send personalised messages to many recipients",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BatchPersonalizedSendRequest"
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "string",
+                    "description": "SenderId or Name recipients will see. Maximum characters for this value is 11."
+                  },
+                  "personalizedRecipients": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "To": {
+                          "type": "string"
+                        },
+                        "Content": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": "Contains the recipients and message content."
+                  },
+                  "To": {
+                    "type": "string",
+                    "description": "MSISDNs to receive message"
+                  },
+                  "Content": {
+                    "type": "string",
+                    "description": "Content of the simple message"
+                  }
+                },
+                "required": [
+                  "From",
+                  "personalizedRecipients",
+                  "To",
+                  "Content"
+                ]
+              },
+              "example": {
+                "From": "AbrantieCo",
+                "personalizedRecipients": [
+                  {
+                    "To": "233501431586",
+                    "Content": "Hi Pheezy, thank you for all you do for this business"
+                  },
+                  {
+                    "To": "233501431586",
+                    "Content": "Hi Joe, thank you for all you do for this business"
+                  }
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Success.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentBatch"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string",
+                      "description": "The ID of the batch of messages"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "Status code of the request returned by SMS API"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "recipient": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "messageId": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "Contains nested objects."
+                    },
+                    "recipient": {
+                      "type": "string",
+                      "description": "MSISDNs to receive message"
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Content of the simple message"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of message"
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "batchId": "18ee6a2a-29ac-41c6-b70f-de809b040584",
+                      "status": 0,
+                      "data": [
+                        {
+                          "recipient": "233501431586",
+                          "content": "Hi Pheezy, thank you for all you do for this business",
+                          "messageId": "350fd34d-dce1-4694-a4c9-d9b97d1f4593"
+                        },
+                        {
+                          "recipient": "233546335113",
+                          "content": "Hi Joe, thank you for all you do for this business",
+                          "messageId": "f58e7f2a-203a-4079-a518-7f6647099b5e"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       }
     },
-    "/messages/{messageId}": {
+    "/v1/messages/{messageId}": {
       "get": {
         "operationId": "getMessage",
+        "summary": "Get a message",
+        "description": "Returns a message's delivery status: `delivered`, `undelivered`, `rejected` or `expired`.",
         "tags": [
-          "Messages"
+          "SMS"
         ],
-        "summary": "Get the status of a message",
         "parameters": [
           {
             "name": "messageId",
@@ -314,53 +768,118 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Success.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The specified message was not found"
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "rate": {
+                      "type": "number",
+                      "description": "Cost per SMS."
+                    },
+                    "batchId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Unique identifier of batch message."
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of individual message."
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Content of the simple message."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Current status of message based on DeliveryReceipt (DLR) by Telco."
+                    },
+                    "updateTime": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "DLR update time."
+                    },
+                    "time": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "The time SMS was sent."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "MSISDN to receive message."
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "SenderId or name recipient will see."
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "rate": 0.0309,
+                      "batchId": null,
+                      "messageId": "eadbfcd0-94d1-438f-ad32-0013f34042c2",
+                      "content": "The Job is the JOB",
+                      "status": "Delivered",
+                      "updateTime": "2023-05-30T16:43:15",
+                      "time": "2023-05-30T16:43:13.7208383Z",
+                      "to": "233546335113",
+                      "from": "AbrantieCo"
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       }
     },
-    "/messages/batch/{batchId}": {
+    "/v1/messages/batch/{messageId}": {
       "get": {
         "operationId": "getMessageBatch",
+        "summary": "Get a batch",
+        "description": "Returns the delivery status of every message in a batch. Use callback delivery updates to reduce repeated status requests.",
         "tags": [
-          "Batches"
+          "SMS"
         ],
-        "summary": "Get the status of every message in a batch",
         "parameters": [
           {
-            "name": "batchId",
+            "name": "messageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -370,40 +889,148 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Success.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageBatch"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The specified batch was not found"
-          },
-          "400": {
-            "description": "Bad request (message too long, not routable, invalid delivery time)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SmsError"
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string",
+                      "description": "Unique identifier of batch message."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rate": {
+                            "type": "number"
+                          },
+                          "messageId": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "updateTime": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "time": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "to": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "Contains nested objects."
+                    },
+                    "rate": {
+                      "type": "number",
+                      "description": "Cost per SMS."
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "Unique identifier of individual message."
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Content of the simple message."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Current status of message based on DeliveryReceipt (DLR) by Telco."
+                    },
+                    "updateTime": {
+                      "type": "string",
+                      "description": "DLR update time."
+                    },
+                    "time": {
+                      "type": "string",
+                      "description": "The time SMS was sent."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "MSISDN to receive message."
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "SenderId or name recipient will see."
+                    }
+                  }
+                },
+                "examples": {
+                  "example1": {
+                    "summary": "SAMPLE RESPONSE",
+                    "value": {
+                      "batchId": "eadbfcd0-94d1-438f-ad32-0013f34042c2",
+                      "data": [
+                        {
+                          "rate": 0.0309,
+                          "messageId": "f58e7f2a-203a-4079-a518-7f6647099b5e",
+                          "content": "Hi Joe, thank you for all you do for this business",
+                          "status": "Delivered",
+                          "updateTime": "2023-03-21T12:54:43",
+                          "time": "2023-03-21T12:50:27.893495Z",
+                          "to": "233546335113",
+                          "from": "AbrantieCo"
+                        },
+                        {
+                          "rate": 0.0309,
+                          "messageId": "350fd34d-dce1-4694-a4c9-d9b97d1f4593",
+                          "content": "Hi Pheezy, thank you for all you do for this business",
+                          "status": "Delivered",
+                          "updateTime": "2023-03-21T12:50:34",
+                          "time": "2023-03-21T12:50:27.893495Z",
+                          "to": "233501431586",
+                          "from": "AbrantieCo"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           },
           "401": {
-            "description": "The request authorization failed"
-          },
-          "402": {
-            "description": "Not enough messaging credit"
+            "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "description": "Forbidden: the recipient has not agreed to receive messages"
-          },
-          "500": {
-            "description": "The request failed on the server"
+            "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "servers": [
+          {
+            "url": "https://sms.hubtel.com",
+            "description": "Production"
+          },
+          {
+            "url": "https://developers.hubtel.com/sandbox/v1/sms",
+            "description": "Hubtel Sandbox (test keys)"
+          }
+        ],
+        "x-hubtel": {
+          "host": "sms.hubtel.com",
+          "alias": "sms",
+          "service": "sms",
+          "review": "curated",
+          "simulated": true,
+          "allowlist": false,
+          "responseCodes": [],
+          "idempotency": null,
+          "legacySources": [
+            "business/api_documentation/notification_apis/1.sms.md",
+            "business/api_documentation/lending_apis/10.sms.md"
+          ]
         }
       }
     },
@@ -420,7 +1047,7 @@
           "OTP"
         ],
         "summary": "Send a one-time password",
-        "description": "Rate-limited to 5 requests per minute.",
+        "description": "Rate-limited to 5 requests per minute. Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement.",
         "requestBody": {
           "required": true,
           "content": {
@@ -442,7 +1069,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/otp/verify": {
@@ -475,7 +1103,9 @@
           "400": {
             "description": "Verification failed"
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement."
       }
     },
     "/otp/resend": {
@@ -512,7 +1142,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement."
       }
     }
   },
@@ -521,204 +1153,37 @@
       "basicAuth": {
         "type": "http",
         "scheme": "basic",
-        "description": "Base64(ClientID:ClientSecret)."
+        "description": "Base64 of `API ID:API Key`."
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid credentials.",
+        "content": {
+          "application/json": {
+            "example": {
+              "Message": "Client request keys do not match API keys on business",
+              "ResponseCode": "4101",
+              "Data": ""
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The caller's IP is not allowlisted for this service (production may time out instead), or a sandbox key lacks the scope.",
+        "content": {
+          "application/json": {
+            "example": {
+              "ResponseCode": "4030",
+              "Message": "Requests from <your-ip> are not allowed for this service. Add the IP in Workbench → IP allowlist.",
+              "code": "ip_not_allowlisted",
+              "your_ip": "<your-ip>"
+            }
+          }
+        }
       }
     },
     "schemas": {
-      "BatchMessage": {
-        "type": "object",
-        "description": "One message of a submitted batch.",
-        "properties": {
-          "recipient": {
-            "type": "string",
-            "description": "MSISDN to receive the message."
-          },
-          "content": {
-            "type": "string"
-          },
-          "messageId": {
-            "type": "string",
-            "description": "Unique identifier of the message."
-          }
-        }
-      },
-      "BatchPersonalizedSendRequest": {
-        "type": "object",
-        "required": [
-          "From",
-          "personalizedRecipients"
-        ],
-        "properties": {
-          "From": {
-            "type": "string",
-            "maxLength": 11,
-            "description": "Sender ID or name recipients will see (max 11 characters)."
-          },
-          "personalizedRecipients": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonalizedRecipient"
-            }
-          }
-        },
-        "example": {
-          "From": "MySenderId",
-          "personalizedRecipients": [
-            {
-              "To": "233200000000",
-              "Content": "Hi A, thank you for all you do"
-            },
-            {
-              "To": "233200000001",
-              "Content": "Hi B, thank you for all you do"
-            }
-          ]
-        }
-      },
-      "BatchSimpleSendRequest": {
-        "type": "object",
-        "required": [
-          "From",
-          "Recipients",
-          "Content"
-        ],
-        "properties": {
-          "From": {
-            "type": "string",
-            "maxLength": 11,
-            "description": "Sender ID or name recipients will see (max 11 characters)."
-          },
-          "Recipients": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "MSISDNs to receive the message."
-          },
-          "Content": {
-            "type": "string",
-            "description": "Content of the message."
-          }
-        },
-        "example": {
-          "From": "MySenderId",
-          "Recipients": [
-            "233200000000",
-            "233200000001"
-          ],
-          "Content": "Welcome to bulk SMS via API"
-        }
-      },
-      "Message": {
-        "type": "object",
-        "description": "Status of a sent message.",
-        "properties": {
-          "rate": {
-            "type": "number",
-            "description": "Cost per SMS."
-          },
-          "units": {
-            "type": "integer",
-            "description": "Default value is 0 (personal-account API)."
-          },
-          "batchId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Batch the message belongs to, or null."
-          },
-          "messageId": {
-            "type": "string",
-            "description": "Unique identifier of the message."
-          },
-          "content": {
-            "type": "string",
-            "description": "Content of the message."
-          },
-          "status": {
-            "type": "string",
-            "description": "Delivery status from the telco DLR.",
-            "example": "Delivered",
-            "x-documented-values": [
-              "Delivered",
-              "Sent",
-              "Pending",
-              "Blacklisted",
-              "Undeliverable",
-              "Failed",
-              "Unrouteable",
-              "Error",
-              "Rejected",
-              "NACK/0x0000000b",
-              "NACK/0x0000000a"
-            ]
-          },
-          "clientReference": {
-            "type": "string",
-            "nullable": true
-          },
-          "networkId": {
-            "type": "string",
-            "nullable": true
-          },
-          "updateTime": {
-            "type": "string",
-            "description": "When the telco delivered the message."
-          },
-          "time": {
-            "type": "string",
-            "description": "When the message was sent."
-          },
-          "to": {
-            "type": "string",
-            "description": "Recipient MSISDN."
-          },
-          "from": {
-            "type": "string",
-            "description": "Sender ID."
-          }
-        },
-        "example": {
-          "rate": 0.0309,
-          "batchId": null,
-          "messageId": "eadbfcd0-94d1-438f-ad32-0013f34042c2",
-          "content": "The Job is the JOB",
-          "status": "Delivered",
-          "updateTime": "2023-05-30T16:43:15",
-          "time": "2023-05-30T16:43:13.7208383Z",
-          "to": "233200000000",
-          "from": "MySenderId"
-        }
-      },
-      "MessageBatch": {
-        "type": "object",
-        "description": "Status of every message in a batch.",
-        "properties": {
-          "batchId": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Message"
-            }
-          }
-        },
-        "example": {
-          "batchId": "eadbfcd0-94d1-438f-ad32-0013f34042c2",
-          "data": [
-            {
-              "rate": 0.0309,
-              "messageId": "f58e7f2a-203a-4079-a518-7f6647099b5e",
-              "content": "Hi B, thank you",
-              "status": "Delivered",
-              "updateTime": "2023-03-21T12:54:43",
-              "time": "2023-03-21T12:50:27.893495Z",
-              "to": "233200000000",
-              "from": "MySenderId"
-            }
-          ]
-        }
-      },
       "OtpSession": {
         "type": "object",
         "description": "OTP session returned by send and resend.",
@@ -754,65 +1219,6 @@
           }
         }
       },
-      "PersonalizedRecipient": {
-        "type": "object",
-        "required": [
-          "To",
-          "Content"
-        ],
-        "properties": {
-          "To": {
-            "type": "string",
-            "description": "MSISDN to receive the message."
-          },
-          "Content": {
-            "type": "string",
-            "description": "Content for this recipient."
-          }
-        }
-      },
-      "ResendOtpRequest": {
-        "type": "object",
-        "required": [
-          "requestId"
-        ],
-        "properties": {
-          "requestId": {
-            "type": "string"
-          }
-        },
-        "example": {
-          "requestId": "707ebf1408f149ff826a556c5b2caba0"
-        }
-      },
-      "SendMessageRequest": {
-        "type": "object",
-        "required": [
-          "From",
-          "To",
-          "Content"
-        ],
-        "properties": {
-          "From": {
-            "type": "string",
-            "maxLength": 11,
-            "description": "Sender ID or name recipients will see (max 11 characters)."
-          },
-          "To": {
-            "type": "string",
-            "description": "Mobile number of the recipient."
-          },
-          "Content": {
-            "type": "string",
-            "description": "Content of the message."
-          }
-        },
-        "example": {
-          "From": "MySenderId",
-          "To": "233200000000",
-          "Content": "This is a test. Kindly ignore."
-        }
-      },
       "SendOtpRequest": {
         "type": "object",
         "required": [
@@ -841,92 +1247,6 @@
           "countryCode": "GH"
         }
       },
-      "SentBatch": {
-        "type": "object",
-        "description": "Result of submitting a batch (simple or personalized).",
-        "properties": {
-          "batchId": {
-            "type": "string",
-            "description": "The id of the batch of messages."
-          },
-          "status": {
-            "type": "integer",
-            "description": "Hubtel request status code (0 = submitted). Other documented values: 1 invalid destination, 2 invalid source, 3 body too long, 4 not routable, 5 invalid delivery time, 6 content rejected, 7 parameter not allowed, 8 parameter invalid, 12 payment required, 100 general invalid request."
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BatchMessage"
-            }
-          }
-        },
-        "example": {
-          "batchId": "165949ee-431b-4bf8-9eca-108058a8bc32",
-          "status": 0,
-          "data": [
-            {
-              "recipient": "233200000000",
-              "content": "Welcome to bulk SMS via API",
-              "messageId": "e80133f9-e822-457c-98fb-d217bc4a1f83"
-            }
-          ]
-        }
-      },
-      "SentMessage": {
-        "type": "object",
-        "description": "Result of submitting a single message.",
-        "properties": {
-          "rate": {
-            "type": "number",
-            "description": "Cost per SMS."
-          },
-          "messageId": {
-            "type": "string",
-            "description": "Unique identifier of the message."
-          },
-          "status": {
-            "type": "integer",
-            "description": "Hubtel request status code (0 = submitted). Other documented values: 1 invalid destination, 2 invalid source, 3 body too long, 4 not routable, 5 invalid delivery time, 6 content rejected, 7 parameter not allowed, 8 parameter invalid, 12 payment required, 100 general invalid request."
-          },
-          "networkId": {
-            "type": "string",
-            "description": "Network id of the message."
-          },
-          "clientReference": {
-            "type": "string",
-            "nullable": true,
-            "description": "Client reference of the message. Can be null."
-          },
-          "statusDescription": {
-            "type": "string",
-            "nullable": true,
-            "description": "Brief description of the request status."
-          }
-        },
-        "example": {
-          "rate": 0.0246,
-          "messageId": "fab43849-6c5b-4334-a88b-d06520b1ace8",
-          "status": 0,
-          "networkId": "62002",
-          "clientReference": null,
-          "statusDescription": "request submitted successfully"
-        }
-      },
-      "SmsError": {
-        "type": "object",
-        "description": "Error body; the docs describe the fields of SentMessage (status code + statusDescription) without a separate sample.",
-        "properties": {
-          "status": {
-            "type": "integer"
-          },
-          "statusDescription": {
-            "type": "string"
-          },
-          "messageId": {
-            "type": "string"
-          }
-        }
-      },
       "VerifyOtpRequest": {
         "type": "object",
         "required": [
@@ -950,6 +1270,20 @@
           "requestId": "707ebf1408f149ff826a556c5b2caba0",
           "prefix": "ZDSQ",
           "code": "0000"
+        }
+      },
+      "ResendOtpRequest": {
+        "type": "object",
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "requestId": "707ebf1408f149ff826a556c5b2caba0"
         }
       }
     }

@@ -1,14 +1,21 @@
-# Messenger Platform API (Meta Graph API) (facebook) v26.0
+# Messenger Platform API (Meta Graph API) (facebook) v27.0
 
 <!-- derived from openapi.json by `pnpm specs index facebook` — do not edit by hand -->
 
-base: https://graph.facebook.com/{version} | auth: apiKey (query access_token), http/bearer | 41 operations in 28 resources
+base: https://graph.facebook.com/{version} | auth: apiKey (query access_token), http/bearer | 60 operations in 36 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
+
+## Account linking
+- GET /me — getAccountLinkingRecipient: Retrieve the PSID for an account linking token
+- POST /{page_id}/unlink_accounts — unlinkAccount: Unlink a user's account
 
 ## Add a label to a thread for a Messenger page
 - POST /{thread_label_id}/label — postThreadLabelIdLabel: Associate a thread label
 - DELETE /{thread_label_id}/label — deleteThreadLabelIdLabel: Remove a thread label
+
+## Built-in NLP
+- POST /{page_id}/nlp_configs — updateNlpConfig: Enable or configure built-in NLP
 
 ## Business messaging feature status
 - POST /{id}/business_messaging_feature_status — postIdBusinessMessagingFeatureStatus: Check business messaging feature status
@@ -37,6 +44,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /{page_id}/custom_user_settings — postPageIdCustomUserSettings: Update custom user settings
 - DELETE /{page_id}/custom_user_settings — deletePageIdCustomUserSettings: Delete custom user settings
 
+## Marketing message subscription tokens
+- GET /{page_id}/notification_message_tokens — listNotificationMessageTokens: List subscription tokens for a Page
+- GET /notification_messages_{notification_messages_token} — getNotificationMessageToken: Get subscription token information
+- POST /{page_id}/notification_messages_dev_support — postNotificationMessagesDevSupport: Run a developer support action on a subscription token
+- POST /{page_id}/messaging_customer_base/unsubscribe — unsubscribeMessagingCustomerBase: Unsubscribe users from a Page's marketing messages audience
+
 ## Messaging Insights
 - GET /{page_id}/insights — getMessagingInsights: Get Page messaging insights
 
@@ -61,8 +74,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /me/messages — sendMessageAsMe: Send a message (Page token, me)
 - POST /{page_id}/messages — sendMessage: Send a message from a Page
 
+## Messenger lead forms
+- GET /{page_id}/messenger_lead_forms — listMessengerLeadForms: List Messenger lead form templates
+- POST /{page_id}/messenger_lead_forms — createMessengerLeadForm: Create a Messenger lead form template
+
 ## Messenger/IGv2 Page Moderate Conversations
 - POST /{page_id}/moderate_conversations — postPageIdModerateConversations: Moderate page conversations
+
+## Page Call Metrics
+- POST /{page_id}/call_metrics — submitCallMetrics: Submit call metrics
 
 ## Page Calls
 - POST /{page_id}/calls — postPageIdCalls: Create or update a page call action
@@ -100,5 +120,20 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /{page_id}/personas — getPageIdPersonas: List page personas
 - POST /{page_id}/personas — postPageIdPersonas: Create a page persona
 
+## Sticker API
+- GET /sticker_packs — listStickerPacks: Browse sticker packs
+- GET /sticker_packs/{sticker_pack_id}/stickers — listStickerPackStickers: Browse stickers in a pack
+- GET /sticker_search — searchStickers: Search stickers by keyword
+
 ## User Profile
 - GET /{psid} — getUserProfile: Get a user's profile (User Profile API)
+
+## Utility message templates
+- GET /message_template_library — listMessageTemplateLibrary: Search Meta's utility message template library
+- GET /{page_id}/message_templates — listPageMessageTemplates: List a Page's utility message templates
+- POST /{page_id}/message_templates — createPageMessageTemplate: Create or clone a utility message template
+
+## Welcome message flows
+- GET /{page_id}/welcome_message_flows — listWelcomeMessageFlows: List welcome message flows
+- POST /{page_id}/welcome_message_flows — saveWelcomeMessageFlow: Create or update a welcome message flow
+- DELETE /{page_id}/welcome_message_flows — deleteWelcomeMessageFlow: Delete a welcome message flow

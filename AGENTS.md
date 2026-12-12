@@ -11,7 +11,7 @@ the operating manual for keeping the copy correct and current.
 days.** `manifest.json` carries the effective `completeness` and `coverage` for
 every adaptor, and `pnpm specs report` buckets them. Both are what you steer by:
 a run that doesn't move an adaptor toward `ok` hasn't moved the north star.
-As of 2026-11-18, 57 of 104 are `ok`; 46 are best effort with a stated reason
+As of 2026-12-12, 58 of 104 are `ok`; 45 are best effort with a stated reason
 (docs-only, private API, defunct vendor); 1 is a declared subset (msgraph); none
 make no claim. "No claim" counts as incomplete, not as fine.
 
@@ -217,6 +217,9 @@ conformer-matched operation to its group. The storybook shows all three.
      Before re-capturing one, compare the derived `openapi.json` with keys and
      arrays sorted; if only the order (or just `x-discovery-revision`) moved,
      keep the committed copy and log `checked`.
+   - developers.hubtel.com answers 403 to non-browser User-Agents, Node's
+     fetch included. To re-check or re-capture hubtel, download the spec with a
+     browser User-Agent and pass it to `convert --url=<specUrl> --from=<file>`.
    - Re-capturing a drifted upstream: `convert --url` merges into `source.json`
      but drops the curated note on the re-used attempt; restore it. An adaptor
      whose `openapi.json` merges several upstreams by hand (sunbird-rc) or
