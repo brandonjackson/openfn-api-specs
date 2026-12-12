@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Messenger Platform API (Meta Graph API)",
-    "version": "v26.0",
-    "description": "Meta's Messenger Platform, served over the Graph API at graph.facebook.com: the Send API, attachment upload, Messenger profile and per-user settings, personas, custom/thread labels, conversation routing (handover), conversations and messages, moderation, page status and feature review, calling, user profile and messaging insights. The OpenFn facebook adaptor's postMessage() POSTs a Send API request to /v2.6/me/messages.",
+    "version": "v27.0",
+    "description": "Meta's Messenger Platform, served over the Graph API at graph.facebook.com: the Send API, attachment upload, Messenger profile and per-user settings, personas, custom/thread labels, conversation routing (handover), conversations and messages, moderation, page status and feature review, calling and call metrics, user profile, messaging insights, the sticker catalog, welcome message flows, marketing-message subscription tokens, utility message templates, account linking, built-in NLP and Messenger lead forms. The OpenFn facebook adaptor's postMessage() POSTs a Send API request to /v2.6/me/messages.",
     "x-openfn-adaptor": "facebook"
   },
   "externalDocs": {
@@ -14,8 +14,8 @@
       "url": "https://graph.facebook.com/{version}",
       "variables": {
         "version": {
-          "default": "v26.0",
-          "description": "Graph API version; the adaptor hard-codes v2.6."
+          "default": "v27.0",
+          "description": "Graph API version. v27.0 is the latest (Messenger Platform changelog; graph.facebook.com answers v27.0 with facebook-api-version: v27.0); Meta's generated reference pages still print v26.0 as the base URL. The adaptor hard-codes v2.6, which the live host serves as its oldest available version."
         }
       }
     }
@@ -39,7 +39,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Message send result with recipient ID, message ID, and optional attachment ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -49,11 +49,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -66,10 +76,20 @@
               "schema": {
                 "$ref": "#/components/schemas/SendMessageRequest"
               }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
             }
           }
         },
-        "description": "Send API. The adaptor's postMessage() calls POST /me/messages (with a Page access token `me` is the Page) with messaging_type UPDATE. Also used for sender actions (typing_on/off, mark_seen).",
+        "description": "Send API: messages, sender actions and suggestions. The adaptor's postMessage() calls POST /me/messages (with a Page access token `me` is the Page) with messaging_type UPDATE.",
         "externalDocs": {
           "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/reference/messenger-platform-send-api"
         }
@@ -250,7 +270,14 @@
         ],
         "responses": {
           "200": {
-            "description": "A paginated list of custom labels for the page"
+            "description": "A paginated list of custom labels for the page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCustomLabelsList"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad request",
@@ -351,6 +378,11 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCustomLabelsRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageCustomLabelsRequest"
@@ -605,6 +637,11 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCallsRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageCallsRequest"
@@ -774,6 +811,11 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCustomUserSettingsDeleteRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageCustomUserSettingsDeleteRequest"
@@ -926,6 +968,11 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCustomUserSettingsPostRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageCustomUserSettingsPostRequest"
@@ -955,7 +1002,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Response indicating whether thread control was extended",
             "content": {
               "application/json": {
                 "schema": {
@@ -965,11 +1012,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -980,7 +1037,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ThreadControlRequest"
+                "$ref": "#/components/schemas/PageExtendThreadControlRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PageExtendThreadControlRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PageExtendThreadControlRequest"
               }
             }
           }
@@ -1022,18 +1089,52 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string"
             },
-            "description": "Unix time."
+            "description": "Start of the date range. The guide documents the YYYY-MM-DD format and its examples pass Unix timestamps."
           },
           {
             "name": "until",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string"
             },
-            "description": "Unix time."
+            "description": "End of the date range. The guide documents the YYYY-MM-DD format and its examples pass Unix timestamps."
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "days_28",
+                "total_over_range"
+              ]
+            },
+            "description": "Aggregation within the since/until or date_preset range."
+          },
+          {
+            "name": "date_preset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Relative date range used instead of since and until, e.g. last_week, last_month, last_quarter."
+          },
+          {
+            "name": "breakdown",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dimensions by which the response is grouped, e.g. campaign_id, engagement_source, message_type, messaging_channel, recurring_notifications_topic (availability depends on the metric)."
           }
         ],
         "responses": {
@@ -1139,7 +1240,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Message send result with recipient ID, message ID, and optional attachment ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -1149,11 +1250,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -1166,10 +1277,20 @@
               "schema": {
                 "$ref": "#/components/schemas/SendMessageRequest"
               }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
             }
           }
         },
-        "description": "Send API. The adaptor's postMessage() calls POST /me/messages (with a Page access token `me` is the Page) with messaging_type UPDATE. Also used for sender actions (typing_on/off, mark_seen).",
+        "description": "Send API: messages, sender actions and suggestions. The adaptor's postMessage() calls POST /me/messages (with a Page access token `me` is the Page) with messaging_type UPDATE.",
         "externalDocs": {
           "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/reference/messenger-platform-send-api"
         }
@@ -1818,7 +1939,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Response indicating whether thread control was passed",
             "content": {
               "application/json": {
                 "schema": {
@@ -1828,11 +1949,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -1843,7 +1974,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ThreadControlRequest"
+                "$ref": "#/components/schemas/PagePassThreadControlRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PagePassThreadControlRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PagePassThreadControlRequest"
               }
             }
           }
@@ -1910,7 +2051,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated list of active personas for a Messenger page"
+            "description": "Paginated list of active personas for a Messenger page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagePersonasList"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad request",
@@ -2039,7 +2187,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Response indicating whether thread control was released",
             "content": {
               "application/json": {
                 "schema": {
@@ -2049,11 +2197,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -2064,7 +2222,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ThreadControlRequest"
+                "$ref": "#/components/schemas/PageReleaseThreadControlRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PageReleaseThreadControlRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PageReleaseThreadControlRequest"
               }
             }
           }
@@ -2095,7 +2263,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Response indicating whether thread control was requested",
             "content": {
               "application/json": {
                 "schema": {
@@ -2105,11 +2273,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -2120,7 +2298,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ThreadControlRequest"
+                "$ref": "#/components/schemas/PageRequestThreadControlRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PageRequestThreadControlRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PageRequestThreadControlRequest"
               }
             }
           }
@@ -2151,7 +2339,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Response indicating whether thread control was taken",
             "content": {
               "application/json": {
                 "schema": {
@@ -2161,11 +2349,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -2176,7 +2374,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ThreadControlRequest"
+                "$ref": "#/components/schemas/PageTakeThreadControlRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PageTakeThreadControlRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PageTakeThreadControlRequest"
               }
             }
           }
@@ -2205,6 +2413,15 @@
             "description": "Page ID (or `me` with a Page access token)."
           },
           {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fields selected for return, separated by comma. More details in section 'Fields'(https://developers.facebook.com/docs/graph-api/overview). Note only field selection (with nesting) is supported, but not all the features of Field Expansion(https://developers.facebook.com/docs/graph-api/guides/field-expansion/), e.g. limit, offset, etc."
+          },
+          {
             "name": "recipient",
             "in": "query",
             "required": true,
@@ -2216,7 +2433,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Thread owner details for a page conversation",
             "content": {
               "application/json": {
                 "schema": {
@@ -2226,11 +2443,21 @@
             }
           },
           "400": {
-            "description": "Error.",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GraphError"
+                  "$ref": "#/components/schemas/StandardError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardError"
                 }
               }
             }
@@ -2594,6 +2821,11 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageUserMessageThreadLabelLabelDeleteRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageUserMessageThreadLabelLabelDeleteRequest"
@@ -2666,9 +2898,1088 @@
         "requestBody": {
           "required": true,
           "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageUserMessageThreadLabelLabelRequest"
+              }
+            },
             "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/PageUserMessageThreadLabelLabelRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sticker_packs": {
+      "get": {
+        "operationId": "listStickerPacks",
+        "summary": "Browse sticker packs",
+        "tags": [
+          "Sticker API"
+        ],
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supported locale code (e.g. vi_VN, ja_JP, ko_KR). Default: en_US."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerPackList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the available sticker packs. Uses an App access token (app_id|app_secret) as access_token. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/sticker-api"
+        }
+      }
+    },
+    "/sticker_packs/{sticker_pack_id}/stickers": {
+      "get": {
+        "operationId": "listStickerPackStickers",
+        "summary": "Browse stickers in a pack",
+        "tags": [
+          "Sticker API"
+        ],
+        "parameters": [
+          {
+            "name": "sticker_pack_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sticker pack ID."
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supported locale code (e.g. vi_VN, ja_JP, ko_KR). Default: en_US."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the stickers in one pack. Uses an App access token (app_id|app_secret) as access_token. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/sticker-api"
+        }
+      }
+    },
+    "/sticker_search": {
+      "get": {
+        "operationId": "searchStickers",
+        "summary": "Search stickers by keyword",
+        "tags": [
+          "Sticker API"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search query (minimum 2 characters)."
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supported locale code (e.g. vi_VN, ja_JP, ko_KR). Default: en_US. Searches in the specified language first and falls back to English."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Searches stickers across all packs. Uses an App access token (app_id|app_secret) as access_token. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/sticker-api"
+        }
+      }
+    },
+    "/{page_id}/call_metrics": {
+      "post": {
+        "operationId": "submitCallMetrics",
+        "summary": "Submit call metrics",
+        "tags": [
+          "Page Call Metrics"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`success` is true if the data was submitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Submits call quality metrics to Meta after a call completes (within 24 hours, once per call). Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/calling/metrics"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCallMetricsRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{page_id}/welcome_message_flows": {
+      "get": {
+        "operationId": "listWelcomeMessageFlows",
+        "summary": "List welcome message flows",
+        "tags": [
+          "Welcome message flows"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          },
+          {
+            "name": "flow_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The identifier of the flow to fetch"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Maximum number of flows to fetch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WelcomeMessageFlow"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the flows the calling app created for the Page, or one flow when flow_id is given. The guide shows a bare JSON array. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/ads/ads-welcome-message-flows"
+        }
+      },
+      "post": {
+        "operationId": "saveWelcomeMessageFlow",
+        "summary": "Create or update a welcome message flow",
+        "tags": [
+          "Welcome message flows"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WelcomeMessageFlowResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a flow (returns flow_id) or, with flow_id, updates one (returns success). A flow connected to an ad cannot be updated. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/ads/ads-welcome-message-flows"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/WelcomeMessageFlowRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWelcomeMessageFlow",
+        "summary": "Delete a welcome message flow",
+        "tags": [
+          "Welcome message flows"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Deletes a flow. A flow connected to an ad cannot be deleted. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/ads/ads-welcome-message-flows"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/WelcomeMessageFlowDeleteRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{page_id}/notification_message_tokens": {
+      "get": {
+        "operationId": "listNotificationMessageTokens",
+        "summary": "List subscription tokens for a Page",
+        "tags": [
+          "Marketing message subscription tokens"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Maximum number of tokens to return in a single request. Default 100, maximum 1000."
+          },
+          {
+            "name": "do_not_return_duplicates",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "If true, prevents returning multiple tokens for the same recipient; limits the fetch to a maximum of 10,000 tokens."
+          },
+          {
+            "name": "custom_audience_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated custom audience IDs to filter by; an audience is included only when 100 or more users matched."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationMessageTokenList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the Page's marketing-message subscription tokens. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/get-subscription-tokens"
+        }
+      }
+    },
+    "/notification_messages_{notification_messages_token}": {
+      "get": {
+        "operationId": "getNotificationMessageToken",
+        "summary": "Get subscription token information",
+        "tags": [
+          "Marketing message subscription tokens"
+        ],
+        "parameters": [
+          {
+            "name": "notification_messages_token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Subscription token ID; the node is addressed as notification_messages_<token id>."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationMessageToken"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns information about one subscription token. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/get-subscription-tokens"
+        }
+      }
+    },
+    "/{page_id}/notification_messages_dev_support": {
+      "post": {
+        "operationId": "postNotificationMessagesDevSupport",
+        "summary": "Run a developer support action on a subscription token",
+        "tags": [
+          "Marketing message subscription tokens"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          },
+          {
+            "name": "recipient",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON object {\"notification_messages_token\": \"<token>\"}."
+          },
+          {
+            "name": "developer_action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "e.g. ENABLE_FOLLOWUP_MESSAGE."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Shown in the m.me/rn topic registration guide with developer_action=ENABLE_FOLLOWUP_MESSAGE; no further semantics are documented. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/discovery/m-me-links"
+        }
+      }
+    },
+    "/{page_id}/messaging_customer_base/unsubscribe": {
+      "post": {
+        "operationId": "unsubscribeMessagingCustomerBase",
+        "summary": "Unsubscribe users from a Page's marketing messages audience",
+        "tags": [
+          "Marketing message subscription tokens"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingCustomerBaseUnsubscribeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Unsubscribes matched users at the Page level. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/grow-marketing-messages-audience"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessagingCustomerBaseUnsubscribeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/message_template_library": {
+      "get": {
+        "operationId": "listMessageTemplateLibrary",
+        "summary": "Search Meta's utility message template library",
+        "tags": [
+          "Utility message templates"
+        ],
+        "parameters": [
+          {
+            "name": "name_or_content",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Match on the template name or message content."
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Language code, e.g. en."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists Meta's pre-approved utility message templates. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/utility-messages"
+        }
+      }
+    },
+    "/{page_id}/message_templates": {
+      "get": {
+        "operationId": "listPageMessageTemplates",
+        "summary": "List a Page's utility message templates",
+        "tags": [
+          "Utility message templates"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Match on the template name."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the templates in the Page's template library. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/utility-messages"
+        }
+      },
+      "post": {
+        "operationId": "createPageMessageTemplate",
+        "summary": "Create or clone a utility message template",
+        "tags": [
+          "Utility message templates"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a Page-owned template from components, or clones a Meta library template with library_template_name. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/send-messages/utility-messages"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageTemplateCreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "getAccountLinkingRecipient",
+        "summary": "Retrieve the PSID for an account linking token",
+        "tags": [
+          "Account linking"
+        ],
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "recipient"
+          },
+          {
+            "name": "account_linking_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Short-lived token Messenger passes to the login callback; valid for 5 minutes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLinkingRecipient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "PSID retrieval endpoint of the account linking flow: with a Page access token, fields=recipient and a valid unexpired account_linking_token. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/identity/account-linking"
+        }
+      }
+    },
+    "/{page_id}/unlink_accounts": {
+      "post": {
+        "operationId": "unlinkAccount",
+        "summary": "Unlink a user's account",
+        "tags": [
+          "Account linking"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlinkAccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Account unlink endpoint (shown as /me/unlink_accounts). Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/identity/account-linking"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlinkAccountRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{page_id}/nlp_configs": {
+      "post": {
+        "operationId": "updateNlpConfig",
+        "summary": "Enable or configure built-in NLP",
+        "tags": [
+          "Built-in NLP"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          },
+          {
+            "name": "nlp_enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true to enable NLP for the Page, false to disable it."
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Language model other than the default English, e.g. PORTUGUESE."
+          },
+          {
+            "name": "custom_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token of a custom Wit.ai app to use."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NlpConfigResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Enables, disables or configures built-in NLP (Wit.ai) for the Page. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/built-in-nlp"
+        }
+      }
+    },
+    "/{page_id}/messenger_lead_forms": {
+      "get": {
+        "operationId": "listMessengerLeadForms",
+        "summary": "List Messenger lead form templates",
+        "tags": [
+          "Messenger lead forms"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessengerLeadFormList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the Page's Messenger lead generation form templates. The guide names the endpoint without showing a response. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/ads"
+        }
+      },
+      "post": {
+        "operationId": "createMessengerLeadForm",
+        "summary": "Create a Messenger lead form template",
+        "tags": [
+          "Messenger lead forms"
+        ],
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page ID (or `me` with a Page access token)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessengerLeadFormCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates the automated question template for Messenger Ads for Leads. Templates cannot be edited or deleted once created. Authored from the Messenger Platform guide (no generated reference page).",
+        "externalDocs": {
+          "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/ads"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessengerLeadFormRequest"
               }
             }
           }
@@ -2723,21 +4034,19 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "image",
-              "audio",
-              "video",
-              "file",
-              "template"
-            ]
+            "description": "Attachment type: image, video, audio, file, template, location, reel, ig_reel, post, ig_post, sticker, like_heart, media_share, fallback"
           },
           "payload": {
-            "$ref": "#/components/schemas/AttachmentPayload"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttachmentPayload"
+              }
+            ],
+            "description": "Attachment payload. Shape varies by attachment type; see each field description for applicable types."
           }
         },
         "required": [
-          "type",
-          "payload"
+          "type"
         ]
       },
       "AttachmentPayload": {
@@ -2745,33 +4054,262 @@
         "properties": {
           "url": {
             "type": "string",
-            "description": "Media URL."
+            "description": "Applies to the following attachment types: image, video, audio, file. URL of the media asset to send."
           },
           "is_reusable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Applies to the following attachment types: image, video, audio, file. If true, returns a reusable attachment_id in the response."
           },
           "attachment_id": {
             "type": "string",
-            "description": "A saved attachment."
+            "description": "Applies to the following attachment types: image, video, audio, file. Reusable attachment ID from a previous upload (mutually exclusive with url)."
           },
           "template_type": {
             "type": "string",
-            "description": "generic, button, media, receipt, product, coupon, customer_feedback, ..."
+            "description": "Applies to the following attachment type: template. Template type (e.g., generic, button, receipt, media, product, one_time_notif_req, notification_messages, coupon, customer_feedback, list, compact_list)."
           },
           "elements": {
             "type": "array",
             "items": {
-              "type": "object"
-            }
+              "$ref": "#/components/schemas/PageMessagesTemplateElement"
+            },
+            "description": "Applies to templates of type generic, list, receipt, media, product, image_grid, or notification_messages. Array of element objects whose fields depend on template_type."
+          },
+          "text": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type button). Message text displayed with the buttons."
           },
           "buttons": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Button"
-            }
+            },
+            "description": "Applies to the following attachment type: template (with template_type button or generic). Array of button objects (web_url, postback, phone_number, etc.)."
           },
-          "text": {
-            "type": "string"
+          "title": {
+            "type": "string",
+            "description": "Applies to templates of type generic, receipt, coupon, customer_feedback, or notification_messages. Title text of the template element or single opt-in card."
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type generic, receipt, coupon or customer_feedback). Subtitle text displayed below the title."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Applies to templates of type generic, coupon, or notification_messages. URL of the image displayed in the template element or single opt-in card."
+          },
+          "image_aspect_ratio": {
+            "type": "string",
+            "description": "Applies to generic and notification_messages templates. Aspect ratio for template images, either horizontal or square."
+          },
+          "default_action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Button"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type generic). Default action triggered when the element is tapped. Shares the button schema; type is restricted to web_url, open_native, or game_play."
+          },
+          "sticker_id": {
+            "type": "integer",
+            "description": "Applies to the following attachment type: sticker. ID of the sticker to send."
+          },
+          "messenger_sticker_id": {
+            "type": "string",
+            "description": "Applies to the following attachment type: sticker. Messenger sticker ID for Messenger-specific stickers."
+          },
+          "coordinates": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesCoordinates"
+              }
+            ],
+            "description": "Applies to the following attachment type: location. Coordinates object containing lat and long fields."
+          },
+          "lat": {
+            "type": "number",
+            "description": "Applies to the following attachment type: location. Latitude of the location."
+          },
+          "long": {
+            "type": "number",
+            "description": "Applies to the following attachment type: location. Longitude of the location."
+          },
+          "reel_video_id": {
+            "type": "string",
+            "description": "Applies to the following attachment types: reel, ig_reel. ID of the reel video to share."
+          },
+          "id": {
+            "type": "string",
+            "description": "Applies to the following attachment types: media_share, post, ig_post, sticker. ID of the shared media / post / sticker."
+          },
+          "product": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesProductAttachment"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type product). Product object for product template attachments."
+          },
+          "webview_share_button": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type generic). Controls visibility of the webview share button: show or hide."
+          },
+          "multi_image_count": {
+            "type": "integer",
+            "description": "Applies to the following attachment type: template (with template_type generic). Number of images to display in a multi-image element."
+          },
+          "expires_in_days": {
+            "type": "integer",
+            "description": "Applies to the following attachment type: template (with template_type one_time_notif_req or customer_feedback). For one_time_notif_req, number of days before the one-time notification token expires; for customer_feedback, number of days the feedback form stays open."
+          },
+          "status": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type appointment_booking). Booking status."
+          },
+          "start_time": {
+            "type": "integer",
+            "description": "Applies to the following attachment type: template (with template_type appointment_booking). Unix timestamp of appointment start."
+          },
+          "end_time": {
+            "type": "integer",
+            "description": "Applies to the following attachment type: template (with template_type appointment_booking). Unix timestamp of appointment end."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type appointment_booking). Timezone string (e.g., America/Los_Angeles)."
+          },
+          "booking_id": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type appointment_booking). Booking ID for the appointment."
+          },
+          "coupon_code": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type coupon). Coupon code shown to the user."
+          },
+          "coupon_url": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type coupon). URL where the user redeems the coupon."
+          },
+          "coupon_url_button_title": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type coupon). Title of the button that opens coupon_url."
+          },
+          "coupon_pre_message": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type coupon). Message text sent before the coupon."
+          },
+          "payload": {
+            "type": "string",
+            "description": "Applies to coupon and notification_messages templates. Data sent back via webhook when the user taps a coupon. For a single notification opt-in card, this is the developer payload for the opt-in."
+          },
+          "notification_messages_timezone": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Timezone for notification cadence, shared across all cards in a carousel."
+          },
+          "sharable": {
+            "type": "boolean",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Whether the receipt can be shared."
+          },
+          "recipient_name": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Name of the person the order is for."
+          },
+          "merchant_name": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Merchant name shown on the receipt. Defaults to the Page name."
+          },
+          "order_number": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Order number. Must be unique per Page."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). ISO 4217 currency code of the order."
+          },
+          "payment_method": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Payment method shown on the receipt, for example Visa 1234."
+          },
+          "timestamp": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type receipt). Order time in Unix seconds, as a string or an integer. Defaults to the request time."
+          },
+          "note": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). Note shown on the receipt."
+          },
+          "order_url": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). URL of the order."
+          },
+          "cancellation_url": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type receipt). URL where the user can cancel the order."
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesReceiptSummary"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type receipt). Payment summary of the order."
+          },
+          "address": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesReceiptAddress"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type receipt). Shipping address of the order."
+          },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesReceiptAdjustment"
+            },
+            "description": "Applies to the following attachment type: template (with template_type receipt). Payment adjustments, such as discounts."
+          },
+          "button_title": {
+            "type": "string",
+            "description": "Applies to the following attachment type: template (with template_type customer_feedback). Title of the button that opens the feedback form."
+          },
+          "feedback_screens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesFeedbackScreen"
+            },
+            "description": "Applies to the following attachment type: template (with template_type customer_feedback). Screens of the feedback form. Each screen holds its questions."
+          },
+          "business_privacy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesFeedbackBusinessPrivacy"
+              }
+            ],
+            "description": "Applies to the following attachment type: template (with template_type customer_feedback). Link to the business privacy policy shown on the form."
+          },
+          "ext_url": {
+            "type": "string",
+            "description": "Applies to the following attachment types (internal use only): image, video, audio, file. External media URL set by the server; rarely provided by the client."
+          },
+          "notification_messages_frequency": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Before Graph API v16.0, this field is required and accepts DAILY, WEEKLY, or MONTHLY."
+          },
+          "notification_messages_reoptin": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Use ENABLED to offer a renewal opt-in or DISABLED to skip it. Defaults to ENABLED."
+          },
+          "notification_messages_cta_text": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Select one of SIGN_UP, SIGN_UP_WITHOUT_MESSAGES, ALLOW, GET, GET_UPDATES, OPT_IN, FREQUENCY, SEND_ME_UPDATES, or GET_OFFERS as the opt-in button label. Defaults to GET_OFFERS."
           }
         },
         "description": "Media or template payload; the template fields depend on template_type."
@@ -2852,7 +4390,7 @@
         "properties": {
           "feature": {
             "type": "string",
-            "description": "The name of the business messaging feature to check"
+            "description": "The name of the business messaging feature to check. Required; the endpoint checks it to return the Graph API error when it is missing."
           }
         },
         "required": [
@@ -2867,7 +4405,7 @@
             "items": {
               "$ref": "#/components/schemas/BusinessMessagingFeatureStatusFeatureParams"
             },
-            "description": "List of features to check the status of"
+            "description": "List of features to check the status of. Required; the endpoint checks it to return the Graph API error when it is missing."
           }
         },
         "required": [
@@ -2891,30 +4429,35 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "web_url, postback, phone_number, account_link, account_unlink, game_play."
+            "description": "Button type: web_url, postback, phone_number, account_link, account_unlink, or game_play."
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Button title displayed to the user. Required for all button types except account_link and account_unlink."
           },
           "url": {
-            "type": "string"
+            "type": "string",
+            "description": "Applies to button type: web_url, account_link. Target URL opened when the button is tapped."
           },
           "payload": {
-            "type": "string"
+            "type": "string",
+            "description": "Applies to button type: postback, phone_number. Postback data sent back via webhook on tap; for phone_number, the phone number in +<country><area><number> format."
           },
           "webview_height_ratio": {
             "type": "string",
-            "enum": [
-              "compact",
-              "tall",
-              "full"
-            ]
+            "description": "Applies to button type: web_url. Height of the webview: compact, tall, or full."
           },
           "messenger_extensions": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Applies to button type: web_url. Whether to enable Messenger Extensions in the webview."
           },
           "fallback_url": {
-            "type": "string"
+            "type": "string",
+            "description": "Applies to button type: web_url (with messenger_extensions=true). URL opened in clients that do not support Messenger Extensions."
+          },
+          "webview_share_button": {
+            "type": "string",
+            "description": "Applies to button type: web_url. Controls share button visibility in the webview: hide (default: show)."
           }
         },
         "required": [
@@ -3167,6 +4710,10 @@
                 "$ref": "#/components/schemas/Paging"
               }
             }
+          },
+          "is_owner": {
+            "type": "boolean",
+            "description": "Whether the calling app owns the thread (conversation routing); returned only when requested with ?fields=is_owner."
           }
         },
         "required": [
@@ -3329,7 +4876,7 @@
             "description": "The type of error"
           },
           "code": {
-            "type": "string",
+            "type": "integer",
             "description": "The error code"
           }
         },
@@ -3379,11 +4926,22 @@
         "properties": {
           "question": {
             "type": "string",
-            "description": "Ice breaker question text"
+            "description": "Ice breaker question text (non-localized)"
           },
           "payload": {
             "type": "string",
-            "description": "Payload sent when user selects this ice breaker"
+            "description": "Payload sent when user selects this ice breaker (non-localized)"
+          },
+          "locale": {
+            "type": "string",
+            "description": "Locale of a localized ice breaker set"
+          },
+          "call_to_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IceBreakerCallToAction"
+            },
+            "description": "Ice breakers for this locale"
           },
           "platform": {
             "type": "string",
@@ -3394,11 +4952,7 @@
             ],
             "description": "Platform for this ice breaker (MESSENGER or INSTAGRAM)"
           }
-        },
-        "required": [
-          "question",
-          "payload"
-        ]
+        }
       },
       "Ice_breakers2": {
         "type": "object",
@@ -3467,7 +5021,7 @@
           "value": {},
           "end_time": {
             "type": "string",
-            "format": "date-time"
+            "description": "UTC end time for the metric; the guide documents a Unix timestamp and shows it as a string (e.g. \"1665175977\")."
           }
         }
       },
@@ -3575,6 +5129,23 @@
                 }
               }
             }
+          },
+          "reply_to": {
+            "type": "object",
+            "properties": {
+              "mid": {
+                "type": "string"
+              },
+              "is_self_reply": {
+                "type": "boolean",
+                "description": "True when the reply is to the sender's own message."
+              }
+            },
+            "description": "Present only when the message is a reply to another message in the thread."
+          },
+          "marketing_message_id": {
+            "type": "string",
+            "description": "Present only on a marketing message sent with the Marketing Message API for Messenger; the message_id used to send it."
           }
         },
         "required": [
@@ -3733,20 +5304,57 @@
         "properties": {
           "text": {
             "type": "string",
-            "description": "Up to 2000 characters."
+            "description": "Message text (UTF-8, max 2000 characters)"
+          },
+          "dynamic_text": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesDynamicText"
+              }
+            ],
+            "description": "Dynamic text object with fallback and personalization"
           },
           "attachment": {
-            "$ref": "#/components/schemas/Attachment"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Attachment"
+              }
+            ],
+            "description": "Attachment object (image, audio, video, file, or template)"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "description": "Array of attachment objects for list picker"
+          },
+          "quick_reply_type": {
+            "type": "string",
+            "description": "Quick reply type"
           },
           "quick_replies": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/QuickReply"
-            }
+            },
+            "description": "Array of quick reply objects shown below the message"
+          },
+          "sticker_id": {
+            "type": "integer",
+            "description": "Sticker ID to send"
+          },
+          "template": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesTemplate"
+              }
+            ],
+            "description": "Template object (generic, button, receipt, airline, etc.)"
           },
           "metadata": {
             "type": "string",
-            "description": "Echoed in message_echoes webhooks."
+            "description": "Custom metadata string (max 1000 characters)"
           }
         },
         "description": "Message content: text or attachment, optionally with quick replies."
@@ -3970,11 +5578,7 @@
             ],
             "description": "The review status of the feature (approved, pending, limited, or rejected)"
           }
-        },
-        "required": [
-          "feature",
-          "status"
-        ]
+        }
       },
       "PageMessagingFeatureReviewResponse": {
         "type": "object",
@@ -4301,6 +5905,14 @@
         "type": "object",
         "properties": {
           "id": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
             "description": "The Universal Scoped ID (Messenger PSID or IG Scoped ID) of the user to moderate."
           }
         },
@@ -4706,6 +6318,10 @@
           },
           "email": {
             "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "description": "Instagram username (Instagram conversations)."
           }
         },
         "required": [
@@ -4972,20 +6588,19 @@
         "properties": {
           "content_type": {
             "type": "string",
-            "enum": [
-              "text",
-              "user_phone_number",
-              "user_email"
-            ]
+            "description": "Quick reply content type: text, user_phone_number, user_email, location"
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Quick reply button title"
           },
           "payload": {
-            "type": "string"
+            "type": "string",
+            "description": "Custom data sent back via webhook on click"
           },
           "image_url": {
-            "type": "string"
+            "type": "string",
+            "description": "URL of image for the quick reply button"
           }
         },
         "required": [
@@ -4997,23 +6612,63 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Page-scoped user ID (PSID)."
+            "description": "Page-scoped user ID (PSID) of the recipient"
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "Phone number for customer matching"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesRecipientName"
+              }
+            ],
+            "description": "User name object with first_name and last_name for customer matching"
           },
           "user_ref": {
             "type": "string",
-            "description": "user_ref from the checkbox plugin."
-          },
-          "post_id": {
-            "type": "string",
-            "description": "Post ID, for private replies."
+            "description": "Pre-checked plugin user reference"
           },
           "comment_id": {
             "type": "string",
-            "description": "Comment ID, for private replies."
+            "description": "Comment ID for private reply"
+          },
+          "post_id": {
+            "type": "string",
+            "description": "Post ID for private reply"
+          },
+          "follow_id": {
+            "type": "string",
+            "description": "Instagram follow identifier for a private reply"
+          },
+          "story_id": {
+            "type": "string",
+            "description": "Instagram user story identifier for a story-share private reply"
+          },
+          "poll_response_id": {
+            "type": "string",
+            "description": "Instagram poll response identifier for a private reply"
+          },
+          "player_id": {
+            "type": "string",
+            "description": "Instant Games player identifier"
+          },
+          "video_question_response_id": {
+            "type": "string",
+            "description": "Video text question response identifier for a private reply"
+          },
+          "one_time_notif_token": {
+            "type": "string",
+            "description": "One-time notification token"
           },
           "notification_messages_token": {
             "type": "string",
-            "description": "Token from a marketing-message opt-in."
+            "description": "Recurring notification messages token"
+          },
+          "login_id": {
+            "type": "string",
+            "description": "Facebook Login ID for private reply"
           }
         },
         "description": "Exactly one identifier of who receives the message."
@@ -5058,52 +6713,80 @@
         "type": "object",
         "properties": {
           "recipient": {
-            "$ref": "#/components/schemas/Recipient"
-          },
-          "messaging_type": {
-            "type": "string",
-            "enum": [
-              "RESPONSE",
-              "UPDATE",
-              "MESSAGE_TAG"
-            ]
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Recipient"
+              }
+            ],
+            "description": "Recipient object. Exactly one identifier field must be provided: id (page-scoped user ID) for regular messages, phone_number + name for customer matching, user_ref for checkbox plugin, comment_id or post_id for private replies, one_time_notif_token for one-time notifications, notification_messages_token for recurring notifications, or login_id for Facebook Login."
           },
           "message": {
-            "$ref": "#/components/schemas/OutgoingMessage"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OutgoingMessage"
+              }
+            ],
+            "description": "Message object with text, attachment, template, or quick replies"
           },
           "sender_action": {
             "type": "string",
-            "enum": [
-              "typing_on",
-              "typing_off",
-              "mark_seen",
-              "react",
-              "unreact"
-            ]
+            "description": "Sender action: mark_seen, typing_on, typing_off, react, unreact"
           },
-          "notification_type": {
+          "payload": {
             "type": "string",
-            "enum": [
-              "REGULAR",
-              "SILENT_PUSH",
-              "NO_PUSH"
-            ]
+            "description": "Extra payload data for suggestion or reaction actions"
           },
           "tag": {
             "type": "string",
-            "description": "Message tag when messaging_type is MESSAGE_TAG, e.g. ACCOUNT_UPDATE, CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE, HUMAN_AGENT."
+            "description": "Message tag for sending outside the 24-hour messaging window Since 2026-04-27 the deprecated tags CONFIRMED_EVENT_UPDATE, ACCOUNT_UPDATE and POST_PURCHASE_UPDATE are rejected with error code 100 (Messenger Platform changelog, 2026-03-27)."
+          },
+          "messaging_type": {
+            "type": "string",
+            "description": "Messaging type: RESPONSE, UPDATE, MESSAGE_TAG, NON_PROMOTIONAL_SUBSCRIPTION, UTILITY"
+          },
+          "thread_control": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesThreadControl"
+              }
+            ],
+            "description": "Thread control / handover protocol data"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Thread folder: partnership (requires creator_marketplace capability)"
+          },
+          "reply_to": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesReplyTo"
+              }
+            ],
+            "description": "Message ID to reply to for threaded replies"
+          },
+          "notification_type": {
+            "type": "string",
+            "description": "Push notification type: REGULAR, SILENT_PUSH, NO_PUSH"
           },
           "persona_id": {
             "type": "string",
-            "description": "Send as a persona."
+            "description": "Messenger Platform Persona ID to send as"
           },
-          "reply_to": {
-            "type": "object",
-            "properties": {
-              "mid": {
-                "type": "string"
-              }
-            }
+          "suggestion_action": {
+            "type": "string",
+            "description": "Suggestion action: impression, accept, dismiss"
+          },
+          "bot_response_id": {
+            "type": "string",
+            "description": "Bot response ID (1P internal apps only)"
+          },
+          "bot_invocation_message_id": {
+            "type": "string",
+            "description": "Bot invocation message ID (1P internal apps only)"
+          },
+          "is_ai_agent": {
+            "type": "boolean",
+            "description": "AI agent send flag. Requires partner-agent-context capability whenever supplied, including false."
           }
         },
         "required": [
@@ -5115,15 +6798,18 @@
         "type": "object",
         "properties": {
           "recipient_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Page-scoped user ID of the message recipient"
           },
           "message_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Unique ID for the sent message"
+          },
+          "attachment_id": {
+            "type": "string",
+            "description": "ID for a reusable attachment, returned when is_reusable is set"
           }
         },
-        "required": [
-          "recipient_id"
-        ],
         "description": "Send API result."
       },
       "Session": {
@@ -5192,38 +6878,6 @@
         ],
         "description": "Generic Graph API success flag."
       },
-      "ThreadControlRequest": {
-        "type": "object",
-        "properties": {
-          "recipient": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "description": "PSID."
-              }
-            },
-            "required": [
-              "id"
-            ]
-          },
-          "target_app_id": {
-            "type": "string",
-            "description": "Pass: the app to hand the thread to (263902037430900 = Page inbox)."
-          },
-          "metadata": {
-            "type": "string",
-            "description": "Passed to the receiving app in the webhook."
-          },
-          "duration": {
-            "type": "integer",
-            "description": "Extend: seconds."
-          }
-        },
-        "required": [
-          "recipient"
-        ]
-      },
       "ThreadOwner": {
         "type": "object",
         "properties": {
@@ -5231,11 +6885,20 @@
             "type": "object",
             "properties": {
               "app_id": {
-                "type": "string"
+                "type": "string",
+                "description": "App ID of the application that currently owns the conversation thread"
+              },
+              "expiration": {
+                "type": "integer",
+                "description": "Unix timestamp when the current thread ownership expires"
               }
-            }
+            },
+            "description": "Current thread ownership details for the requested conversation"
           }
         },
+        "required": [
+          "thread_owner"
+        ],
         "description": "Current owner of a conversation thread."
       },
       "ThreadOwnerList": {
@@ -5245,7 +6908,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ThreadOwner"
-            }
+            },
+            "description": "Thread owner records matching the requested recipient"
           }
         },
         "required": [
@@ -5314,10 +6978,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id"
-        ],
-        "description": "User Profile API: public profile of the person behind a PSID (fields per ?fields= and granted permissions)."
+        "description": "User Profile API: public profile of the person behind a PSID (fields per ?fields= and granted permissions). An empty object is returned when the app cannot access the profile."
       },
       "Weekly_operating_hours": {
         "type": "object",
@@ -5357,6 +7018,1309 @@
           "open_time",
           "close_time"
         ]
+      },
+      "PageMessagesRecipientName": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "description": "First name for customer matching"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name for customer matching"
+          }
+        }
+      },
+      "PageMessagesDynamicText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Dynamic text content (UTF-8, max 2000 characters)"
+          },
+          "fallback_text": {
+            "type": "string",
+            "description": "Fallback text if dynamic text cannot be rendered"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "PageMessagesImageGridImageAction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Action type: web_url or postback."
+          },
+          "url": {
+            "type": "string",
+            "description": "Applies to action type: web_url. URL opened on tap."
+          },
+          "payload": {
+            "type": "string",
+            "description": "Applies to action type: postback. Data sent back via webhook on tap."
+          },
+          "text": {
+            "type": "string",
+            "description": "Applies to action type: postback. Text of the message sent on tap."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PageMessagesImageGridImage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the image (mutually exclusive with attachment_id)."
+          },
+          "attachment_id": {
+            "type": "string",
+            "description": "Reusable attachment ID of the image (mutually exclusive with url)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Title shown with the image."
+          },
+          "is_hero_image": {
+            "type": "boolean",
+            "description": "Whether the image is shown as the large hero image."
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesImageGridImageAction"
+              }
+            ],
+            "description": "Action triggered when the image is tapped."
+          }
+        }
+      },
+      "PageMessagesTemplateElement": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Applies to templates of type generic, list, receipt, image_grid, or notification_messages. Title text of the element."
+          },
+          "subtitle": {
+            "type": "string",
+            "description": "Applies to template_type: generic, list, receipt, image_grid. Subtitle text displayed below the title."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Applies to templates of type generic, list, receipt, or notification_messages. URL of the image displayed in the element."
+          },
+          "payload": {
+            "type": "string",
+            "description": "Applies to notification_messages carousel templates. Developer payload for this opt-in card."
+          },
+          "default_action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Button"
+              }
+            ],
+            "description": "Applies to template_type: generic, list. Default action triggered when the element is tapped. Shares the button schema; type is restricted to web_url."
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Button"
+            },
+            "description": "Applies to template_type: generic, list, media, image_grid. Array of button objects shown with the element."
+          },
+          "media_type": {
+            "type": "string",
+            "description": "Applies to template_type: media. Type of the media element: image or video."
+          },
+          "url": {
+            "type": "string",
+            "description": "Applies to template_type: media. URL of a Facebook-hosted image or video."
+          },
+          "attachment_id": {
+            "type": "string",
+            "description": "Applies to template_type: media. Reusable attachment ID for the media (mutually exclusive with url)."
+          },
+          "id": {
+            "type": "string",
+            "description": "Applies to template_type: product. Product ID of the catalog item to share."
+          },
+          "retailer_id": {
+            "type": "string",
+            "description": "Applies to template_type: product. Retailer-provided product ID for the catalog item."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesImageGridImage"
+            },
+            "description": "Applies to template_type: image_grid. Images shown in the grid (2 to 6)."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Applies to template_type: receipt. Quantity of the item. Defaults to 1."
+          },
+          "price": {
+            "type": "number",
+            "description": "Applies to template_type: receipt. Price of the item. 0 for a free item."
+          },
+          "currency": {
+            "type": "string",
+            "description": "Applies to template_type: receipt. ISO 4217 currency code of the item price."
+          },
+          "notification_messages_frequency": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Before Graph API v16.0, this field is required and accepts DAILY, WEEKLY, or MONTHLY."
+          },
+          "notification_messages_reoptin": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Use ENABLED to offer a renewal opt-in or DISABLED to skip it. Defaults to ENABLED."
+          },
+          "notification_messages_cta_text": {
+            "type": "string",
+            "description": "Applies to notification_messages templates. Select one of SIGN_UP, SIGN_UP_WITHOUT_MESSAGES, ALLOW, GET, GET_UPDATES, OPT_IN, FREQUENCY, SEND_ME_UPDATES, or GET_OFFERS as the opt-in button label. Defaults to GET_OFFERS."
+          }
+        }
+      },
+      "PageMessagesCoordinates": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "description": "Latitude of the location."
+          },
+          "long": {
+            "type": "number",
+            "description": "Longitude of the location."
+          }
+        },
+        "required": [
+          "lat",
+          "long"
+        ]
+      },
+      "PageMessagesProductElement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product ID of the catalog item."
+          },
+          "retailer_id": {
+            "type": "string",
+            "description": "Retailer-provided product ID of the catalog item."
+          }
+        }
+      },
+      "PageMessagesProductAttachment": {
+        "type": "object",
+        "properties": {
+          "elements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesProductElement"
+            },
+            "description": "Array of product elements. Each element identifies a catalog product by id or retailer_id."
+          }
+        }
+      },
+      "PageMessagesReceiptSummary": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "number",
+            "description": "Subtotal of the order."
+          },
+          "shipping_cost": {
+            "type": "number",
+            "description": "Shipping cost of the order."
+          },
+          "total_tax": {
+            "type": "number",
+            "description": "Total tax of the order."
+          },
+          "total_cost": {
+            "type": "number",
+            "description": "Total cost of the order."
+          }
+        }
+      },
+      "PageMessagesReceiptAddress": {
+        "type": "object",
+        "properties": {
+          "street_1": {
+            "type": "string",
+            "description": "First line of the shipping street address."
+          },
+          "street_2": {
+            "type": "string",
+            "description": "Second line of the shipping street address."
+          },
+          "city": {
+            "type": "string",
+            "description": "City of the shipping address."
+          },
+          "state": {
+            "type": "string",
+            "description": "State or region of the shipping address."
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Postal code of the shipping address."
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code of the shipping address."
+          }
+        }
+      },
+      "PageMessagesReceiptAdjustment": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the adjustment, for example a discount."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount of the adjustment."
+          }
+        }
+      },
+      "PageMessagesFeedbackFollowUp": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the follow-up question: free_form."
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text of the follow-up answer box."
+          }
+        }
+      },
+      "PageMessagesFeedbackQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Business-defined question ID, returned in the feedback webhook."
+          },
+          "type": {
+            "type": "string",
+            "description": "Question type, for example csat or nps."
+          },
+          "title": {
+            "type": "string",
+            "description": "Text of the question shown to the user."
+          },
+          "score_label": {
+            "type": "string",
+            "description": "Labels of the score scale, for example neg_pos."
+          },
+          "score_option": {
+            "type": "string",
+            "description": "Score scale, for example five_stars."
+          },
+          "follow_up": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesFeedbackFollowUp"
+              }
+            ],
+            "description": "Optional free-form follow-up question shown after the score."
+          }
+        }
+      },
+      "PageMessagesFeedbackScreen": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesFeedbackQuestion"
+            },
+            "description": "Questions shown on this screen of the form."
+          }
+        }
+      },
+      "PageMessagesFeedbackBusinessPrivacy": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the business privacy policy page."
+          }
+        }
+      },
+      "PageMessagesTemplateLanguage": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Language code (e.g., en_US)"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "PageMessagesTemplateParameter": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Parameter type (e.g., text, image, video, payload)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text value for the parameter"
+          },
+          "payload": {
+            "type": "string",
+            "description": "Payload value for the parameter"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL value for the parameter"
+          },
+          "parameter_name": {
+            "type": "string",
+            "description": "Name of the parameter"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PageMessagesTemplateComponent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Component type: header, body, title, buttons"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesTemplateParameter"
+            },
+            "description": "Component parameters"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PageMessagesTemplate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Template name"
+          },
+          "language": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMessagesTemplateLanguage"
+              }
+            ],
+            "description": "Template language object"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMessagesTemplateComponent"
+            },
+            "description": "Template components"
+          }
+        },
+        "required": [
+          "name",
+          "language"
+        ]
+      },
+      "PageMessagesThreadControl": {
+        "type": "object",
+        "properties": {
+          "control_type": {
+            "type": "string",
+            "description": "Thread control type: pass or release"
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Target app ID for pass_thread_control"
+          },
+          "metadata": {
+            "type": "string",
+            "description": "Additional metadata for thread control. Expected to be a JSON-encoded string representing an object where each key is a string and each value is either a string or an integer (e.g., {\"customer_id\": \"abc123\", \"priority\": 1}). Max 15 fields; string values max 200 characters."
+          }
+        }
+      },
+      "PageMessagesReplyTo": {
+        "type": "object",
+        "properties": {
+          "mid": {
+            "type": "string",
+            "description": "Message ID of the message to reply to"
+          }
+        }
+      },
+      "ThreadControlRecipient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Page-scoped ID (PSID) for Messenger or Instagram-scoped ID (IGSID) for Instagram. Documented as integer; numeric strings are accepted and normalized to an integer."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "PageExtendThreadControlRequest": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThreadControlRecipient"
+              }
+            ],
+            "description": "The recipient whose thread control should be extended"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Duration in seconds to extend thread control"
+          }
+        },
+        "required": [
+          "recipient"
+        ]
+      },
+      "PagePassThreadControlRequest": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThreadControlRecipient"
+              }
+            ],
+            "description": "The recipient whose thread control should be passed"
+          },
+          "target_app_id": {
+            "type": "integer",
+            "description": "App ID of the target app to pass thread control to"
+          },
+          "metadata": {
+            "type": "string",
+            "description": "Metadata for the thread control request"
+          }
+        },
+        "required": [
+          "recipient"
+        ]
+      },
+      "PageReleaseThreadControlRequest": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThreadControlRecipient"
+              }
+            ],
+            "description": "The recipient whose conversation thread control should be released."
+          }
+        },
+        "required": [
+          "recipient"
+        ]
+      },
+      "PageRequestThreadControlRequest": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThreadControlRecipient"
+              }
+            ],
+            "description": "The recipient whose thread control is being requested"
+          },
+          "metadata": {
+            "type": "string",
+            "description": "Metadata for the thread control request"
+          }
+        },
+        "required": [
+          "recipient"
+        ]
+      },
+      "PageTakeThreadControlRequest": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThreadControlRecipient"
+              }
+            ],
+            "description": "The recipient whose thread control should be taken"
+          },
+          "metadata": {
+            "type": "string",
+            "description": "Optional metadata to pass to the secondary app"
+          }
+        },
+        "required": [
+          "recipient"
+        ]
+      },
+      "PageCustomLabelsList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageCustomLabelsGetResponse"
+            },
+            "description": "This array represents the page of data returned."
+          },
+          "paging": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Paging2"
+              }
+            ],
+            "description": "Pagination metadata"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "description": "A paginated list of custom labels."
+      },
+      "PagePersonasList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PagePersonasResponse"
+            },
+            "description": "This array represents the page of data returned."
+          },
+          "paging": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Paging2"
+              }
+            ],
+            "description": "Pagination metadata"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "description": "Paginated list of active personas for a Messenger page."
+      },
+      "IceBreakerCallToAction": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Ice breaker question text"
+          },
+          "payload": {
+            "type": "string",
+            "description": "Payload sent when user selects this ice breaker"
+          }
+        },
+        "required": [
+          "question",
+          "payload"
+        ]
+      },
+      "StickerPack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "preview_image_url": {
+            "type": "string"
+          },
+          "sticker_count": {
+            "type": "integer"
+          }
+        },
+        "description": "A pack in Meta's first-party sticker catalog.",
+        "example": {
+          "id": "840909108572865",
+          "name": "Catster",
+          "description": "Let your inner cat do the talking",
+          "preview_image_url": "https://scontent.xx.fbcdn.net/v/t39.1997-6/...",
+          "sticker_count": 21
+        }
+      },
+      "StickerPackList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StickerPack"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Sticker": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "is_animated": {
+            "type": "boolean"
+          }
+        },
+        "description": "A sticker in Meta's first-party sticker catalog; send it with message.sticker_id on the Send API.",
+        "example": {
+          "id": "842488328414943",
+          "name": "Cat with heart eyes",
+          "image_url": "https://scontent.xx.fbcdn.net/v/t39.1997-6/...",
+          "width": 240,
+          "height": 240,
+          "is_animated": false
+        }
+      },
+      "StickerList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sticker"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PageCallMetricsRequest": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "The platform the call took place on. `messenger` is the only possible value for now."
+          },
+          "call_id": {
+            "type": "string",
+            "description": "The unique id for the call whose data is being submitted"
+          },
+          "end_call_reason": {
+            "type": "string",
+            "enum": [
+              "Call_End_Accept_After_Hang_Up",
+              "Caller_Not_Visible",
+              "Camera_Permission_Denied",
+              "Client_Error",
+              "Client_Interrupted",
+              "Connection_Dropped",
+              "Hangup_Call",
+              "Ignore_Call",
+              "In_Another_Call",
+              "Inactive_Timeout",
+              "Incoming_Timeout",
+              "Max_Allowed_Participants_Reached",
+              "Microphone_Permission_Denied",
+              "No_Answer_Timeout",
+              "No_Permission",
+              "Removed_By_Participant",
+              "Ring_Muted",
+              "Signaling_Message_Failed",
+              "Unexpected_End_Of_Call",
+              "Unknown",
+              "Version_Unsupported",
+              "WebRTC_Error"
+            ],
+            "description": "The reason the call was ended."
+          },
+          "end_call_subreason": {
+            "type": "string",
+            "description": "Freeform additional detail on why the call ended, e.g. specific error information."
+          },
+          "call_ended_time": {
+            "type": "integer",
+            "description": "Unix timestamp for when the business received the hangup webhook or a success response for the terminate request."
+          },
+          "first_audio_packet_received_time": {
+            "type": "integer",
+            "description": "Unix timestamp for when the first audio packet was received from the consumer."
+          },
+          "audio_stats": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Dictionary of values from the RTC stats report. The guide's table names jitter, packets_lost, packets_received, round_trip_time_ms, jitter_buffer_delay_ms, concealed_samples, silent_concealed_samples and total_samples_duration_ms; its sample request and script use jitter_sec, round_trip_time_sec, jitter_buffer_delay_sec and total_samples_duration_sec."
+          }
+        },
+        "description": "Network metrics submitted after a Messenger call completes."
+      },
+      "WelcomeMessageFlow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "welcome_message": {
+            "type": "string",
+            "description": "The welcome message flow as a JSON string."
+          },
+          "eligible_platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "instagram, messenger."
+          },
+          "last_update_time": {
+            "type": "string",
+            "description": "e.g. 2023-09-01T05:20:38+0000"
+          },
+          "is_used_in_ad": {
+            "type": "boolean",
+            "description": "Whether the flow is connected to an ad; a flow in use cannot be updated or deleted."
+          }
+        },
+        "description": "A welcome message flow a messaging partner app registers for Click-to-Messenger / Click-to-Instagram-Direct ads.",
+        "example": {
+          "id": "123456789",
+          "name": "Driver Sign up",
+          "welcome_message": "<JSON String>",
+          "eligible_platforms": [
+            "instagram",
+            "messenger"
+          ],
+          "last_update_time": "2023-09-01T05:20:38+0000",
+          "is_used_in_ad": false
+        }
+      },
+      "WelcomeMessageFlowRequest": {
+        "type": "object",
+        "properties": {
+          "flow_id": {
+            "type": "string",
+            "description": "The flow to update. Omit to create a new flow."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the flow. Required when creating."
+          },
+          "welcome_message_flow": {
+            "description": "JSON array of Send API style message objects sent when the ad is clicked. Required when creating."
+          },
+          "eligible_platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Platforms the flow can be shown on: [\"instagram\", \"messenger\"]. Required when creating."
+          }
+        },
+        "description": "Create (no flow_id) or update (flow_id plus at least one other field) a welcome message flow."
+      },
+      "WelcomeMessageFlowResult": {
+        "type": "object",
+        "properties": {
+          "flow_id": {
+            "type": "string",
+            "description": "ID of the created flow (create)."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Returned on update."
+          }
+        },
+        "description": "Result of creating or updating a welcome message flow."
+      },
+      "WelcomeMessageFlowDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "flow_id": {
+            "type": "string",
+            "description": "The identifier of the flow to delete"
+          }
+        },
+        "required": [
+          "flow_id"
+        ]
+      },
+      "NotificationMessageToken": {
+        "type": "object",
+        "properties": {
+          "notification_messages_token": {
+            "type": "string",
+            "description": "The customer's subscription token."
+          },
+          "recipient_id": {
+            "type": "string",
+            "description": "The customer's Page-scoped ID (PSID)."
+          },
+          "notification_messages_reoptin": {
+            "type": "string",
+            "description": "Re-opt-in status, e.g. ENABLED."
+          },
+          "creation_timestamp": {
+            "description": "When the token was created. Timestamp; the type is not documented (shown unquoted in one example and as a quoted string in another)."
+          },
+          "token_expiry_timestamp": {
+            "description": "When the token expires. Timestamp; the type is not documented (shown unquoted in one example and as a quoted string in another)."
+          },
+          "user_token_status": {
+            "type": "string",
+            "description": "Token status, e.g. REFRESHED."
+          },
+          "topic_title": {
+            "type": "string",
+            "description": "The message's title."
+          },
+          "notification_messages_timezone": {
+            "type": "string",
+            "description": "The customer's timezone."
+          },
+          "next_eligible_time": {
+            "description": "When the app can send the next marketing message to the recipient. Timestamp; the type is not documented (shown unquoted in one example and as a quoted string in another)."
+          },
+          "is_previously_messaged": {
+            "type": "boolean",
+            "description": "Whether the Page has previously sent a marketing message to the token."
+          },
+          "custom_audience_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Custom audiences the token matched in (tokens created during a Custom Audience upload, which omit recipient_id and the timestamps)."
+          }
+        },
+        "description": "A marketing-message subscription token: a person opted in to marketing messages from a Page."
+      },
+      "NotificationMessageTokenList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationMessageToken"
+            }
+          },
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MessagingCustomerBaseUnsubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phone": {
+                  "type": "string",
+                  "description": "Raw E.164 or SHA-256 hashed phone number."
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Raw lowercase or SHA-256 hashed email address."
+                },
+                "psid": {
+                  "type": "string",
+                  "description": "Page-scoped ID. Not combinable with other identifiers."
+                },
+                "subscriber_token": {
+                  "type": "string",
+                  "description": "Subscription token ID. Not combinable with other identifiers."
+                }
+              }
+            },
+            "description": "Non-empty array of rows; each row is phone, email, phone and email, psid, or subscriber_token."
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MessagingCustomerBaseUnsubscribeResponse": {
+        "type": "object",
+        "properties": {
+          "invalid_rows_count": {
+            "type": "integer",
+            "description": "Rows not processed because of invalid identifiers, identifier combinations or formats."
+          }
+        },
+        "description": "Result of unsubscribing users from a Page's marketing messages audience."
+      },
+      "MessageTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name, used when sending."
+          },
+          "language": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "description": "e.g. UTILITY"
+          },
+          "topic": {
+            "type": "string",
+            "description": "e.g. ORDER_MANAGEMENT"
+          },
+          "usecase": {
+            "type": "string",
+            "description": "e.g. DELIVERY_CONFIRMATION"
+          },
+          "industry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "body": {
+            "type": "string"
+          },
+          "body_params": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "body_param_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "A utility message template (from Meta's template library or a Page's own library).",
+        "example": {
+          "name": "order_confirmation_1",
+          "language": "en",
+          "category": "UTILITY",
+          "topic": "ORDER_MANAGEMENT",
+          "usecase": "DELIVERY_CONFIRMATION",
+          "industry": [
+            "E_COMMERCE"
+          ],
+          "body": "{{1}}, your order was successfully delivered!",
+          "body_params": [
+            "John"
+          ],
+          "body_param_types": [
+            "TEXT"
+          ],
+          "buttons": [
+            {
+              "type": "URL",
+              "text": "Manage order",
+              "url": "https://www.example.com"
+            }
+          ],
+          "id": "7635027653257090"
+        }
+      },
+      "MessageTemplateList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageTemplate"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MessageTemplateCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the template."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code of the message text."
+          },
+          "category": {
+            "type": "string",
+            "description": "UTILITY."
+          },
+          "parameter_format": {
+            "type": "string",
+            "description": "NAMED for named parameters ({{customer_name}}); positional ({{1}}) when omitted."
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Message components (HEADER, BODY, ...) each with type, format, text and an example object (header_text, body_text, header_text_named_params, body_text_named_params, header_handle). Required for a Page-owned template."
+          },
+          "library_template_name": {
+            "type": "string",
+            "description": "Name of the Meta library template being cloned."
+          },
+          "library_template_body_inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Body inputs for a cloned library template."
+          },
+          "library_template_button_inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Button inputs for a cloned library template."
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "category"
+        ]
+      },
+      "MessageTemplateCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Review status, e.g. APPROVED."
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "description": "A created or cloned utility message template."
+      },
+      "AccountLinkingRecipient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page ID."
+          },
+          "recipient": {
+            "type": "string",
+            "description": "The user's PSID."
+          }
+        },
+        "description": "PSID resolved from an account_linking_token."
+      },
+      "UnlinkAccountRequest": {
+        "type": "object",
+        "properties": {
+          "psid": {
+            "type": "string",
+            "description": "PSID of the user to unlink."
+          }
+        },
+        "required": [
+          "psid"
+        ]
+      },
+      "UnlinkAccountResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "e.g. \"unlink account success\""
+          }
+        },
+        "description": "Result of unlinking an account."
+      },
+      "NlpConfigResult": {
+        "type": "object",
+        "description": "Response body is not documented in the Messenger Platform guide."
+      },
+      "MessengerLeadFormStep": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "description": "Orders the questions and messages."
+          },
+          "message": {
+            "type": "string",
+            "description": "The text for the step."
+          },
+          "step_type": {
+            "type": "string",
+            "enum": [
+              "CONFIRMATION",
+              "DISQUALIFY",
+              "INTRO",
+              "QUESTION"
+            ],
+            "description": "An INTRO and a CONFIRMATION step are required."
+          },
+          "reply_type": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "PREFILL",
+              "QUICK_REPLIES"
+            ]
+          },
+          "prefill_type": {
+            "type": "string",
+            "enum": [
+              "CITY",
+              "EMAIL",
+              "PHONE"
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Answers for a question. Required for reply_type QUICK_REPLIES."
+          },
+          "next_step_ids": {
+            "description": "The next step or possible steps; the example passes a single step_id string or an array of step ids, one per answer."
+          },
+          "allow_to_skip": {
+            "type": "boolean"
+          },
+          "answer_validation_enabled": {
+            "type": "boolean",
+            "description": "Supports city, country, email, national ID, phone number and zip code validation."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "MessengerLeadFormRequest": {
+        "type": "object",
+        "properties": {
+          "template_name": {
+            "type": "string"
+          },
+          "privacy_url": {
+            "type": "string",
+            "description": "Privacy policy URL."
+          },
+          "reminder_text": {
+            "type": "string",
+            "description": "Text reminding the person to complete the form."
+          },
+          "step_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessengerLeadFormStep"
+            }
+          }
+        },
+        "required": [
+          "template_name",
+          "privacy_url",
+          "reminder_text",
+          "step_list"
+        ]
+      },
+      "MessengerLeadFormCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of the Messenger lead generation template."
+          }
+        },
+        "description": "A created Messenger lead form template."
+      },
+      "MessengerLeadFormList": {
+        "type": "object",
+        "description": "Response shape is not documented in the Messenger Platform guide."
       }
     }
   }

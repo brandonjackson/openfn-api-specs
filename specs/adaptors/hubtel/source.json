@@ -1,24 +1,42 @@
 {
   "adaptor": "hubtel",
   "npm": "@openfn/language-hubtel",
-  "origin": "generated",
-  "upstreamFormat": "docs",
+  "origin": "found-openapi",
+  "upstreamFormat": "openapi-3.1",
   "coverage": "full",
   "derivedFrom": null,
-  "completeness": "best-effort",
-  "completenessReason": "docs-only",
+  "completeness": "complete",
+  "completenessReason": null,
   "attempts": [
     {
-      "kind": "docs-site",
-      "url": "https://developers.hubtel.com/api/_content/query",
+      "kind": "openapi",
+      "url": "https://developers.hubtel.com/openapi/v1/sms.json",
       "result": "used",
-      "note": "developers.hubtel.com is a Nuxt Content site; its content API returns each docs page as a JSON AST including code samples. The search index (/api/_content/search-*) lists 32 pages; the messaging pages (business notification_apis/sms, identical lending_apis/sms, personal messaging/sms and messaging/otp) and the authentication pages were read in full."
+      "note": "Found 2026-12-12. The rebuilt docs site publishes one OpenAPI 3.1 file per v1 service (listed in /openapi/v1/index.json and described at /docs/tools/openapi); sms.json is the Messaging service: 6 operations on sms.hubtel.com, all marked x-hubtel review 'curated'. The host answers 403 to non-browser User-Agents (plain curl, Node fetch), so the file was fetched with a browser User-Agent and captured with convert --from; a drift re-check needs the same."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://developers.hubtel.com/openapi/sandbox-v1.json",
+      "result": "rejected",
+      "note": "Hubtel's combined OpenAPI 3.1 of all 15 v1 services (50 paths) in the sandbox layout (/v1/sms/v1/messages/... under developers.hubtel.com/sandbox). Same SMS operations as sms.json but with sandbox paths and every other Hubtel product, which this adaptor's configuration does not reach."
+    },
+    {
+      "kind": "postman",
+      "url": "https://developers.hubtel.com/openapi/postman/hubtel-v1.json",
+      "result": "rejected",
+      "note": "Hubtel now publishes a Postman collection ('Hubtel v1 (sandbox)', linked from /docs/tools/postman). It is generated from the same OpenAPI files and uses sandbox URLs; the same 6 SMS requests, no OTP. The OpenAPI is the better source."
     },
     {
       "kind": "openapi",
       "url": "https://sms.hubtel.com/swagger/v1/swagger.json",
       "result": "not-found",
-      "note": "403 Forbidden (also /swagger/index.html) on sms.hubtel.com, smsc.hubtel.com and api-otp.hubtel.com, so a Swagger document may exist but is not public; /openapi.json, /v1/swagger.json and /api-docs are 404."
+      "note": "403 Forbidden (also /swagger/index.html) on sms.hubtel.com, smsc.hubtel.com and api-otp.hubtel.com, so a Swagger document may exist but is not public; /openapi.json, /v1/swagger.json and /api-docs are 404. Re-tried 2026-12-12 with a browser User-Agent: unchanged (403 on sms.hubtel.com and api-otp.hubtel.com; /openapi.json on sms.hubtel.com 404). The well-known paths on developers.hubtel.com (/openapi.json, /openapi.yaml, /swagger.json, /api/openapi.json, /.well-known/openapi.json) are 404; the vendor spec lives under /openapi/v1/ instead."
+    },
+    {
+      "kind": "docs-site",
+      "url": "https://developers.hubtel.com/api/_content/query",
+      "result": "rejected",
+      "note": "Source of the 2026-11-13 docs-authored spec, superseded on 2026-12-12. developers.hubtel.com was then a Nuxt Content site whose content API returned each docs page as a JSON AST. The site has since been rebuilt on Next.js: /api/_content/* is 404, the business SMS page redirects to /docs/api-documentation/notification-apis/sms, and the personal-account pages (messaging/sms on smsc.hubtel.com, messaging/otp) are gone."
     },
     {
       "kind": "docs-site",
@@ -45,19 +63,41 @@
       "note": "no Hubtel-owned public workspace linked from the docs; the docs pages embed curl/PHP/Python/JS snippets instead."
     }
   ],
-  "verifiedAgainst": ["ast.json", "adaptor-source"],
+  "verifiedAgainst": [
+    "ast.json",
+    "adaptor-source",
+    "vendor-docs"
+  ],
   "modifications": [],
   "sources": [
-    "https://developers.hubtel.com/docs/business/api_documentation/notification_apis/sms",
-    "https://developers.hubtel.com/docs/personal/api_documentation/messaging/sms",
+    "https://developers.hubtel.com/openapi/v1/sms.json",
+    "https://developers.hubtel.com/openapi/v1/index.json",
+    "https://developers.hubtel.com/docs/tools/openapi",
+    "https://developers.hubtel.com/docs/api-documentation/notification-apis/sms",
+    "https://developers.hubtel.com/docs/api/v1/sms",
+    "https://developers.hubtel.com/docs/guides/sms-delivery",
+    "https://developers.hubtel.com/docs/get-started/keys",
+    "https://developers.hubtel.com/llms-full.txt",
+    "https://developers.hubtel.com/sitemap.xml",
     "https://developers.hubtel.com/docs/personal/api_documentation/messaging/otp",
-    "https://developers.hubtel.com/docs/business/getting_started/authentication",
-    "https://developers.hubtel.com/api/_content/search-1791802963918",
     "https://cdn.jsdelivr.net/npm/@openfn/language-hubtel/ast.json",
     "https://cdn.jsdelivr.net/npm/@openfn/language-hubtel/dist/index.cjs",
     "https://github.com/OpenFn/adaptors/tree/main/packages/hubtel"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-11-13",
-  "notes": "Hubtel's messaging API authored from developers.hubtel.com (docs only; Hubtel's Swagger endpoints answer 403). The adaptor is an SMS adaptor: sendSMS() POSTs {From, To, Content} to {baseUrl}/messages/send with Basic auth (clientId:clientSecret), and request() reaches any path under that baseUrl, so 'full' here means the whole documented messaging surface: 6 SMS operations (GET quick send with URL credentials, POST send, batch simple, batch personalised, message status, batch status) on sms.hubtel.com/v1 (business; smsc.hubtel.com/v1 serves the personal-account subset with the same paths), plus the 3 OTP operations on api-otp.hubtel.com, modelled with a path-level server. Hubtel's payment, lending, verification and other product APIs are separate services on other hosts and are not reachable through this adaptor's configuration; they are out of scope. The July stub's getMessageStatus path and Status/MessageId/Rate/NetworkId response were not what the docs show (the real fields are camelCase rate/messageId/status/networkId/clientReference/statusDescription) and have been replaced. Error bodies are not sampled in the docs; SmsError is the documented status/statusDescription pair. OTP verify returns no body. Phone numbers, sender names and personal names in samples are replaced with placeholders."
+  "capturedAt": "2026-12-12",
+  "lastCheckedAt": "2026-12-12",
+  "notes": "Hubtel's SMS API. Until 2026-12-12 this was a docs-authored spec; Hubtel has since rebuilt developers.hubtel.com and now publishes an OpenAPI 3.1 file per service, so upstream.json is Hubtel's own sms.json saved verbatim and openapi.json is that file plus supplement.json (9 operations: 6 vendor, 3 supplement; before: 9 docs-authored). The adaptor is an SMS adaptor (v1.1.4): sendSMS() POSTs {From, To, Content} to {baseUrl}/messages/send with Basic auth and request() reaches any path under that baseUrl, so with baseUrl https://sms.hubtel.com/v1 its call is the vendor spec's POST /v1/messages/send (the vendor file puts /v1 in the paths, not the server; the docs-authored spec had it in the server). 'Full' is the whole SMS service as Hubtel now documents it: quick send (GET, credentials in the query), send, simple batch, personalised batch, message status and batch status, checked one-to-one against the SMS guide and the six /docs/api/v1/sms/* reference pages. Hubtel's payment, payout, lending, verification and other services have their own OpenAPI files and hosts and are out of scope. Known weaknesses of the vendor file, left as published: every schema is inline, so data-schemas no longer has SentMessage, Message or BatchMessage; it was generated from the legacy docs tables, so fields of nested objects are repeated at the top level (recipient/content/messageId in the batch-send responses, rate..from in the batch status) and the personalised-batch request lists To and Content as required top-level fields although its own example carries them only inside personalizedRecipients; the batch-status path parameter is named messageId where the guide calls it batchId; only 200, 401 and 403 responses are declared although the guide's response-code table also lists 201, 400, 402, 404, 500 and 502; and its examples carry Hubtel's sample phone numbers and names. Dropped with the docs rebuild and no longer verifiable from vendor material: the personal-account SMS host smsc.hubtel.com/v1 (same paths; its page now 404, host still answers 403), the personal-only Message fields units/clientReference/networkId, and the OTP API on api-otp.hubtel.com. The three OTP operations are kept in supplement.json, unchanged from the 2026-11-13 capture and marked deprecated; whether Hubtel still supports them is unknown (the host still answers, its docs page is gone). New in the vendor file: a sandbox server (developers.hubtel.com/sandbox/v1/sms) and x-hubtel metadata per operation.",
+  "supplement": {
+    "file": "supplement.json",
+    "from": [
+      "https://developers.hubtel.com/docs/personal/api_documentation/messaging/otp"
+    ],
+    "note": "The 3 OTP operations (POST /otp/send, /otp/verify, /otp/resend on api-otp.hubtel.com, path-level server) carried over unchanged from the docs-authored spec of 2026-11-13. Their source page was removed in the developers.hubtel.com rebuild (404 on 2026-12-12; no Wayback snapshot), and Hubtel's SMS OpenAPI does not cover OTP, so they are marked deprecated: true and cannot be re-verified against live vendor material."
+  },
+  "upstream": {
+    "specUrl": "https://developers.hubtel.com/openapi/v1/sms.json",
+    "format": "openapi-3.1",
+    "contentHash": "sha256:ec1a76d56649d0a91bef78746748ad99523623fd34f05fb34739ca18feb44e88",
+    "fetchedAt": "2026-12-12"
+  }
 }

@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaAnalyticsFlatCostGroup",
-    "capturedAt": "2026-12-10"
+    "capturedAt": "2026-12-12"
   },
   "properties": {
     "actor": {
@@ -73,6 +73,24 @@
       "description": "API key that authenticated the requests, as a tagged API key ID, whichever identity `actor` resolves to. Populated only when `api_key_id` is in `group_by[]`; null for usage not authenticated by an API key.",
       "examples": [
         "apikey_01BcDeFgHjKmNpQrStUvWxYz"
+      ],
+      "x-anthropic-beta-required": [
+        "analytics-usage-cost-2026-08-24"
+      ]
+    },
+    "claude_project_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Claude Project Id",
+      "description": "claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or `chan_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, for most usage from before Project IDs were captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` \"1h\" and at most 6 hours with \"1m\"; a parent organization's API key can group by it only with daily buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.",
+      "examples": [
+        "claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH"
       ],
       "x-anthropic-beta-required": [
         "analytics-usage-cost-2026-08-24"
@@ -328,6 +346,34 @@
         "standard"
       ]
     },
+    "tags": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Tags",
+      "description": "The row's value for each tag in `group_by[]`, under its namespace, as in `{\"claude_project\": {\"cost_code\": \"CC4410\"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.",
+      "x-anthropic-beta-required": [
+        "analytics-usage-cost-2026-08-24"
+      ]
+    },
     "token_type": {
       "anyOf": [
         {
@@ -382,6 +428,7 @@
     "actor_type",
     "agent_id",
     "api_key_id",
+    "claude_project_id",
     "claude_tag_category",
     "claude_tag_user_id",
     "context_window",
@@ -397,6 +444,7 @@
     "session_id",
     "slack_channel_id",
     "speed",
+    "tags",
     "token_type",
     "user_profile_id",
     "workspace_id"

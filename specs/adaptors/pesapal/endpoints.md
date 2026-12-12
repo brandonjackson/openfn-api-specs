@@ -16,7 +16,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Internal
 - GET /api/tests/fx/convert — convertFx: Convert an amount between currencies (test endpoint) (deprecated)
-- GET /api/health — getHealth: Health check (sandbox only) (deprecated)
+- GET /api/health — getHealth: Health check (deprecated)
 - POST /api/webhooks/fingerprintjs/blockFingerprint — blockFingerprint: FingerprintJS webhook receiver (deprecated)
 - POST /api/webhooks/fingerprintjs/blockFingerprintBasicAuth — blockFingerprintBasicAuth: FingerprintJS webhook receiver (basic auth) (deprecated)
 

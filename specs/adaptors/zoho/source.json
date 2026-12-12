@@ -12,13 +12,13 @@
       "kind": "openapi",
       "url": "https://github.com/zoho/analytics-oas",
       "result": "rejected",
-      "note": "Zoho's own OpenAPI 3.1 files (10 domain files, 180 operations) describe the Zoho Analytics REST API v2 (analyticsapi.zoho.com/restapi/v2, OAuth, CONFIG-JSON requests). The adaptor calls the v1 action API (/api/{owner}/{db}/{table}?ZOHO_ACTION=ADDROW on reportsapi.zoho.com) and has no generic HTTP builder that could reach v2, so the v2 spec is the wrong API version. No v1 folder exists in the repo."
+      "note": "Zoho's own OpenAPI 3.1 files (10 domain files, 180 operations) describe the Zoho Analytics REST API v2 (analyticsapi.zoho.com/restapi/v2, OAuth, CONFIG-JSON requests). The adaptor calls the v1 action API (/api/{owner}/{db}/{table}?ZOHO_ACTION=ADDROW on reportsapi.zoho.com) and has no generic HTTP builder that could reach v2, so the v2 spec is the wrong API version. No v1 folder exists in the repo. Re-checked 2026-12-12: the repo was last pushed 2026-10-29, before the previous check, so there is still no v1 spec."
     },
     {
       "kind": "openapi",
       "url": "https://www.zoho.com/analytics/api/v1/introduction.html",
       "result": "not-found",
-      "note": "The v1 reference is static HTML rendered by zp_api.js; it links no machine spec. Its nav is driven by https://www.zohowebstatic.com/sites/zweb/json/api/analytics-api-menu.json (MenuID 19146), which was used as the page inventory."
+      "note": "The v1 reference is static HTML rendered by zp_api.js; it links no machine spec. Its nav is driven by https://www.zohowebstatic.com/sites/zweb/json/api/analytics-api-menu.json (MenuID 19146), which was used as the page inventory. Re-tried 2026-12-12: /openapi.json, /swagger.json, /api-docs and /v3/api-docs on analyticsapi.zoho.com, /openapi.json on reportsapi.zoho.com and openapi.json/swagger.json under www.zoho.com/analytics/api/v1/ are all 404."
     },
     {
       "kind": "openapi",
@@ -36,7 +36,7 @@
       "kind": "docs",
       "url": "https://www.zoho.com/analytics/api/v1/introduction.html",
       "result": "used",
-      "note": "All 112 v1 reference pages in the menu were fetched; the 68 endpoint pages (each REQUEST URI + method + ZOHO_ACTION + action-specific parameter table + sample JSON response) were extracted mechanically and every action modelled."
+      "note": "All 112 v1 reference pages in the menu were fetched; the 68 endpoint pages (each REQUEST URI + method + ZOHO_ACTION + action-specific parameter table + sample JSON response) were extracted mechanically and every action modelled. Re-fetched 2026-12-12: the menu still lists the same 112 v1 pages and no page outside the modelled ones carries a ZOHO_ACTION."
     }
   ],
   "verifiedAgainst": [
@@ -58,12 +58,14 @@
     "https://www.zoho.com/analytics/api/v1/zoho-cloudsql/cloudsql-api-specification.html",
     "https://www.zoho.com/analytics/api/v1/authentication/generating-token.html",
     "https://www.zoho.com/analytics/api/v1/single-sign-on/setup/sign-up-api.html",
+    "https://www.zoho.com/analytics/api/v1/metadata-api/view-metadata.html",
+    "https://www.zoho.com/analytics/api/v1/single-sign-on/setup/sign-in-api.html",
     "https://www.zohowebstatic.com/sites/zweb/json/api/analytics-api-menu.json",
     "https://css.zohostatic.com/analytics/api/v10_m3/docs/python/ReportClient-pysrc.html",
     "https://cdn.jsdelivr.net/npm/@openfn/language-zoho/ast.json",
     "https://github.com/OpenFn/adaptors/tree/main/packages/zoho"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-11-13",
-  "notes": "The zoho adaptor (v0.5.3) is not a Zoho CRM adaptor: its only operation, addRow(db, table, rowData), POSTs a form-encoded row to https://reportsapi.zoho.com/api/{account}/{db}/{table}?ZOHO_ACTION=ADDROW with the legacy authtoken query parameter, i.e. the Zoho Analytics (formerly Zoho Reports) API v1. It exports no generic HTTP builder, so v1 is the whole API it can reach; that host still answers v1 requests (a probe returns the v1 JSON error envelope). Zoho publishes OpenAPI only for Analytics API v2 (zoho/analytics-oas), so this spec is authored from the v1 reference: every one of the 68 endpoint pages in the docs' own menu JSON is modelled (67 ZOHO_ACTIONs, with DATABASEMETADATA split into its four ZOHO_METADATA variants, plus the CloudSQL workspace-level EXPORT), together with the Zoho Accounts OAuth token/refresh/revoke endpoints and the white-label SSO sign-up/sign-in endpoints the same reference documents: 77 operations, 63 schemas (was a 5-operation stub). Because v1 selects the operation with ZOHO_ACTION rather than path+method, each action is its own path key with a '#ZOHO_ACTION=<ACTION>' discriminator (the azure-storage/aws-s3 convention the conformer understands); responses are the v1 {response: {uri, action, result}} envelope, so data-schemas lists the per-action envelopes (WorkspaceListResponse, ViewListResponse, ...) with the domain objects (Workspace, View, Folder, Dashboard, User, Group, ...) nested in them. Best-effort because the source is prose docs: the IMPORT result has no sample in the docs (field names taken from Zoho's v1 SDK ImportResult), GET actions are documented with 'Get' though the overview says all requests are POST, non-JSON EXPORT formats (CSV/PDF/HTML/IMAGE) are described rather than modelled, and the white-label SSO sign-out (a browser redirect) is not an API call and is omitted."
+  "capturedAt": "2026-12-12",
+  "lastCheckedAt": "2026-12-12",
+  "notes": "The zoho adaptor (v0.5.3) is not a Zoho CRM adaptor: its only operation, addRow(db, table, rowData), POSTs a form-encoded row to https://reportsapi.zoho.com/api/{account}/{db}/{table}?ZOHO_ACTION=ADDROW with the legacy authtoken query parameter, i.e. the Zoho Analytics (formerly Zoho Reports) API v1. It exports no generic HTTP builder, so v1 is the whole API it can reach; that host still answers v1 requests (a probe returns the v1 JSON error envelope). Zoho publishes OpenAPI only for Analytics API v2 (zoho/analytics-oas), so this spec is authored from the v1 reference: every one of the 68 endpoint pages in the docs' own menu JSON is modelled (67 ZOHO_ACTIONs, with DATABASEMETADATA split into its four ZOHO_METADATA variants, plus the CloudSQL workspace-level EXPORT), together with the Zoho Accounts OAuth token/refresh/revoke endpoints and the white-label SSO sign-up/sign-in endpoints the same reference documents: 77 operations, 64 schemas (was a 5-operation stub). Because v1 selects the operation with ZOHO_ACTION rather than path+method, each action is its own path key with a '#ZOHO_ACTION=<ACTION>' discriminator (the azure-storage/aws-s3 convention the conformer understands); responses are the v1 {response: {uri, action, result}} envelope, so data-schemas lists the per-action envelopes (WorkspaceListResponse, ViewListResponse, ...) with the domain objects (Workspace, View, Folder, Dashboard, User, Group, ...) nested in them. Best-effort because the source is prose docs: the IMPORT result has no sample in the docs (field names taken from Zoho's v1 SDK ImportResult), GET actions are documented with 'Get' though the overview says all requests are POST, non-JSON EXPORT formats (CSV/PDF/HTML/IMAGE) are described rather than modelled, and the white-label SSO sign-out (a browser redirect) is not an API call and is omitted. Re-checked against all 112 live v1 pages on 2026-12-12: method, resource-URI depth, ZOHO_ACTION, OAuth scope, parameter names and enum values, and the keys of every JSON sample response were compared mechanically for all 77 operations. Three documented response fields were missing and were added: VIEWMETADATA's columnList (new ViewColumn schema, from the Table sample), redirect_url on the SSO sign-in result, and the `url` key the ADDROW JSON sample uses in place of `uri` (probably a docs slip; both are modelled). Still unverified: several parameters are marked required where the docs' tables do not say mandatory (ZOHO_EMAILS and ROLE in the user-management actions, the three COPYFORMULA parameters), and the CloudSQL EXPORT's output-format parameters come from the export-data page it links to, not from its own page."
 }

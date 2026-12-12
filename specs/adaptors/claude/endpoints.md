@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 465 operations in 16 resources
+base: https://api.anthropic.com | auth: not declared | 471 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -303,6 +303,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/webhooks/{webhook_endpoint_id}?beta=true — beta_update_organization_webhook_endpoint_v1_organizations_webhooks__webhook_endpoint_id__post: Update Organization Webhook Endpoint
 - DELETE /v1/organizations/webhooks/{webhook_endpoint_id}?beta=true — beta_delete_organization_webhook_endpoint_v1_organizations_webhooks__webhook_endpoint_id__delete: Delete Organization Webhook Endpoint
 - POST /v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret?beta=true — beta_regenerate_organization_webhook_endpoint_signing_secret_v1_organizations_webhooks__webhook_endpoint_id__regenerate_signing_secret_post: Regenerate Organization Webhook Endpoint Signing Secret
+- GET /v1/organizations/apps/project_tag_keys?beta=true — beta_list_project_tag_keys_v1_organizations_apps_project_tag_keys_get: List Project Tag Keys
+- GET /v1/organizations/apps/project_tag_keys/{project_tag_key_id}?beta=true — beta_get_project_tag_key_v1_organizations_apps_project_tag_keys__project_tag_key_id__get: Get Project Tag Key
+- GET /v1/organizations/apps/project_tag_keys/{project_tag_key_id}/values?beta=true — beta_list_project_tag_values_v1_organizations_apps_project_tag_keys__project_tag_key_id__values_get: List Project Tag Values
+- POST /v1/organizations/apps/project_tag_keys/{project_tag_key_id}/values?beta=true — beta_add_project_tag_value_v1_organizations_apps_project_tag_keys__project_tag_key_id__values_post: Add Project Tag Value
+- GET /v1/organizations/apps/projects/{claude_project_id}/tags?beta=true — beta_get_project_tags_v1_organizations_apps_projects__claude_project_id__tags_get: Get Project Tags
+- POST /v1/organizations/apps/projects/{claude_project_id}/tags?beta=true — beta_update_project_tags_v1_organizations_apps_projects__claude_project_id__tags_post: Update Project Tags
 - GET /v1/organizations/ip_allowlist?beta=true — beta_get_ip_allowlist_v1_organizations_ip_allowlist_get: Get IP Allowlist
 - POST /v1/organizations/ip_allowlist?beta=true — beta_replace_organization_ip_allowlist_v1_organizations_ip_allowlist_post: Replace IP Allowlist
 - GET /v1/organizations/analytics/user_usage_report?beta=true — beta_get_user_usage_report_v1_organizations_analytics_user_usage_report_get: Get Per-User Token Usage

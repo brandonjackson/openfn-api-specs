@@ -3,7 +3,7 @@
   "info": {
     "title": "QuickBooks Online Accounting API",
     "version": "3",
-    "description": "Intuit's QuickBooks Online Accounting API v3: CRUD, void, PDF and email operations on every documented accounting entity under /v3/company/{realmId}, the SQL-like query endpoint, change data capture, batch, attachment upload, financial reports and entitlements. Entity schemas are converted mechanically from Intuit's own v3 XSDs, so they carry every field up to the latest minor version (pass minorversion to receive the newer ones). The OpenFn intuit adaptor reaches it through generic http.get/http.post on configuration.baseUrl with a Bearer access token.",
+    "description": "Intuit's QuickBooks Online Accounting API v3: CRUD, void, PDF and email operations on every documented accounting entity under /v3/company/{realmId}, the SQL-like query endpoint, change data capture, batch, attachment upload and download, financial reports and entitlements. Entity schemas are converted mechanically from Intuit's own v3 XSDs, so they carry every field up to the latest minor version (pass minorversion to receive the newer ones). The OpenFn intuit adaptor reaches it through generic http.get/http.post on configuration.baseUrl with a Bearer access token.",
     "x-openfn-adaptor": "intuit"
   },
   "externalDocs": {
@@ -1833,6 +1833,65 @@
         }
       }
     },
+    "/v3/company/{realmId}/taxclassification": {
+      "get": {
+        "operationId": "listTaxClassifications",
+        "summary": "List TaxClassifications",
+        "tags": [
+          "TaxClassification"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Return only the tax classifications at this level."
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Returns every TaxClassification, or only those at one level when level is given, as a QueryResponse keyed by TaxClassification. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/taxclassification",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResponseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/taxclassification/{id}": {
       "get": {
         "operationId": "getTaxClassification",
@@ -1859,6 +1918,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TaxClassificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/taxclassification/{parentId}/children": {
+      "get": {
+        "operationId": "listTaxClassificationChildren",
+        "summary": "List the children of a TaxClassification",
+        "tags": [
+          "TaxClassification"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "name": "parentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id of the parent TaxClassification."
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Returns the TaxClassifications under a parent, as a QueryResponse keyed by TaxClassification. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/taxclassification",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryResponseEnvelope"
                 }
               }
             }
@@ -3106,6 +3224,103 @@
         }
       }
     },
+    "/v3/company/{realmId}/billpayment#operation=update&include=void": {
+      "post": {
+        "operationId": "voidBillPayment",
+        "summary": "Void a BillPayment",
+        "tags": [
+          "BillPayment"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "name": "operation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "update"
+              ]
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "void"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "POST /v3/company/{realmId}/billpayment?operation=update&include=void: a sparse update with the entity's Id and SyncToken. The transaction stays active with amounts zeroed and 'Voided' prepended to PrivateNote. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/billpayment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string"
+                  },
+                  "SyncToken": {
+                    "type": "string"
+                  },
+                  "sparse": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "Id",
+                  "SyncToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillPaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/changeorder": {
       "post": {
         "operationId": "createChangeOrder",
@@ -3227,7 +3442,7 @@
       }
     },
     "/v3/company/{realmId}/changeorder/{id}": {
-      "post": {
+      "get": {
         "operationId": "getChangeOrder",
         "summary": "Read a ChangeOrder",
         "tags": [
@@ -3244,7 +3459,7 @@
             "$ref": "#/components/parameters/minorversion"
           }
         ],
-        "description": "Intuit's Postman collection reads change orders with POST to the entity URL. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/changeorder",
+        "description": "Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/changeorder",
         "responses": {
           "200": {
             "description": "OK",
@@ -3277,6 +3492,58 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "getChangeOrderPost",
+        "summary": "Read a ChangeOrder (POST form)",
+        "tags": [
+          "ChangeOrder"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Intuit's Postman collection reads change orders with POST to the entity URL; the API Explorer documents GET (getChangeOrder). Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/changeorder",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
       }
     },
     "/v3/company/{realmId}/changeorder#operation=delete": {
@@ -4680,6 +4947,66 @@
         }
       }
     },
+    "/v3/company/{realmId}/inventoryadjustment#update": {
+      "post": {
+        "operationId": "updateInventoryAdjustment",
+        "summary": "Update an InventoryAdjustment (sparse)",
+        "tags": [
+          "InventoryAdjustment"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Same URL as create: POST /v3/company/{realmId}/inventoryadjustment. The body carries Id and SyncToken, and sparse must be set to true. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/inventoryadjustment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryAdjustment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryAdjustmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/inventoryadjustment/{id}": {
       "get": {
         "operationId": "getInventoryAdjustment",
@@ -5784,7 +6111,7 @@
         }
       }
     },
-    "/v3/company/{realmId}/payment#operation=void": {
+    "/v3/company/{realmId}/payment#operation=update&include=void": {
       "post": {
         "operationId": "voidPayment",
         "summary": "Void a Payment",
@@ -5802,6 +6129,17 @@
             "schema": {
               "type": "string",
               "enum": [
+                "update"
+              ]
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
                 "void"
               ]
             }
@@ -5810,7 +6148,7 @@
             "$ref": "#/components/parameters/minorversion"
           }
         ],
-        "description": "POST /v3/company/{realmId}/payment?operation=void with the entity's Id and SyncToken. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment",
+        "description": "POST /v3/company/{realmId}/payment?operation=update&include=void: a sparse update with the entity's Id and SyncToken. The transaction stays active with amounts zeroed and 'Voided' prepended to PrivateNote. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment",
         "requestBody": {
           "required": true,
           "content": {
@@ -5823,6 +6161,9 @@
                   },
                   "SyncToken": {
                     "type": "string"
+                  },
+                  "sparse": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -6496,6 +6837,50 @@
         }
       }
     },
+    "/v3/company/{realmId}/purchaseorder/{id}/pdf": {
+      "get": {
+        "operationId": "getPurchaseOrderPdf",
+        "summary": "Get a PurchaseOrder as PDF",
+        "tags": [
+          "PurchaseOrder"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/purchaseorder",
+        "responses": {
+          "200": {
+            "description": "The PDF document (application/pdf, binary).",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/purchaseorder/{id}/send": {
       "post": {
         "operationId": "sendPurchaseOrder",
@@ -7021,6 +7406,123 @@
         }
       }
     },
+    "/v3/company/{realmId}/refundreceipt/{id}/pdf": {
+      "get": {
+        "operationId": "getRefundReceiptPdf",
+        "summary": "Get a RefundReceipt as PDF",
+        "tags": [
+          "RefundReceipt"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/refundreceipt",
+        "responses": {
+          "200": {
+            "description": "The PDF document (application/pdf, binary).",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/refundreceipt/{id}/send": {
+      "post": {
+        "operationId": "sendRefundReceipt",
+        "summary": "Email a RefundReceipt",
+        "tags": [
+          "RefundReceipt"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "name": "sendTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Recipient; defaults to the entity's BillEmail."
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Sends the entity by email; the response is the entity with EmailStatus and DeliveryInfo updated. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/refundreceipt",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundReceiptResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/reimbursecharge/{id}": {
       "get": {
         "operationId": "getReimburseCharge",
@@ -7330,7 +7832,7 @@
         }
       }
     },
-    "/v3/company/{realmId}/salesreceipt#operation=void": {
+    "/v3/company/{realmId}/salesreceipt#operation=update&include=void": {
       "post": {
         "operationId": "voidSalesReceipt",
         "summary": "Void a SalesReceipt",
@@ -7348,6 +7850,17 @@
             "schema": {
               "type": "string",
               "enum": [
+                "update"
+              ]
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
                 "void"
               ]
             }
@@ -7356,7 +7869,7 @@
             "$ref": "#/components/parameters/minorversion"
           }
         ],
-        "description": "POST /v3/company/{realmId}/salesreceipt?operation=void with the entity's Id and SyncToken. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/salesreceipt",
+        "description": "POST /v3/company/{realmId}/salesreceipt?operation=update&include=void: a sparse update with the entity's Id and SyncToken. The transaction stays active with amounts zeroed and 'Voided' prepended to PrivateNote. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/salesreceipt",
         "requestBody": {
           "required": true,
           "content": {
@@ -7369,6 +7882,9 @@
                   },
                   "SyncToken": {
                     "type": "string"
+                  },
+                  "sparse": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -8351,6 +8867,262 @@
         }
       }
     },
+    "/v3/company/{realmId}/budget": {
+      "post": {
+        "operationId": "createBudget",
+        "summary": "Create a Budget",
+        "tags": [
+          "Budget"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Budget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/budget#update": {
+      "post": {
+        "operationId": "updateBudget",
+        "summary": "Update a Budget (full)",
+        "tags": [
+          "Budget"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Same URL as create: POST /v3/company/{realmId}/budget. Full update: the body carries Id, SyncToken and every writable field; omitted writable fields are set to NULL. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Budget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/budget/{id}": {
+      "get": {
+        "operationId": "getBudget",
+        "summary": "Read a Budget",
+        "tags": [
+          "Budget"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/budget",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/budget#operation=delete": {
+      "post": {
+        "operationId": "deleteBudget",
+        "summary": "Delete a Budget",
+        "tags": [
+          "Budget"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "name": "operation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "POST /v3/company/{realmId}/budget?operation=delete with the entity's Id and SyncToken. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/budget",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string"
+                  },
+                  "SyncToken": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "Id",
+                  "SyncToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v3/company/{realmId}/companyinfo/{id}": {
       "get": {
         "operationId": "getCompanyInfo",
@@ -9050,6 +9822,60 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AttachableUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/download/{id}": {
+      "get": {
+        "operationId": "getAttachableDownloadUrl",
+        "summary": "Get a temporary download URL for an attachment",
+        "tags": [
+          "Attachable"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/id"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Returns a temporary URL for the file behind the Attachable whose Id is given; the file is then fetched from that URL in a separate request. The URL expires after 15 minutes. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/attachable",
+        "responses": {
+          "200": {
+            "description": "The temporary download URL (text/plain).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
                 }
               }
             }
@@ -10289,6 +11115,106 @@
           }
         ],
         "description": "Not every filter applies to every report; see the report's reference page. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/report-entities/generalledger",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fault.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/company/{realmId}/reports/InventoryValuationDetail": {
+      "get": {
+        "operationId": "getReportInventoryValuationDetail",
+        "summary": "Run the InventoryValuationDetail report",
+        "tags": [
+          "Reports"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/realmId"
+          },
+          {
+            "$ref": "#/components/parameters/report_start_date"
+          },
+          {
+            "$ref": "#/components/parameters/report_end_date"
+          },
+          {
+            "$ref": "#/components/parameters/report_date_macro"
+          },
+          {
+            "name": "start_svcdate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Service-date range start (YYYY-MM-DD)."
+          },
+          {
+            "name": "end_svcdate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Service-date range end (YYYY-MM-DD)."
+          },
+          {
+            "name": "svcdate_macro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Predefined service-date range, same values as date_macro."
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Field to group results by: Name, Account, Transaction Type, Customer, Vendor, Employee, Location, Payment Method, Day, Week, Month, Quarter, Year or None."
+          },
+          {
+            "$ref": "#/components/parameters/report_columns"
+          },
+          {
+            "$ref": "#/components/parameters/minorversion"
+          }
+        ],
+        "description": "Query filters are the ones the report's reference page lists. Docs: https://developer.intuit.com/app/developer/qbo/docs/api/accounting/report-entities/inventoryvaluationdetail",
         "responses": {
           "200": {
             "description": "OK",
@@ -12845,7 +13771,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -13016,6 +13942,16 @@
             ],
             "description": "Product: QBO Description: Indicates the GlobalTax model if the model inclusive of tax, exclusive of taxes or not applicable"
           },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
+          },
           "PayerRef": {
             "allOf": [
               {
@@ -13148,7 +14084,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -13270,6 +14206,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "VendorRef": {
             "allOf": [
@@ -13419,6 +14365,20 @@
         "required": [
           "Bill"
         ]
+      },
+      "BudgetResponse": {
+        "type": "object",
+        "description": "Single-entity envelope: the Budget keyed by its type name, plus the server time. Intuit's sample delete response for a budget carries only `time`.",
+        "properties": {
+          "Budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Server time of the response."
+          }
+        }
       },
       "BillableStatusEnum": {
         "type": "string",
@@ -13792,7 +14752,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -15127,7 +16087,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -15249,6 +16209,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "CreditCardAccountRef": {
             "allOf": [
@@ -15534,7 +16504,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -15930,6 +16900,16 @@
               }
             ],
             "description": "Product: ALL Description: Reference to the TaxExemptionId and TaxExemptionReason for this customer."
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "RemainingCredit": {
             "type": "number",
@@ -16880,7 +17860,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -17002,6 +17982,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "DepositToAccountRef": {
             "allOf": [
@@ -17217,6 +18207,44 @@
           }
         },
         "description": "Product: ALL Description: Discount detail for a transaction line. Product: QBO Description: Discount detail representing the total discount on a transaction."
+      },
+      "LineLevelDiscountLineDetail": {
+        "type": "object",
+        "properties": {
+          "DiscountRef": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceType"
+              }
+            ],
+            "description": "Product: ALL Description: Discount used in calculating and applying the discount on the sales transaction paid."
+          },
+          "PercentBased": {
+            "type": "boolean",
+            "description": "Product: ALL Description: True if the discount is a percentage; null or false if discount based on amount."
+          },
+          "DiscountPercent": {
+            "type": "number",
+            "description": "Product: ALL Description: Percentage by which the amount due is reduced, from 0% to 100%. To enter a discount of 8.5% use 8.5, not 0.085."
+          },
+          "DiscountAccountRef": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceType"
+              }
+            ],
+            "description": "Product: ALL Description: Income account used to track discounts received from vendors on purchases."
+          },
+          "SourceLineRef": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceType"
+              }
+            ],
+            "description": "Product: QBO Description: Reference to the Line.Id of the SalesItemLineDetail this discount applies to. Required on create and update. Must remain stable through sparse update."
+          }
+        },
+        "description": "Product: QBO Description: Per-item line-level discount block. PercentBased=true requires DiscountPercent. PercentBased=false requires Line.Amount. SourceLineRef is required and must reference an existing SalesItemLineDetail.Id in the same transaction."
       },
       "DiscountOverride": {
         "type": "object",
@@ -17880,7 +18908,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -18693,7 +19721,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -18816,6 +19844,16 @@
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
           },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
+          },
           "ShippingAdjustment": {
             "type": "boolean",
             "description": "Product: QBO Description: When this property is set to true, the \"Inventory Adjustment\" is treated as a notice-of-shipment or packing slip. This will cause the accounting engine to book the revenue from the sale of the items. When this property is set, the SalesPrice property must be provided. In order for correct accounting to occur SalesPrice (per item) amount must match the sales amount on t..."
@@ -18916,7 +19954,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -19312,6 +20350,16 @@
               }
             ],
             "description": "Product: ALL Description: Reference to the TaxExemptionId and TaxExemptionReason for this customer."
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "Deposit": {
             "type": "number",
@@ -20303,7 +21351,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -20425,6 +21473,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "Adjustment": {
             "type": "boolean",
@@ -20642,6 +21700,14 @@
             ],
             "description": "Product: ALL Description: DiscountDetail type for the transaction."
           },
+          "LineLevelDiscountLineDetail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LineLevelDiscountLineDetail"
+              }
+            ],
+            "description": "Product: QBO Description: Line-level discount that applies to a source SalesItemLineDetail in the same transaction, identified by SourceLineRef. Distinct from the transaction-level DiscountLineDetail footer."
+          },
           "TaxLineDetail": {
             "allOf": [
               {
@@ -20808,6 +21874,7 @@
         "enum": [
           "PaymentLineDetail",
           "DiscountLineDetail",
+          "LineLevelDiscountLineDetail",
           "TaxLineDetail",
           "SalesItemLineDetail",
           "ItemBasedExpenseLineDetail",
@@ -21089,7 +22156,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -21211,6 +22278,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "CustomerRef": {
             "allOf": [
@@ -21867,7 +22944,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -21989,6 +23066,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "AccountRef": {
             "allOf": [
@@ -22147,7 +23234,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -23152,7 +24239,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -23549,6 +24636,16 @@
             ],
             "description": "Product: ALL Description: Reference to the TaxExemptionId and TaxExemptionReason for this customer."
           },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
+          },
           "RemainingCredit": {
             "type": "number",
             "description": "Indicates the total credit amount still available to apply towards the payment. [b]QuickBooks Notes[/b][br /] Non QB-writable."
@@ -23641,7 +24738,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -24560,7 +25657,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -24956,6 +26053,16 @@
               }
             ],
             "description": "Product: ALL Description: Reference to the TaxExemptionId and TaxExemptionReason for this customer."
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "SalesReceiptEx": {
             "allOf": [
@@ -26923,7 +28030,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -27045,6 +28152,16 @@
           "HomeTotalCostAmount": {
             "type": "number",
             "description": "Product: ALL Description: Project Estimate identifier The amount or equivalent paid or charged for a product/service when using multi-currency"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "FromAccountRef": {
             "allOf": [
@@ -27808,7 +28925,7 @@
           "TxnDate": {
             "type": "string",
             "format": "date",
-            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. Description: QBW: The nominal, user entered, date of the transa..."
+            "description": "Product: ALL Description: QBO: The date entered by the user when this transaction occurred. [br /]Often, it is the date when the transaction is created in the system. [br /]For \"posting\" transactions, this is the posting date that affects the financial statements. If the date is not supplied, the current date on the server is used. For QBO Advanced and IES companies with posting-date separation..."
           },
           "TxnSubType": {
             "allOf": [
@@ -27978,6 +29095,16 @@
               }
             ],
             "description": "Product: QBO Description: Indicates the GlobalTax model if the model inclusive of tax, exclusive of taxes or not applicable"
+          },
+          "DocumentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date on the source document (invoice, bill, check). Populated only for companies with the \"Allow mismatch between posting date and document date\" option enabled; absent otherwise. When populated, always equals TxnDate. Exposed alongside PostingDate so API clients can distinguish \"legacy company, feature never enabled\" (both absent) from \"feature enabled, transactio..."
+          },
+          "PostingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Product: QBO Description: The date this transaction posts to the general ledger and determines its GL posting period, distinct from TxnDate, the document date. Only exposed for QBO Advanced and IES companies with the \"Allow mismatch between posting date and document date\" option enabled; otherwise this field is hidden and PostingDate always matches TxnDate. By default, PostingDate equals TxnDat..."
           },
           "VendorAddr": {
             "allOf": [

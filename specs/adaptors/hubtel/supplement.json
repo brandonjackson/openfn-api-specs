@@ -1,0 +1,235 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hubtel OTP API (no longer in the vendor documentation)",
+    "version": "2026-11-13",
+    "description": "Agent-authored supplement (not a vendor file). The three OTP operations on api-otp.hubtel.com that Hubtel's personal-account documentation described until the developers.hubtel.com rebuild. Hubtel's published SMS OpenAPI (upstream.json) covers the business SMS service only, and the current docs have no OTP page, so these are carried over unchanged from this registry's docs-authored spec of 2026-11-13 and marked deprecated."
+  },
+  "tags": [
+    {
+      "name": "OTP",
+      "description": "One-time passwords (api-otp.hubtel.com). Carried over from the retired personal-account docs."
+    }
+  ],
+  "paths": {
+    "/otp/send": {
+      "servers": [
+        {
+          "url": "https://api-otp.hubtel.com",
+          "description": "Hubtel OTP API"
+        }
+      ],
+      "post": {
+        "operationId": "sendOtp",
+        "tags": [
+          "OTP"
+        ],
+        "summary": "Send a one-time password",
+        "description": "Rate-limited to 5 requests per minute. Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpSession"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/otp/verify": {
+      "servers": [
+        {
+          "url": "https://api-otp.hubtel.com",
+          "description": "Hubtel OTP API"
+        }
+      ],
+      "post": {
+        "operationId": "verifyOtp",
+        "tags": [
+          "OTP"
+        ],
+        "summary": "Verify a one-time password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified. The API returns no body; the HTTP status is the result."
+          },
+          "400": {
+            "description": "Verification failed"
+          }
+        },
+        "deprecated": true,
+        "description": "Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement."
+      }
+    },
+    "/otp/resend": {
+      "servers": [
+        {
+          "url": "https://api-otp.hubtel.com",
+          "description": "Hubtel OTP API"
+        }
+      ],
+      "post": {
+        "operationId": "resendOtp",
+        "tags": [
+          "OTP"
+        ],
+        "summary": "Resend a previously issued one-time password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpSession"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "description": "Not in Hubtel's current documentation: the page that documented it (developers.hubtel.com/docs/personal/api_documentation/messaging/otp, read 2026-11-13) was removed when the docs site was rebuilt and answered 404 on 2026-12-12. Marked deprecated because the vendor no longer documents it, not because Hubtel announced its retirement."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OtpSession": {
+        "type": "object",
+        "description": "OTP session returned by send and resend.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Status of the request."
+          },
+          "code": {
+            "type": "string",
+            "description": "Response code: 0000 success, 2001 OTP session may have expired."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "description": "Identifier of the OTP session."
+              },
+              "prefix": {
+                "type": "string",
+                "description": "4-character phrase shown with the code."
+              }
+            }
+          }
+        },
+        "example": {
+          "message": "success",
+          "code": "0000",
+          "data": {
+            "requestId": "707ebf1408f149ff826a556c5b2caba0",
+            "prefix": "ZDSQ"
+          }
+        }
+      },
+      "SendOtpRequest": {
+        "type": "object",
+        "required": [
+          "senderId",
+          "phoneNumber",
+          "countryCode"
+        ],
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "maxLength": 11,
+            "description": "Approved Sender ID (11 alphanumeric characters or less)."
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Recipient's number in full international (E.164) format."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country code, e.g. GH."
+          }
+        },
+        "example": {
+          "senderId": "MySenderId",
+          "phoneNumber": "233200000000",
+          "countryCode": "GH"
+        }
+      },
+      "VerifyOtpRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "prefix",
+          "code"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "The 4-digit code entered by the user."
+          }
+        },
+        "example": {
+          "requestId": "707ebf1408f149ff826a556c5b2caba0",
+          "prefix": "ZDSQ",
+          "code": "0000"
+        }
+      },
+      "ResendOtpRequest": {
+        "type": "object",
+        "required": [
+          "requestId"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "requestId": "707ebf1408f149ff826a556c5b2caba0"
+        }
+      }
+    }
+  }
+}
