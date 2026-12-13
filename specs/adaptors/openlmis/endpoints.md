@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openlmis` — do not edit by hand -->
 
-base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 461 operations in 87 resources
+base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 484 operations in 91 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -127,6 +127,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /fileTemplates — getFileTemplates: Get File Template.
 - PUT /fileTemplates — updateFileTemplates: Update fileTemplate.
 
+## forecastingSettings
+- GET /forecastingSettings — getForecastingSettings: Get a page of forecasting settings, optionally limited to a program and a product.
+- POST /forecastingSettings — createForecastingSettings: Creates a forecasting setting. An id in the body is ignored. Refused when the product has no commodity type, or when a…
+- GET /forecastingSettings/{id} — getForecastingSettingsById: Get the chosen forecasting setting.
+- PUT /forecastingSettings/{id} — updateForecastingSettingsById: Updates an existing forecasting setting, with the same commodity type rules as creation.
+- DELETE /forecastingSettings/{id} — deleteForecastingSettingsById: Removes a forecasting setting. Forecasts keep the values they were computed from.
+- GET /forecastingSettings/{id}/auditLog — getForecastingSettingsAuditLog: Returns all or part of the forecasting setting's audit log.
+
 ## geographicLevels
 - GET /geographicLevels — getGeographicLevels: Get all geographicLevels.
 - POST /geographicLevels — createGeographicLevels: Creates new geographicLevel.
@@ -187,6 +195,13 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /lots/{id} — getLotsById: Get chosen lot. This endpoint is experimental.
 - PUT /lots/{id} — updateLotsById: Update existing lot.
 - GET /lots/{id}/auditLog — getLotsAuditLog: Returns all or part of the resource's audit log
+
+## manufacturers
+- GET /manufacturers — getManufacturers: Finds manufacturers matching every given parameter, ordered by name ignoring case.
+- POST /manufacturers — createManufacturers: Creates a manufacturer. Requires MANUFACTURERS_MANAGE.
+- GET /manufacturers/{id} — getManufacturersById: Gets a manufacturer.
+- PUT /manufacturers/{id} — updateManufacturersById: Updates a manufacturer. Requires MANUFACTURERS_MANAGE.
+- GET /manufacturers/{id}/auditLog — getManufacturersAuditLog: Returns all or part of the resource's audit log
 
 ## notifications
 - GET /notifications — getNotifications: Get notifications. A user without the USERS_MANAGE right gets only their own notifications, so must pass their own id a…
@@ -259,6 +274,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## physicalInventoryTemplates
 - GET /physicalInventoryTemplates — getPhysicalInventoryTemplates: Download Physical Inventory report template with jrxml format.
 - POST /physicalInventoryTemplates — createPhysicalInventoryTemplates: Save Physical Inventory report template in database.
+
+## populationSegments
+- GET /populationSegments — getPopulationSegments: Get a page of population segments, sorted by code unless sort is given.
+- POST /populationSegments — createPopulationSegments: Creates a population segment. An id in the body is ignored.
+- GET /populationSegments/{id} — getPopulationSegmentsById: Get the chosen population segment.
+- PUT /populationSegments/{id} — updatePopulationSegmentsById: Updates an existing population segment.
+- DELETE /populationSegments/{id} — deletePopulationSegmentsById: Removes a population segment. Refused while a forecasting setting or a forecast refers to it.
+- GET /populationSegments/{id}/auditLog — getPopulationSegmentsAuditLog: Returns all or part of the population segment's audit log.
 
 ## processingPeriods
 - GET /processingPeriods — getProcessingPeriods: Get all processing periods that match the given parameters. The processingScheduleId parameter should not be used toge…
@@ -560,6 +583,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /supplyPartners/{id} — updateSupplyPartnersById: Updates the existing supply partner or creates a new one with the given id.
 - GET /supplyPartners/{id}/auditLog — getSupplyPartnersAuditLog: Returns all or part of the resource's audit log
 
+## supplyRatios
+- GET /supplyRatios — getSupplyRatios: Get a page of supply ratios, optionally limited to a vaccine and a supply product.
+- POST /supplyRatios — createSupplyRatios: Creates a supply ratio. An id in the body is ignored. Refused when the vaccine or the supply product does not exist, o…
+- GET /supplyRatios/{id} — getSupplyRatiosById: Get the chosen supply ratio.
+- PUT /supplyRatios/{id} — updateSupplyRatiosById: Updates an existing supply ratio, with the same product checks as creation.
+- DELETE /supplyRatios/{id} — deleteSupplyRatiosById: Removes a supply ratio. Forecasts keep the amounts computed from it.
+- GET /supplyRatios/{id}/auditLog — getSupplyRatiosAuditLog: Returns all or part of the supply ratio's audit log.
+
 ## systemNotifications
 - GET /systemNotifications — getSystemNotifications: Get a page of system notifications based on passed parameters. Please have in mind that only system notifications that…
 - POST /systemNotifications — createSystemNotifications: Creates a new system notification
@@ -570,7 +601,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## tradeItems
 - GET /tradeItems — getTradeItems: Retrieve trade items. Optionally filter by GTIN, by trade item IDs, or by the classification ID using either a full or…
-- PUT /tradeItems — updateTradeItems: Create or update a Trade Item.
+- PUT /tradeItems — updateTradeItems: Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. manufacturerOfTrade…
 - GET /tradeItems/{id}/auditLog — getTradeItemsAuditLog: Returns all or part of the resource's audit log
 
 ## transferProperties
