@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index beyonic` — do not edit by hand -->
 
-base: https://api.beyonic.com/api, https://api.beyonic.com/api/{version} | auth: apiKey (header Authorization) | 27 operations in 11 resources
+base: https://api.beyonic.com/api, https://api.beyonic.com/api/{version}, https://api.onafriq.com/api | auth: apiKey (header Authorization) | 29 operations in 11 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -26,6 +26,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /contacts — listContacts: List contacts
 - POST /contacts — createContact: Create a contact
 - GET /contacts/{id} — getContact: Retrieve a contact
+- PATCH /contacts/{id} — updateContact: Update a contact
 
 ## Currencies
 - GET /currencies — listCurrencies: List currencies
@@ -53,4 +54,5 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /webhooks — createWebhook: Create a webhook
 - GET /webhooks/{id} — getWebhook: Retrieve a webhook
 - PUT /webhooks/{id} — updateWebhook: Update a webhook
+- PATCH /webhooks/{id} — patchWebhook: Partially update a webhook
 - DELETE /webhooks/{id} — deleteWebhook: Delete a webhook
