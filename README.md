@@ -69,6 +69,7 @@ pnpm install
 pnpm specs list                       # adaptor list from openfn/adaptors (cached)
 pnpm specs status                     # who has openapi.json + data-schemas/
 pnpm specs missing                    # adaptors with no OpenAPI spec
+pnpm specs drift [<a>]                # re-fetch committed upstreams, compare hashes (read-only)
 pnpm specs instructions <a|--missing> # per-adaptor agentic work order (the finding step)
 pnpm specs convert <a> [--url=<spec>] # capture an upstream machine spec (the capture step)
 pnpm specs data-objects <a|--all>     # extract standalone data-object schemas

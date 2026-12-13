@@ -11,7 +11,7 @@ the operating manual for keeping the copy correct and current.
 days.** `manifest.json` carries the effective `completeness` and `coverage` for
 every adaptor, and `pnpm specs report` buckets them. Both are what you steer by:
 a run that doesn't move an adaptor toward `ok` hasn't moved the north star.
-As of 2026-12-12, 58 of 104 are `ok`; 45 are best effort with a stated reason
+As of 2026-12-13, 58 of 104 are `ok`; 45 are best effort with a stated reason
 (docs-only, private API, defunct vendor); 1 is a declared subset (msgraph); none
 make no claim. "No claim" counts as incomplete, not as fine.
 
@@ -175,9 +175,26 @@ conformer-matched operation to its group. The storybook shows all three.
 1. **Refresh the environment.** `pnpm specs list --refresh`; diff against
    `_adaptors.json` to find added/removed adaptors.
 2. **Get feedback.** `pnpm specs report` to bucket every adaptor. The report
-   does not re-fetch anything (`--check` is not implemented, and at-risk is
-   never filled in by the tool): to find drift, fetch each `upstream.specUrl`
-   yourself and compare its sha256 with `upstream.contentHash`. Also check
+   reads only what is committed and never fills in at-risk. To find drift, run
+   `pnpm specs drift`: it re-fetches every committed upstream (parts and the
+   per-file hashes in openlmis' and mtn-momo's attempt notes included) and
+   compares sha256, printing `changed`, `unreachable` or `manual` rows.
+   `changed` means the bytes moved, not that the API did, so diff before
+   re-capturing. These move on every fetch and are no drift on their own:
+   - Google Discovery documents (see step 4): key order.
+   - ocl: a `default` timestamp in one schema is the request time. Compare
+     the derived `openapi.json` ignoring that line.
+   - mailgun: the committed copy carries the two redactions in
+     `modifications[]`; a fresh fetch that differs only on those two lines is
+     unchanged.
+   - openmrs: the Bahmni demo sometimes repeats its `security` entry.
+   - msupply (`manual`): the hash depends on the introspection query, so
+     POST graphql-js `getIntrospectionQuery()` and compare types, fields,
+     arguments and descriptions with the committed `upstream.json`.
+   - dhis2 (`unreachable`): the play instance redirects the spec URL to its
+     login page; divoc's Wayback snapshot and memento's Apiary blueprint
+     answer 403 from this environment.
+   Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's
    ledgers (`unknown-operation`) that match no operation in our spec. Each is a

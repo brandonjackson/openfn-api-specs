@@ -8,8 +8,9 @@ import { daysBetween, readJsonSafe as readJson } from './util.js';
 /**
  * The feedback pillar of the maintenance loop (see AGENTS.md): classify every
  * adaptor into one bucket so the agent knows what to work on next. This is a
- * metadata-level, OFFLINE read — it does not re-fetch upstream (that's a future
- * `--check`, which is what surfaces the `at-risk` bucket). Deep correctness
+ * metadata-level, OFFLINE read — it does not re-fetch upstream (`pnpm specs
+ * drift` in src/drift.ts does, and reports separately; nothing fills the
+ * `at-risk` bucket here). Deep correctness
  * (drift, dangling refs) is enforced separately by `pnpm test`.
  */
 

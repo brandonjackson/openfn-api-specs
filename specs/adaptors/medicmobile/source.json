@@ -18,13 +18,19 @@
       "kind": "openapi",
       "url": "https://docs.communityhealthtoolkit.org/cht-datasource/openapi.json",
       "result": "rejected",
-      "note": "Medic's CHT API spec (already committed verbatim as specs/adaptors/cht/upstream.json, 65 paths) describes only the CHT API server's /api/v1-v3, /api/info and /api/sms routes; it has no /{db}/_changes or any other CouchDB route (the cht spec's notes record the same gap). Reusing it would cover none of what medicmobile calls."
+      "note": "Medic's CHT API spec (already committed verbatim as specs/adaptors/cht/upstream.json, 65 paths) describes only the CHT API server's /api/v1-v3, /api/info and /api/sms routes; it has no /{db}/_changes or any other CouchDB route (the cht spec's notes record the same gap). Reusing it would cover none of what medicmobile calls. Re-checked 2026-12-13: still CHT API 5.3.0, 65 paths / 86 operations, sha256 cb62d964… (identical to specs/adaptors/cht/upstream.json), every path under /api/ and none a CouchDB route, so it covers 0 of the 135 operations here. Capturing it as upstream with the CouchDB API as supplement.json was considered and declined: this adaptor exports no generic HTTP builders and can only build {server}/{db}/_changes, so the CHT REST API is not reachable through it, and a supplement of 135 operations under a 0-overlap upstream would misstate the provenance."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://raw.githubusercontent.com/medic/cht-datasource/main/openapi.json",
+      "result": "rejected",
+      "note": "Found 2026-12-13 through GitHub code search of the medic org: a medic/cht-datasource repository now carries openapi.json, byte-identical (sha256 cb62d964…) to the copy on the docs host, so it has the same scope: CHT API routes only, no CouchDB routes."
     },
     {
       "kind": "openapi",
       "url": "https://docs.couchdb.org/en/stable/openapi.json",
       "result": "not-found",
-      "note": "404, as are /openapi.json and /en/stable/swagger.json on docs.couchdb.org; the reference is a Sphinx (sphinxcontrib-httpdomain) site with no machine spec behind it."
+      "note": "404, as are /openapi.json and /en/stable/swagger.json on docs.couchdb.org; the reference is a Sphinx (sphinxcontrib-httpdomain) site with no machine spec behind it. Re-checked 2026-12-13: still 404 (also https://docs.couchdb.org/openapi.json and /en/stable/swagger.json)."
     },
     {
       "kind": "openapi",
@@ -54,7 +60,7 @@
       "kind": "docs",
       "url": "https://docs.couchdb.org/en/stable/http-routingtable.html",
       "result": "used",
-      "note": "The CouchDB 3.5 documentation's HTTP routing table: 135 method+path entries across 22 reference pages. Used as the inventory; every entry was scraped from its sphinxcontrib-httpdomain block (path/query parameters with types, request headers, request/response JSON fields, status codes, example responses)."
+      "note": "The CouchDB 3.5 documentation's HTTP routing table: 135 method+path entries across 22 reference pages. Used as the inventory; every entry was scraped from its sphinxcontrib-httpdomain block (path/query parameters with types, request headers, request/response JSON fields, status codes, example responses). Re-checked 2026-12-13: still CouchDB 3.5, the same 135 entries; all 22 reference pages re-fetched and each entry's query parameters, status codes and request/response JSON fields diffed mechanically against openapi.json."
     }
   ],
   "verifiedAgainst": [
@@ -89,12 +95,13 @@
     "https://docs.couchdb.org/en/stable/api/local.html",
     "https://docs.couchdb.org/en/stable/api/partitioned-dbs.html",
     "https://docs.communityhealthtoolkit.org/cht-datasource/openapi.json",
+    "https://raw.githubusercontent.com/medic/cht-datasource/main/openapi.json",
     "https://docs.communityhealthtoolkit.org/technical-overview/data/db-schema/",
     "https://cdn.jsdelivr.net/npm/@openfn/language-medicmobile/ast.json",
     "https://github.com/OpenFn/adaptors/blob/main/packages/medicmobile/src/Adaptor.js",
     "https://github.com/OpenFn/adaptors/blob/main/packages/medicmobile/configuration-schema.json"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-11-13",
-  "notes": "Apache CouchDB 3.5 HTTP API, as reached through a Medic Mobile / Community Health Toolkit instance. The medicmobile adaptor (the pre-cht Medic adaptor) calls CouchDB directly — POST {server}/{db}/_changes on the instance's `medic` database — not the CHT API that specs/adaptors/cht describes (Medic's spec has no CouchDB routes), so the CHT vendor spec could not be reused; the previous file here was a 4-operation stub. Apache publishes no machine spec for CouchDB, so this is authored from the CouchDB documentation: 'full' means every one of the 135 entries in its HTTP routing table, with parameters, headers, status codes and descriptions scraped from each entry's structured field list, and response/request schemas (83, named after the documented JSON objects, with the documented example responses attached to 13 of them) written from the documented fields and examples. POST variants and design/local-document endpoints that the docs describe as 'the same as' a GET or document endpoint inherit that endpoint's query parameters. Known gaps: the three COPY endpoints cannot be expressed in OpenAPI 3.0 and are only named in info.description; `_rewrite` (any method) is modelled as GET/POST/PUT/DELETE; continuous/eventsource `_changes` streams and multipart (`_bulk_get`, attachments with `multipart/related`) bodies are described only as their JSON forms; show/list/update/rewrite responses are untyped because the design document decides them; and CouchDB documents are open objects — the CHT `data_record`/contact shapes the adaptor reads (`form`, `fields`, `reported_date`, `contact`) are not encoded. Adaptor surface verified against ast.json (fetchSubmissions, changesApi, pickFormData) and src/Adaptor.js: changesApi's POST /{db}/_changes with include_docs, last-event-id, filter=_doc_ids and the doc_ids body is modelled (postChanges); fetchSubmissions' POST to postUrl targets an OpenFn inbox, not CouchDB, and is not modelled."
+  "capturedAt": "2026-12-13",
+  "lastCheckedAt": "2026-12-13",
+  "notes": "Apache CouchDB 3.5 HTTP API, as reached through a Medic Mobile / Community Health Toolkit instance. The medicmobile adaptor (the pre-cht Medic adaptor) calls CouchDB directly — POST {server}/{db}/_changes on the instance's `medic` database — not the CHT API that specs/adaptors/cht describes (Medic's spec has no CouchDB routes), so the CHT vendor spec could not be reused; the previous file here was a 4-operation stub. Apache publishes no machine spec for CouchDB, so this is authored from the CouchDB documentation: 'full' means every one of the 135 entries in its HTTP routing table, with parameters, headers, status codes and descriptions scraped from each entry's structured field list, and response/request schemas (84, named after the documented JSON objects, with the documented example responses attached to 13 of them) written from the documented fields and examples. POST variants and design/local-document endpoints that the docs describe as 'the same as' a GET or document endpoint inherit that endpoint's query parameters. Known gaps: the three COPY endpoints cannot be expressed in OpenAPI 3.0 and are only named in info.description; `_rewrite` (any method) is modelled as GET/POST/PUT/DELETE; continuous/eventsource `_changes` streams and multipart (`_bulk_get`, attachments with `multipart/related`) bodies are described only as their JSON forms; show/list/update/rewrite responses are untyped because the design document decides them; and CouchDB documents are open objects — the CHT `data_record`/contact shapes the adaptor reads (`form`, `fields`, `reported_date`, `contact`) are not encoded. Adaptor surface verified against ast.json (fetchSubmissions, changesApi, pickFormData) and src/Adaptor.js: changesApi's POST /{db}/_changes with include_docs, last-event-id, filter=_doc_ids and the doc_ids body is modelled (postChanges); fetchSubmissions' POST to postUrl targets an OpenFn inbox, not CouchDB, and is not modelled. Re-check 2026-12-13 (adaptor 0.6.4): still 135 operations in 19 resource groups, no operationId, path or grouping changed; schemas 83 -> 84. Four fixes from the live docs: the `heartbeat_seq` query parameter on GET/POST /{db}/_changes (api/database/changes.html), ChangesResult.id made nullable for the heartbeat rows that parameter produces, the POST /_replicate history entries typed as a new ReplicationHistoryEntry schema with the 13 documented fields (api/server/common.html; the three *_seq fields left untyped like the other sequence values), and `fields` / `partial_filter_selector` on the POST /{db}/_index `index` object as in the documented example request (api/database/find.html). Left as is: the docs spell the scheduler-doc timestamp `last_update` in two field lists but `last_updated` in a third and in every example, and the spec keeps `last_updated`. The published ast.json for 0.6.4 lists no operations (operations: []), so the adaptor surface was verified from src/Adaptor.js alone, which still makes one vendor call, POST {server}/{db}/_changes."
 }

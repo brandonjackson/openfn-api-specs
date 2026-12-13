@@ -3,7 +3,7 @@
   "info": {
     "title": "Beyonic API",
     "version": "v6",
-    "description": "Beyonic (now Onafriq, formerly MFS Africa) REST API for mobile money: payments (mobile money, airtime, bank), collection requests, collections, contacts, webhooks, accounts, transactions, events, networks, banks and currencies. Token authentication; paginated lists use {count, next, previous, results}. The OpenFn beyonic adaptor POSTs JSON to <apiUrl>/payments, /contacts and /collectionrequests with \"Authorization: Token <apiToken>\".",
+    "description": "Beyonic (now Onafriq, formerly MFS Africa) REST API for mobile money: payments (mobile money, airtime, bank), collection requests, collections, contacts, webhooks, accounts, transactions, events, networks, banks and currencies. Token authentication; paginated lists use {count, next, previous, results}. The OpenFn beyonic adaptor POSTs JSON to <apiUrl>/payments, /contacts and /collectionrequests with \"Authorization: Token <apiToken>\". Requests are throttled (429): reads 30/minute, writes 3000/minute.",
     "x-openfn-adaptor": "beyonic"
   },
   "externalDocs": {
@@ -30,6 +30,10 @@
           ]
         }
       }
+    },
+    {
+      "url": "https://api.onafriq.com/api",
+      "description": "Onafriq host: the default API URL of the vendor PHP SDK (beyonic-php) since 0.0.17. Same paths as api.beyonic.com."
     }
   ],
   "security": [
@@ -233,6 +237,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       },
@@ -287,6 +294,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         },
         "description": "Send mobile money, airtime or (with account_number/account_name/bank or contact_bank_account) a bank payment. Use recipient_data for multiple recipients. The new payment has state \"new\"."
@@ -325,6 +335,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -472,6 +491,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       },
@@ -526,6 +548,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         },
         "description": "Ask a subscriber to pay you; set send_instructions=true to notify them. subscription_settings makes it recurring."
@@ -564,6 +589,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -720,8 +754,12 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "List collections received. With filters, the reference shows the matching collections as a bare JSON list and says the response \"will be a list of collections\"; unfiltered listings use the paginated envelope. claim=True (with phonenumber, remote_transaction_id and amount) also searches unmatched collections and assigns a single match to your organization."
       }
     },
     "/collections/{id}": {
@@ -757,6 +795,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -844,6 +891,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       },
@@ -898,6 +948,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -935,6 +988,71 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateContact",
+        "summary": "Update a contact",
+        "description": "Partially update a contact. The reference says the contacts API can update contacts but gives no sample; the method and path are those of the vendor PHP SDK, whose update()/send() issue PATCH /contacts/{id} with a JSON body (https://github.com/beyonic/beyonic-php/blob/main/lib/Beyonic/Endpoint_Wrapper.php).",
+        "tags": [
+          "Contacts"
+        ],
+        "externalDocs": {
+          "url": "https://github.com/beyonic/api-docs/blob/master/source/includes/methods/_contacts.md"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BeyonicVersion"
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -998,6 +1116,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       },
@@ -1052,6 +1173,9 @@
           },
           "409": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1089,6 +1213,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1141,6 +1274,88 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchWebhook",
+        "summary": "Partially update a webhook",
+        "description": "Change some fields of a webhook (the reference's library samples change only target). This is what the vendor PHP SDK sends for update()/send(): PATCH /webhooks/{id} with a JSON body (https://github.com/beyonic/beyonic-php/blob/main/lib/Beyonic/Endpoint_Wrapper.php). The curl sample in the reference uses PUT (updateWebhook).",
+        "tags": [
+          "Webhooks"
+        ],
+        "externalDocs": {
+          "url": "https://github.com/beyonic/api-docs/blob/master/source/includes/methods/_webhooks.md"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BeyonicVersion"
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "type": "string",
+                    "description": "A supported event type.",
+                    "enum": [
+                      "payment.status.changed",
+                      "collection.received",
+                      "contact.created",
+                      "collectionrequest.status.changed"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "description": "HTTPS callback URL.",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       },
@@ -1168,7 +1383,13 @@
           "401": {
             "$ref": "#/components/responses/Error"
           },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
           "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1214,6 +1435,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1251,6 +1475,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1295,6 +1528,9 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1364,6 +1600,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1401,6 +1640,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1488,6 +1736,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1525,6 +1776,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1579,6 +1839,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1616,6 +1879,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1661,6 +1933,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -1698,6 +1973,15 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1807,7 +2091,7 @@
     },
     "responses": {
       "Error": {
-        "description": "Error",
+        "description": "Error. Common codes: 400 malformed request or missing parameters, 401 invalid token, 403 resource belongs to another organization, 404 not found, 409 duplicate request (Duplicate-Check-Key), 429 throttled.",
         "content": {
           "application/json": {
             "schema": {
@@ -2278,7 +2562,8 @@
           "metadata": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Custom key/value metadata (up to 10 string attributes)."
+            "description": "Custom key/value metadata (up to 10 string attributes).",
+            "nullable": true
           },
           "phone_is_supported": {
             "type": "string",
@@ -2322,6 +2607,14 @@
             "type": "integer",
             "nullable": true,
             "description": "ID of the user who last updated the object."
+          },
+          "national_id": {
+            "description": "National ID registered for the contact, if any. Type not documented (null in the vendor sample; the payments API accepts an integer or string)."
+          },
+          "national_id_type": {
+            "type": "string",
+            "nullable": true,
+            "description": "Type of national_id: passport, military or national."
           }
         }
       },
@@ -2510,6 +2803,37 @@
           }
         }
       },
+      "UpdateContactRequest": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "description": "International format."
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "metadata": {
+            "description": "Custom attributes; metadata.sync=1 requests instant contact verification (Uganda: Airtel, MTN, Msente; charged).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          }
+        },
+        "description": "Partial contact update. The vendor reference does not list the updatable fields; these are the documented writable contact fields, all optional."
+      },
       "CreatePaymentRequest": {
         "type": "object",
         "required": [
@@ -2598,7 +2922,7 @@
             ]
           },
           "recipient_data": {
-            "description": "Multiple payments in one request: JSON list of {phonenumber, amount, first_name?, last_name?, description?}.",
+            "description": "Multiple payments in one request (they share one payment schedule): a list of recipients, or the same list as a JSON-formatted string.",
             "anyOf": [
               {
                 "type": "string"
@@ -2606,8 +2930,7 @@
               {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/PaymentRecipientInput"
                 }
               }
             ]
@@ -2616,8 +2939,15 @@
             "type": "boolean"
           },
           "account_number": {
-            "type": "string",
-            "description": "Bank payments: recipient bank account number."
+            "description": "Bank payments: recipient bank account number.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
           },
           "account_name": {
             "type": "string",
@@ -2630,6 +2960,60 @@
           "contact_bank_account": {
             "type": "integer",
             "description": "Bank payments: existing contact bank account ID."
+          }
+        }
+      },
+      "PaymentRecipientInput": {
+        "type": "object",
+        "description": "One entry of recipient_data when creating multiple payments.",
+        "required": [
+          "phonenumber"
+        ],
+        "properties": {
+          "phonenumber": {
+            "type": "string",
+            "description": "Recipient phone, international format."
+          },
+          "amount": {
+            "description": "Amount for this recipient. May be omitted (or null) when amount is set on the main payload, in which case every recipient is paid that amount.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "national_id": {
+            "description": "National ID used to register the phone (set national_id_type too).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "national_id_type": {
+            "type": "string",
+            "description": "passport, military or national.",
+            "enum": [
+              "passport",
+              "military",
+              "national"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "Description for this recipient; overrides the main description."
           }
         }
       },
@@ -2898,7 +3282,8 @@
           "metadata": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Custom key/value metadata (up to 10 string attributes)."
+            "description": "Custom key/value metadata (up to 10 string attributes).",
+            "nullable": true
           },
           "state": {
             "type": "string",

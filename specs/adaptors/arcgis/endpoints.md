@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index arcgis` — do not edit by hand -->
 
-base: https://www.arcgis.com, https://{urlKey}.maps.arcgis.com, https://{servicesHost}/{orgId}/arcgis, https://{host}/{context}, https://{locationHost}/arcgis | auth: http/bearer (Authorization: Bearer <YOUR_TOKEN>), apiKey (query token), http/bearer (X-Esri-Authorization: Bearer <YOUR_TOKEN>) | 1400 operations in 70 resources
+base: https://www.arcgis.com, https://{urlKey}.maps.arcgis.com, https://{servicesHost}/{orgId}/arcgis, https://{host}/{context}, https://{locationHost}/arcgis | auth: http/bearer (Authorization: Bearer <YOUR_TOKEN>), apiKey (query token), http/bearer (X-Esri-Authorization: Bearer <YOUR_TOKEN>) | 1538 operations in 74 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -79,6 +79,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /sharing/rest/oauth2/registerApp — registerApp: /registerApp: Register App
 - POST /sharing/rest/oauth2/revokeToken — revokeToken: /revokeToken: Revoke Token
 - GET /sharing/rest/oauth2/token — token: /token: Token
+- POST /sharing/rest/oauth2/apps/{clientID}/update — updateApp: /apps/[clientID]/update: Update App
 
 ## Basemap styles service: custom-styles
 - GET /rest/services/styles/v2/styles/items/{item_id} — StylesItemsItemIdGet: A custom basemap style for the supplied portal item.
@@ -174,7 +175,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/services/styles/v2/styles/self — StylesSelfGet: Describes service styles.
 
 ## Basemap styles service: webmaps
-- GET /rest/services/styles/v2/webmap/open/dark-gray/labels — OpenbasemapDarkGrayLabelsWebmapGet: Open Basemaps Dark Gray Labels as a webmap.
+- GET /rest/services/styles/v2/webmaps/open/dark-gray/labels — OpenbasemapDarkGrayLabelsWebmapGet: Open Basemaps Dark Gray Labels as a webmap.
 - GET /rest/services/styles/v2/webmaps/arcgis/charted-territory — ArcgisChartedterritoryWebmapGet: ArcGIS Charted Territory as a web map.
 - GET /rest/services/styles/v2/webmaps/arcgis/charted-territory/base — ArcgisChartedterritoryBaseWebmapGet: ArcGIS Charted Territory Base as a web map.
 - GET /rest/services/styles/v2/webmaps/arcgis/colored-pencil — ArcgisColoredpencilWebmapGet: ArcGIS Colored Pencil as a web map.
@@ -281,7 +282,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/services/{serviceName}/FeatureServer/unRegisterReplica — unregisterReplicaFeatureService: Unregister Replica (Feature Service)
 
 ## FeatureServer layers
-- GET /rest/services/services/{serviceName}/FeatureServer/{layerId}/queryBins — queryBins: Query Bins (Feature Service/Layer)
 - GET /rest/services/{serviceName}/FeatureServer/{layerId} — layerFeatureService: Layer (Feature Service)
 - POST /rest/services/{serviceName}/FeatureServer/{layerId}/addFeatures — addFeatures: Add Features
 - POST /rest/services/{serviceName}/FeatureServer/{layerId}/append — appendFeatureServiceLayer: Append (Feature Service/Layer)
@@ -318,6 +318,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/services/{serviceName}/FeatureServer/{layerId}/{featureId}/deleteAttachments — deleteAttachments: Delete Attachments
 - GET /rest/services/{serviceName}/FeatureServer/{layerId}/{featureId}/htmlPopup — htmlPopupFeatureService: HTML Popup (Feature Service)
 - POST /rest/services/{serviceName}/FeatureServer/{layerId}/{featureId}/updateAttachment — updateAttachment: Update Attachment
+- GET /rest/services/{serviceName}/FeatureServer/{layerId}/queryBins — queryBins: Query Bins (Feature Service/Layer)
 
 ## GPServer
 - GET /rest/services/System/OrthomappingTools/GPServer — orthoMappingServiceTasks: Ortho Mapping service operations
@@ -411,8 +412,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/services/System/RasterAnalysisTools/GPServer/TrainDeepLearningModel — trainDeepLearningModel: Train Deep Learning Model
 - GET /rest/services/System/RasterAnalysisTools/GPServer/TrainRandomTreesRegressionModel — trainRandomTreesRegressionModel: Train Random Trees Regression Model
 - GET /rest/services/System/RasterAnalysisTools/GPServer/UninstallDeepLearningModel — uninstallDeepLearningModel: Uninstall Deep Learning Model
-- GET /rest/services/Utilities/PrintingTools/GPServer/Export%20Web
-Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/Utilities/PrintingTools/GPServer/Get%20Layout%20Templates%20Info%20Task — getLayoutTemplatesInfoTask: Get Layout Templates Info Task
 - GET /rest/services/{serviceName}/GPServer — gpService: GPServer
 - POST /rest/services/{serviceName}/GPServer — gpServicePost: GPServer
@@ -486,6 +485,18 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/ZonalGeometryAsTable — zonalGeometryAsTable: Zonal Geometry As Table
 - GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/ZonalStatisticsAsTable — zonalStatisticsAsTable: Zonal Statistics As Table
 - GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/zonal-statistics — zonalStatistics: Zonal Statistics
+- GET /rest/services/Utilities/PrintingTools/GPServer/Export%20Web%20Map%20Task — exportWebMapTask: Export Web Map Task
+- GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/ExtractByMask — extractByMask: Extract By Mask
+- GET /rest/services/System/RasterAnalysisTools/GPServer/ExtractSpectraFromImage — extractSpectraFromImage: Extract Spectra From Image
+- GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/FeatureSolarRadiation — featureSolarRadiation: Feature Solar Radiation
+- GET /rest/services/{serviceName}/RasterAnalysisTools/GPServer/RasterSolarRadiation — rasterSolarRadiation: Raster Solar Radiation
+- GET /rest/services/System/RasterAnalysisTools/GPServer/ReduceSpectralBands — reduceSpectralBands: Reduce Spectral Bands
+- POST /rest/services/OfflinePackaging/GPServer/CreateMapArea/submitJob — createMapAreaOnline: Create Map Area (ArcGIS Online)
+- POST /rest/services/Utilities/OfflinePackaging/GPServer/CreateMapArea/submitJob — createMapArea: Create Map Area
+- POST /rest/services/OfflinePackaging/GPServer/SetupMapArea/submitJob — setupMapAreaOnline: Setup Map Area (ArcGIS Online)
+- POST /rest/services/Utilities/OfflinePackaging/GPServer/SetupMapArea/submitJob — setupMapArea: Setup Map Area
+- POST /rest/services/OfflinePackaging/GPServer/RefreshMapAreaPackage/submitJob — refreshMapAreaPackageOnline: Refresh Map Area Package (ArcGIS Online)
+- POST /rest/services/Utilities/OfflinePackaging/GPServer/RefreshMapAreaPackage/submitJob — refreshMapAreaPackage: Refresh Map Area Package
 
 ## GeoAnalytics tasks
 - GET /rest/services/System/GeoAnalytics — geoanalyticsTasks: GeoAnalytics Tools service tasks
@@ -522,6 +533,27 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/System/GeoAnalytics/SummarizeCenterAndDispersion — summarizeCenterAndDispersion: Summarize Center And Dispersion
 - GET /rest/services/System/GeoAnalytics/SummarizeWithin — summarizeWithin: Summarize Within
 - GET /rest/services/System/GeoAnalytics/TraceProximityEvents — traceProximityEvents: Trace Proximity Events
+- GET /rest/services/System/RealitymappingTools/GPServer/AlterProcessingStates — alterProcessingStatesRm: Alter Processing States
+- GET /rest/services/System/RealitymappingTools/GPServer/ComputeControlPoints — computeControlPointsRm: Compute Control Points
+- GET /rest/services/System/RealitymappingTools/GPServer/ComputeSensorModel — computeSensorModelRm: Compute Sensor Model
+- GET /rest/services/System/RealitymappingTools/GPServer/CreateMission — createMissionRm: Create Mission
+- GET /rest/services/System/RealitymappingTools/GPServer/CreateProject — createProjectRm: Create Project
+- GET /rest/services/System/RealitymappingTools/GPServer/DeleteMission — deleteMissionRm: Delete Mission
+- GET /rest/services/System/RealitymappingTools/GPServer/DeleteProject — deleteProjectRm: Delete Project
+- GET /rest/services/System/RealitymappingTools/GPServer/DeleteRealityItems — deleteRealityItemsRm: Delete Reality Items
+- GET /rest/services/System/RealitymappingTools/GPServer/DetectControlPoints — detectControlPointsRm: Detect Control Points
+- GET /rest/services/System/RealitymappingTools/GPServer/EditControlPoints — editControlPointsRm: Edit Control Points
+- GET /rest/services/System/RealitymappingTools/GPServer/GenerateOrthomosaic — generateOrthomosaicRm: Generate Orthomosaic
+- GET /rest/services/System/RealitymappingTools/GPServer/GenerateReport — generateReportRm: Generate Report
+- GET /rest/services/System/RealitymappingTools/GPServer/GetProcessingStates — getProcessingStatesRm: Get Processing States
+- GET /rest/services/System/RealitymappingTools/GPServer/MatchControlPoints — matchControlPointsRm: Match Control Points
+- GET /rest/services/System/RealitymappingTools/GPServer/MergeMissions — mergeMissionsRm: Merge Missions
+- GET /rest/services/System/RealitymappingTools/GPServer/QueryCameraInfo — queryCameraInfoRm: Query Camera Info
+- GET /rest/services/System/RealitymappingTools/GPServer/QueryControlPoints — queryControlPointsRm: Query Control Points
+- GET /rest/services/System/RealitymappingTools/GPServer/QueryExifnfo — queryExifInfoRm: Query Exif Info
+- GET /rest/services/System/RealitymappingTools/GPServer — realityMappingServiceTasks: Reality Mapping service operations
+- GET /rest/services/System/RealitymappingTools/GPServer/ReconstructSurface — reconstructSurfaceRm: Reconstruct Surface
+- GET /rest/services/System/RealitymappingTools/GPServer/ResetImageCollection — resetImageCollectionRm: Reset Image Collection
 
 ## GeoDataServer
 - GET /rest/services/{serviceName}/GeoDataServer — geodataService: GeoData Service
@@ -529,6 +561,23 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/GeoDataServer/replicas/{replicaName} — geodataReplica: Replica
 - POST /rest/services/{serviceName}/GeoDataServer/unRegisterReplica — unregisterReplicaGeodataService: Unregister Replica (Geodata Service)
 - GET /rest/services/{serviceName}/GeoDataServer/versions/{versionName} — geodataVersion: Version
+
+## GeoEnrichment service
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment — getGeoEnrichmentCountries: Countries (GeoEnrichment service root)
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/Enrich — geoEnrichmentEnrich: /Enrich
+- POST /rest/services/World/geoenrichmentserver/Geoenrichment/Enrich — geoEnrichmentEnrichPost: /Enrich
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/CreateReport — geoEnrichmentCreateReport: /CreateReport
+- POST /rest/services/World/geoenrichmentserver/Geoenrichment/CreateReport — geoEnrichmentCreateReportPost: /CreateReport
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/StandardGeographyQuery — geoEnrichmentStandardGeographyQuery: /StandardGeographyQuery
+- POST /rest/services/World/geoenrichmentserver/Geoenrichment/StandardGeographyQuery — geoEnrichmentStandardGeographyQueryPost: /StandardGeographyQuery
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/StandardGeographyLevels — geoEnrichmentStandardGeographyLevels: Standard geography levels
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/DataCollections — geoEnrichmentDataCollections: Data collections
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/DataCollections/{sourceCountry} — geoEnrichmentDataCollectionsForCountry: Data collections (country)
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/DataCollections/{sourceCountry}/{optionalCountryHierarchy} — geoEnrichmentDataCollectionsForHierarchy: Data collections (country and hierarchy)
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/Reports/{sourceCountry} — geoEnrichmentReports: Reports
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/Reports/{sourceCountry}/{optionalCountryHierarchy} — geoEnrichmentReportsForHierarchy: Reports (country hierarchy)
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/Infographics/{infographicTypes}/{sourceCountry} — geoEnrichmentInfographics: Infographics
+- GET /rest/services/World/geoenrichmentserver/Geoenrichment/Infographics/{infographicTypes}/{sourceCountry}/{optionalCountryHierarchy} — geoEnrichmentInfographicsForHierarchy: Infographics (country hierarchy)
 
 ## GeocodeServer
 - GET /rest/services/{serviceName}/GeocodeServer — geocodeService: Geocode Service
@@ -568,9 +617,9 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/Utilities/Geometry/GeometryServer/union — union: Union
 
 ## GlobeServer
-- GET /rest/services/{serviceName}/GlobeServer — globeService: Globe Service
-- GET /rest/services/{serviceName}/GlobeServer/{layerId} — globeLayer: Globe Layer
-- GET /rest/services/{serviceName}/GlobeServer/{layerId}/tile/{face}/{level}/{row}/{column} — globeTile: Globe Tile
+- GET /rest/services/{serviceName}/GlobeServer — globeService: Globe Service (deprecated)
+- GET /rest/services/{serviceName}/GlobeServer/{layerId} — globeLayer: Globe Layer (deprecated)
+- GET /rest/services/{serviceName}/GlobeServer/{layerId}/tile/{face}/{level}/{row}/{column} — globeTile: Globe Tile (deprecated)
 
 ## Hosted service administration (ArcGIS Online)
 - POST /rest/admin/WebHooks/webhookSettings — webHooksSettingsFeatureService: Settings (Webhooks)
@@ -620,6 +669,8 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/admin/{serviceName}/FeatureServer/{layerId} — featureLayer: Feature Layer
 - POST /rest/admin/{serviceName}/FeatureServer/{layerId}/truncate — fsTruncate: Truncate
 - POST /rest/admin/{serviceName}/FeatureServer/{layerId}/updateDefinition — updateDefinitionFeatureLayer: Update Definition (Feature Layer)
+- GET /rest/admin/services — hostedServicesAdminCatalog: Administering hosted services
+- POST /rest/admin/WebHooks — webHooksOrganizationFeatureService: Organization Listing (Webhooks)
 
 ## ImageServer
 - GET /rest/services/{serviceName}/ImageServer — imageService: Image Service
@@ -683,50 +734,60 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/ImageServer/{rasterId}/info/thumbnail — rasterThumbnail: Raster Thumbnail
 
 ## KnowledgeGraphServer
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer — kgsHostedServer: Hosted Knowledge Graph Service
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer — kgsHostedServerAdmin: Hosted Knowledge Graph Service
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodel: Data Model
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodelPost: Data Model
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/constraintRules — kgsDatamodelConstraintRulesAdmin: Constraint Rules (Data Model)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains — kgsDatamodelDomains: Domains
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains — kgsDatamodelDomainsPost: Domains
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/add — kgsDatamodelDomainsAdd: Add (Domains)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName} — kgsDatamodelDomainsDomain: Domain
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName}/delete — kgsDatamodelDomainsDomainDelete: Delete (Domain)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName}/update — kgsDatamodelDomainsDomainUpdate: Update (Domain)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit — kgsDatamodelEdit: Edit (Data Model)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes — kgsDatamodelEditNamedtypes: Named Types
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/add — kgsDatamodelEditNamedtypesAdd: Add (Named Types)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName} — kgsDatamodelEditNamedtypesType: Type
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/delete — kgsDatamodelEditNamedtypesTypeDelete: Delete (Type)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields — kgsDatamodelEditNamedtypesTypeFields: Fields
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/add — kgsDatamodelEditNamedtypesTypeFieldsAdd: Add (Fields)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/delete — kgsDatamodelEditNamedtypesTypeFieldsDelete: Delete (Fields)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/update — kgsDatamodelEditNamedtypesTypeFieldsUpdate: Update (Fields)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes — kgsDatamodelEditNamedtypesTypeIndexes: Indexes
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes/add — kgsDatamodelEditNamedtypesTypeIndexesAdd: Add (Indexes)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes/delete — kgsDatamodelEditNamedtypesTypeIndexesDelete: Delete (Indexes)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/update — kgsDatamodelEditNamedtypesTypeUpdate: Update (Type)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/update — kgsDatamodelEditUpdateAdmin: Update (Edit Data Model)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/queryDataModel — kgsDatamodelQuery: Query Data Model
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/dataModel/queryDataModel — kgsDatamodelQueryPost: Query Data Model
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/graph — kgsGraph: Graph
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/graph/applyedits — kgsGraphApplyedits: Apply Edits (Graph)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/graph/query — kgsGraphQuery: Query (Graph)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/graph/query — kgsGraphQueryPost: Query (Graph)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/graph/search — kgsGraphSearch: Search (Graph)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/graph/search — kgsGraphSearchPost: Search (Graph)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/refresh — kgsRefreshAdmin: Refresh
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas — kgsReplicas: Replicas (Knowledge Graph Service)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas/create — kgsReplicaCreate: Create Replica (Knowledge Graph Service)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas/trimChangeLog — kgsReplicaTrimChangeLogAdmin: Trim Change Log
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas/unregister — kgsReplicaUnregister: Unregister Replica (Knowledge Graph Service)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas/{replicaId} — kgsReplicaInfo: Replica info (Knowledge Graph Service)
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/replicas/{replicaId}/synchronize — kgsReplicaSynchronize: Synchronize Replica (Knowledge Graph Service)
-- GET /rest/services/services/{serviceName}/KnowledgeGraphServer/status — kgsStatusAdmin: Status
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/status — kgsStatusAdminPost: Status
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/updateDefinition — kgsUpdatedefinitionAdmin: Update Definition
-- POST /rest/services/services/{serviceName}/KnowledgeGraphServer/updateFeature — kgsUpdateFeatureAdmin: Update Feature
+- GET /rest/services/{serviceName}/KnowledgeGraphServer — kgsHostedServer: Hosted Knowledge Graph Service
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer — kgsHostedServerAdmin: Hosted Knowledge Graph Service
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodel: Data Model
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodelPost: Data Model
+- GET /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/constraintRules — kgsDatamodelConstraintRulesAdmin: Constraint Rules (Data Model)
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains — kgsDatamodelDomains: Domains
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains — kgsDatamodelDomainsPost: Domains
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/add — kgsDatamodelDomainsAdd: Add (Domains)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName} — kgsDatamodelDomainsDomain: Domain
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName}/delete — kgsDatamodelDomainsDomainDelete: Delete (Domain)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/domains/{domainName}/update — kgsDatamodelDomainsDomainUpdate: Update (Domain)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit — kgsDatamodelEdit: Edit (Data Model)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes — kgsDatamodelEditNamedtypes: Named Types
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/add — kgsDatamodelEditNamedtypesAdd: Add (Named Types)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName} — kgsDatamodelEditNamedtypesType: Type
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/delete — kgsDatamodelEditNamedtypesTypeDelete: Delete (Type)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields — kgsDatamodelEditNamedtypesTypeFields: Fields
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/add — kgsDatamodelEditNamedtypesTypeFieldsAdd: Add (Fields)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/delete — kgsDatamodelEditNamedtypesTypeFieldsDelete: Delete (Fields)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/fields/update — kgsDatamodelEditNamedtypesTypeFieldsUpdate: Update (Fields)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes — kgsDatamodelEditNamedtypesTypeIndexes: Indexes
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes/add — kgsDatamodelEditNamedtypesTypeIndexesAdd: Add (Indexes)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/indexes/delete — kgsDatamodelEditNamedtypesTypeIndexesDelete: Delete (Indexes)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/update — kgsDatamodelEditNamedtypesTypeUpdate: Update (Type)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/update — kgsDatamodelEditUpdateAdmin: Update (Edit Data Model)
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/queryDataModel — kgsDatamodelQuery: Query Data Model
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataModel/queryDataModel — kgsDatamodelQueryPost: Query Data Model
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/graph — kgsGraph: Graph
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/graph/applyedits — kgsGraphApplyedits: Apply Edits (Graph)
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/graph/query — kgsGraphQuery: Query (Graph)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/graph/query — kgsGraphQueryPost: Query (Graph)
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/graph/search — kgsGraphSearch: Search (Graph)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/graph/search — kgsGraphSearchPost: Search (Graph)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/refresh — kgsRefreshAdmin: Refresh
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/replicas — kgsReplicas: Replicas (Knowledge Graph Service)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/replicas/create — kgsReplicaCreate: Create Replica (Knowledge Graph Service)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/replicas/trimChangeLog — kgsReplicaTrimChangeLogAdmin: Trim Change Log
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/replicas/unregister — kgsReplicaUnregister: Unregister Replica (Knowledge Graph Service)
+- GET /rest/services/{serviceName}/KnowledgeGraphServer/replicas/{replicaId} — kgsReplicaInfo: Replica info (Knowledge Graph Service)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/replicas/{replicaId}/synchronize — kgsReplicaSynchronize: Synchronize Replica (Knowledge Graph Service)
+- GET /rest/admin/services/{serviceName}/KnowledgeGraphServer/status — kgsStatusAdmin: Status
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/status — kgsStatusAdminPost: Status
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/updateDefinition — kgsUpdatedefinitionAdmin: Update Definition
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/updateFeature — kgsUpdateFeatureAdmin: Update Feature
+- GET /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodelAdmin: Data Model
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel — kgsDatamodelAdminPost: Data Model
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/constraintRules/add — kgsDatamodelConstraintRulesAddAdmin: Add (Constraint Rules)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/constraintRules/delete — kgsDatamodelConstraintRulesDeleteAdmin: Delete (Constraint Rules)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/constraintRules/update — kgsDatamodelConstraintRulesUpdateAdmin: Update (Constraint Rules)
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/edit — kgsDatamodelEditAdmin: Edit
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes — kgsDatamodelEditNamedtypesAdmin: Named Types
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName} — kgsDatamodelEditNamedtypesTypeAdmin: Type
+- POST /rest/admin/services/{serviceName}/KnowledgeGraphServer/dataModel/edit/namedTypes/{typeName}/update — kgsDatamodelEditNamedtypesTypeUpdateAdmin: Update (Type)
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/graph/truncate — kgsGraphTruncate: Truncate (Knowledge Graph)
 
 ## MapServer
 - GET /rest/services/{serviceName}/MapServer — mapService: Map Service
@@ -771,6 +832,7 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/MapServer/{layerOrTableId}/{featureId}/attachments — attachmentInfosMapServiceLayer: Attachment Infos (Map Service/Layer)
 - GET /rest/services/{serviceName}/MapServer/{layerOrTableId}/{featureId}/attachments/{attachmentId} — attachmentMapServiceLayer: Attachment (Map Service/Layer)
 - GET /rest/services/{serviceName}/MapServer/{layerOrTableId}/{featureId}/htmlPopup — htmlPopupMapServiceLayer: HTML Popup (Map Service/Layer)
+- GET /rest/services/{serviceName}/MapServer/queryDomains — queryDomainsMapService: Query Domains (Map Service)
 
 ## MapServer extension: DataReviewerServer
 - GET /rest/services/{serviceName}/MapServer/exts/DataReviewerServer — restDataReviewerMapService: Data Reviewer Map Service
@@ -852,6 +914,7 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/MapServer/exts/LRServer/setCalibrationConfiguration — lrSetCalibrationConfiguration: Set Calibration Configuration
 - POST /rest/services/{serviceName}/MapServer/exts/LRServer/setCartoRealignConfiguration — lrSetCartographicRealignmentConfiguration: Set Cartographic Realignment Configuration
 - GET /rest/services/{serviceName}/MapServer/exts/LRServer/utilityNetworkLayers/{layerId} — lrUtilityNetworkLayer: Utility Network Layer
+- POST /rest/services/{serviceName}/MapServer/exts/LRServer/calibrationPointLayers/{layerId}/appendCalibrationPoints — lrAppendCalibrationPoints: Append Calibration Points
 
 ## MapServer extension: MaritimeChartService
 - GET /rest/services/{serviceName}/MapServer/exts/MaritimeChartService/MapServer — maritimeChartServiceApi: Maritime Chart Service
@@ -897,9 +960,27 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 ## MapServer extension: {extensionName}
 - GET /rest/services/{serviceName}/MapServer/exts/{extensionName} — serviceExtension: Service extension
 
+## MissionServer
+- POST /rest/services/{missionServiceId}/MissionServer/reports/add — missionAddReport: Add Report
+- POST /rest/services/{missionId}/MissionServer/createTemplate — missionCreateTemplate: Create Template
+- POST /rest/services/{missionServiceId}/MissionServer/reports/{reportId}/edit — missionEditReport: Edit Report
+- GET /rest/jobs/{jobId} — missionJob: Job
+- POST /rest/services/{missionServiceId}/addReport — missionServiceAddReport: Add Report
+- GET /rest/services/{missionServiceId}/connectionInfo — missionServiceConnectionInfo: Connection Info
+- POST /rest/services/{missionServiceId}/delete — missionServiceDelete: Delete
+- GET /rest/services/{missionServiceId}/MissionServer — missionService: Mission Service
+- GET /rest/services/{missionServiceId}/MissionServer/reports/{reportId} — missionReport: Report
+- GET /rest/services/{missionServiceId}/MissionServer/reports — missionReports: Reports
+- POST /rest/services/createMission — missionServicesCreateMissionService: Create Mission Service
+- POST /rest/services/createTemplate — missionServicesCreatetemplate: Create Template
+- GET /rest/jobs — missionSiteJobs: Jobs
+- GET /rest — missionSiteRoot: Root
+- POST /rest/self/update — missionSiteSelfUpdate: Self Update
+- GET /rest/self — missionSiteSelf: Self
+
 ## MobileServer
-- GET /rest/services/{serviceName}/MobileServer — mobileService: Mobile Service
-- GET /rest/services/{serviceName}/MobileServer/{layerId} — mobileLayer: Mobile Layer
+- GET /rest/services/{serviceName}/MobileServer — mobileService: Mobile Service (deprecated)
+- GET /rest/services/{serviceName}/MobileServer/{layerId} — mobileLayer: Mobile Layer (deprecated)
 
 ## NAServer
 - GET /rest/services/{serviceName}/NAServer — networkService: Network Service
@@ -914,6 +995,10 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/NAServer/{layerName}/solveODCostMatrix — odCostMatrixSyncServicesPost: Direct request
 - GET /rest/services/{serviceName}/NAServer/{layerName}/solveServiceArea — serviceAreaSync: Direct request
 - POST /rest/services/{serviceName}/NAServer/{layerName}/solveServiceArea — serviceAreaSyncPost: Direct request
+- GET /rest/services/{serviceName}/NAServer/{layerName}/locate — locateService: Locate service
+- POST /rest/services/{serviceName}/NAServer/{layerName}/locate — locateServicePost: Locate service
+- GET /rest/services/{serviceName}/NAServer/{layerName}/retrieveTravelModes — retrieveTravelModes: Retrieve travel modes
+- POST /rest/services/{serviceName}/NAServer/{layerName}/retrieveTravelModes — retrieveTravelModesPost: Retrieve travel modes
 
 ## NetworkDiagramServer
 - GET /rest/services/{serviceName}/NetworkDiagramServer — networkDiagramService: Network Diagram Service
@@ -962,12 +1047,6 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/NetworkDiagramServer/templates/{templateName} — templateNetworkDiagramService: Template
 
 ## ParcelFabricServer
-- POST /rest/services/<serviceName/ParcelFabricServer/copyLinesToParcelType — copylinestoParcelFabricServer: Copy lines to parcel type
-- POST /rest/services/<serviceName/ParcelFabricServer/deleteParcels — deleteparcelsParcelFabricServer: Delete parcels
-- POST /rest/services/<serviceName/ParcelFabricServer/divide — divideParcelFabricServer: Divide
-- POST /rest/services/<serviceName/ParcelFabricServer/duplicateParcels — duplicateparcelsParcelFabricService: Duplicate parcels
-- POST /rest/services/<serviceName/ParcelFabricServer/reconstructFromSeeds — reconstructfromseedsParcelFabricService: Reconstruct from seeds
-- POST /rest/services/<serviceName/ParcelFabricServer/transferParcel — transferaparcelParcelFabricService: Transfer parcel
 - POST /rest/services/{serviceName}/ParcelFabricServer — parcelFabricService: Parcel Fabric service
 - POST /rest/services/{serviceName}/ParcelFabricServer/applyLeastSquaresAdjustment — applylsaParcelFabricService: Apply least squares adjustment
 - POST /rest/services/{serviceName}/ParcelFabricServer/assignFeaturesToRecord — assigntorecordParcelFabricServer: Assign features to record
@@ -981,6 +1060,13 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/ParcelFabricServer/setParcelLineLabelPosition — pfSetParcelLineLabel: Set Parcel Line Label Position
 - POST /rest/services/{serviceName}/ParcelFabricServer/shrinkToSeed — pfShrinkToSeed: Shrink To Seeds
 - POST /rest/services/{serviceName}/ParcelFabricServer/updateParcelHistory — updateparcelhistoryParcelFabricServer: Update parcel history
+- POST /rest/services/{serviceName}/ParcelFabricServer/copyLinesToParcelType — copylinestoParcelFabricServer: Copy lines to parcel type
+- POST /rest/services/{serviceName}/ParcelFabricServer/deleteParcels — deleteparcelsParcelFabricServer: Delete parcels
+- POST /rest/services/{serviceName}/ParcelFabricServer/divide — divideParcelFabricServer: Divide
+- POST /rest/services/{serviceName}/ParcelFabricServer/duplicateParcels — duplicateparcelsParcelFabricService: Duplicate parcels
+- POST /rest/services/{serviceName}/ParcelFabricServer/reconstructFromSeeds — reconstructfromseedsParcelFabricService: Reconstruct from seeds
+- POST /rest/services/{serviceName}/ParcelFabricServer/transferParcel — transferaparcelParcelFabricService: Transfer parcel
+- POST /rest/services/{serviceName}/ParcelFabricServer/analyzeByLeastSquaresAdjustment — analyzebylsaParcelFabricService: Analyze by least squares adjustment
 
 ## Portal
 - GET /sharing/rest — root: sharing/rest: Root
@@ -995,9 +1081,10 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/checkForUpdates — deepLearningCheckUpdates: /deeplearning/checkForUpdates: Check For Updates
 - POST /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/import — importDeepLearning: /deeplearning/import: Import Deep Learning Package
 - GET /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/installStatus — deepLearningInstallStatus: /deeplearning/installStatus: Install Status
-- POST /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/{itemID}/update — deepLearningDelete: /deeplearning/[itemID]/delete: Delete
 - POST /sharing/rest/portals/{portalID}/livingatlascatalog/downloadAndInstallUpdates — downloadAndInstall: /downloadAndInstallUpdates: Download and Install Package
 - GET /sharing/rest/portals/{portalID}/livingatlascatalog/packageDirectory — packageDirectory: /packageDirectory: Export Package Directory
+- POST /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/{itemID}/delete — deepLearningDelete: /deeplearning/[itemID]/delete: Delete
+- POST /sharing/rest/portals/{portalID}/livingatlascatalog/deeplearning/{itemID}/update — deepLearningUpdate: /deeplearning/[itemID]/update: Update
 
 ## Portal: collaborations
 - GET /sharing/rest/portals/{portalID}/collaborations — collaborations: collaborations: Collaborations
@@ -1036,7 +1123,7 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /sharing/rest/portals/{portalID}/collaborations/{collaborationID}/workspaces/{workspaceID}/updateInfo — updateCollaborationWorkspace: /[workspaceID]/updateInfo: Update Workspace Info
 - POST /sharing/rest/portals/{portalID}/collaborations/{collaborationID}/workspaces/{workspaceID}/updatePortalGroupLink — updatePortalGroupLink: [workspaceID]/updatePortalGroupLink: Update Portal Group Link
 - POST /sharing/rest/portals/{portalID}/collaborations/{collaborationID}/workspaces/{workspaceID}/updateServiceProxyConfig — updateServiceProxyConfiguration: /[workspaceID]/updateServiceProxyConfig: Update Service Proxy Config
-- POST /sharing/rest/portals/{portalID}/collaborations/{collaborationID}>/workspaces/{workspaceID}/deleteServiceProxyConfig — deleteServiceProxyConfiguration: /[workspaceID]/deleteServiceProxyConfig: Delete Service Proxy Configuration
+- POST /sharing/rest/portals/{portalID}/collaborations/{collaborationID}/workspaces/{workspaceID}/deleteServiceProxyConfig — deleteServiceProxyConfiguration: /[workspaceID]/deleteServiceProxyConfig: Delete Service Proxy Configuration
 
 ## Portal: community
 - GET /sharing/rest/community — communityRoot: community: Community Root
@@ -1073,6 +1160,8 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /sharing/rest/portals/{portalID}/datastores/refreshServer — refreshServer: /refreshServer: Refresh server
 - POST /sharing/rest/portals/{portalID}/datastores/removeFromServer — removeFromServer: /removeFromServer: Remove from Server
 - POST /sharing/rest/portals/{portalID}/datastores/validate — validateDatastore: /validate: Validate Data Store
+- GET /sharing/rest/portals/{portalID}/datastores/find — findDatastore: /find: Search Datastore
+- POST /sharing/rest/portals/{portalID}/datastores/find — findDatastorePost: /find: Search Datastore
 
 ## Portal: group content
 - GET /sharing/rest/content/groups/{groupID} — groupContent: [groupID]: Group Content
@@ -1103,7 +1192,7 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /sharing/rest/community/groups/{groupID}/unprotect — unprotectGroup: /unprotect: Unprotect Group
 - POST /sharing/rest/community/groups/{groupID}/update — updateGroup: /update: Update Group
 - GET /sharing/rest/community/groups/{groupID}/userList — groupUsersList: /userList: Group Users List
-- GET /sharing/rest/community/groups/{groupID}/users — groupUsers: /users: Group Users
+- GET /sharing/rest/community/groups/{groupID}/users — groupUsers: /users: Group Users (deprecated)
 
 ## Portal: identity providers
 - POST /sharing/rest/portals/{portalID}/certificates/register — registerCertificate: /register: Register SSL Certificate
@@ -1190,12 +1279,27 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /sharing/rest/portals/{portalID}/userDefaultSettings — userDefaultSettings: /userDefaultSettings: User Default Settings
 - POST /sharing/rest/portals/{portalID}/userDefaultSettings/delete — deleteUserDefaultSettings: /userDefaultSettings/delete: Delete User Default Settings
 - POST /sharing/rest/portals/{portalID}/validateCollaborationInvitation — validateCollaborationInvitation: /validateCollaborationInvitation: Validate Collaboration Invitation
+- POST /sharing/rest/portals/{portalID}/admin/batchmanager/pause — adminBatchPause: /batchmanager/pause: Pause Batch Processing
+- POST /sharing/rest/portals/{portalID}/admin/batchmanager/resume — adminBatchResume: /batchmanager/resume: Resume Batch Processing
+- POST /sharing/rest/portals/{portalID}/admin/batchmanager/rollback — adminBatchRollback: /batchmanager/rollback: Rollback Job
+- POST /sharing/rest/portals/{portalID}/admin/batchmanager/start — adminBatchStart: /batchmanager/start: Batch Processing by Account ID
+- GET /sharing/rest/portals/{portalID}/admin/batchmanager/statistics — adminBatchStats: /batchmanager/statistics: Statistics for Batch Processing
+- POST /sharing/rest/portals/{portalID}/admin/batchmanager/stop — adminBatchStop: /batchmanager/stop: Stop Batch Processing
+- GET /sharing/rest/portals/{portalID}/admin/batchmanager — portalAdminBatchManager: /batchmanager: Batch Manager
+- POST /sharing/rest/portals/{portalID}/admin/reindex — adminReindex: /reindex: ReIndex
+- GET /sharing/rest/portals/{portalID}/admin — portalAdmin: admin: Admin
+- GET /sharing/rest/portals/{portalID}/security/secureconfigs/{configID} — secureConfig: /secureconfigs/[configID]: Secure Config
+- POST /sharing/rest/portals/{portalID}/security/secureconfigs/create — secureConfigsCreate: /secureconfigs/create: Create Secure Config
+- POST /sharing/rest/portals/{portalID}/security/secureconfigs/{configID}/delete — secureConfigsDelete: /secureconfigs/[configID]/delete: Delete Secure Configs
+- POST /sharing/rest/portals/{portalID}/security/secureconfigs/{configID}/update — secureConfigsUpdate: /secureconfigs/[configID]/update: Update Secure Config
+- GET /sharing/rest/portals/{portalID}/security/secureconfigs — secureConfigs: /secureconfigs: Secure Configs
+- GET /sharing/rest/portals/{portalID}/security — portalSecurity: security: Security
 
 ## Portal: organization settings
-- GET /sharing/rest/portals/{portalID}/aiServices — aiServices: aiServices: AI Services
-- POST /sharing/rest/portals/{portalID}/aiServices/disable — aiServicesDisable: /disable: Disable AI Services
-- POST /sharing/rest/portals/{portalID}/aiServices/enable — aiServicesEnable: /enable: Enable AI Services
-- GET /sharing/rest/portals/{portalID}/aiServices/status — aiServicesStatus: /status: AI Services Status
+- GET /sharing/rest/portals/{portalID}/aiServer — aiServices: aiServer: AI Server
+- POST /sharing/rest/portals/{portalID}/aiServer/disable — aiServicesDisable: /disable: Disable AI Services
+- POST /sharing/rest/portals/{portalID}/aiServer/enable — aiServicesEnable: /enable: Enable AI Capability
+- GET /sharing/rest/portals/{portalID}/aiServer/status — aiServicesStatus: /status: AI Server Status
 
 ## Portal: organization users
 - GET /sharing/rest/portals/{portalID}/users — users: /users: Organization Users
@@ -1333,11 +1437,11 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /sharing/rest/portals/{portalID}/webhooks/{webhookID}/update — updateWebhook: /[webhookID]/update: Update Webhook
 
 ## RelationalCatalogServer
-- GET /rest/services/serviceName/RelationalCatalogServer — relationalCatalogService: Relational Catalog Service
-- GET /rest/services/{serviceName}/RelationalCatalogServer/entities — entities: Entities
-- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId} — entity: Entity
-- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId}/fields — fields: Fields
-- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId}/relatedEntities — relatedEntities: Related Entities
+- GET /rest/services/serviceName/RelationalCatalogServer — relationalCatalogService: Relational Catalog Service (deprecated)
+- GET /rest/services/{serviceName}/RelationalCatalogServer/entities — entities: Entities (deprecated)
+- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId} — entity: Entity (deprecated)
+- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId}/fields — fields: Fields (deprecated)
+- GET /rest/services/{serviceName}/RelationalCatalogServer/entities/{entityCatalogId}/relatedEntities — relatedEntities: Related Entities (deprecated)
 
 ## SceneServer
 - GET /rest/services/{serviceName}/SceneServer — sceneService: Scene Service
@@ -1356,17 +1460,6 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 
 ## Services directory
 - GET /rest/services — catalog: ArcGIS Server Services Directory root
-- POST /rest/services/export — kgsExport: Export (Knowledge Graph Service)
-- GET /rest/services/services/{serviceName}/sharedTemplates — sharedTemplates: Shared Templates
-- POST /rest/services/services/{serviceName}/sharedTemplates/add — addSharedTemplate: Add (Feature Service/Shared Templates)
-- POST /rest/services/services/{serviceName}/sharedTemplates/delete — deleteSharedTemplate: Delete (Feature Service/Shared Templates)
-- GET /rest/services/services/{serviceName}/sharedTemplates/query — querySharedTemplates: Query (Feature Service/Shared Templates)
-- GET /rest/services/services/{serviceName}/sharedTemplates/templates — fsTemplate: Templates
-- POST /rest/services/services/{serviceName}/sharedTemplates/update — updateSharedTemplate: Update (Feature Service/Shared Templates)
-- GET /rest/services/{ndlayerUrl}/locate — locateService: Locate service
-- POST /rest/services/{ndlayerUrl}/locate — locateServicePost: Locate service
-- GET /rest/services/{ndlayerUrl}/retrieveTravelModes — retrieveTravelModes: Retrieve travel modes
-- POST /rest/services/{ndlayerUrl}/retrieveTravelModes — retrieveTravelModesPost: Retrieve travel modes
 - POST /rest/services/{serviceName}/{serviceType}/uploads — uploads: Uploads
 - GET /rest/services/{serviceName}/{serviceType}/uploads/info — infoUploads: Info
 - POST /rest/services/{serviceName}/{serviceType}/uploads/register — register: Register
@@ -1376,6 +1469,58 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/{serviceType}/uploads/{itemID}/parts — parts: Parts
 - POST /rest/services/{serviceName}/{serviceType}/uploads/{itemID}/uploadPart — uploadPart: Upload Part
 - GET /rest/services/{serviceName}/{serviceType}/uploads/{itemId} — item: Item
+- POST /rest/services/{serviceName}/KnowledgeGraphServer/dataTransfer/export — kgsExport: Export (Knowledge Graph Service)
+- GET /rest/services/{serviceName}/FeatureServer/sharedTemplates — sharedTemplates: Shared Templates
+- POST /rest/services/{serviceName}/FeatureServer/sharedTemplates/add — addSharedTemplate: Add (Feature Service/Shared Templates)
+- POST /rest/services/{serviceName}/FeatureServer/sharedTemplates/delete — deleteSharedTemplate: Delete (Feature Service/Shared Templates)
+- GET /rest/services/{serviceName}/FeatureServer/sharedTemplates/query — querySharedTemplates: Query (Feature Service/Shared Templates)
+- GET /rest/services/{serviceName}/FeatureServer/sharedTemplates/templates — fsTemplate: Templates
+- POST /rest/services/{serviceName}/FeatureServer/sharedTemplates/update — updateSharedTemplate: Update (Feature Service/Shared Templates)
+
+## Spatial analysis tasks
+- POST /rest/services/tasks/GPServer/ChooseBestFacilities/submitJob — chooseBestFacilitiesSubmitJob: ChooseBestFacilities
+- POST /rest/services/tasks/GPServer/connectOriginsToDestinations/submitJob — connectOriginsToDestinationsSubmitJob: ConnectOriginsToDestinations
+- POST /rest/services/tasks/GPServer/CreateDriveTimeAreas/submitJob — createDriveTimeAreasSubmitJob: CreateDriveTimeAreas
+- POST /rest/services/tasks/GPServer/CreateRouteLayers/submitJob — createRouteLayersSubmitJob: CreateRouteLayers
+- POST /rest/services/tasks/GPServer/CreateThresholdAreas/submitJob — createThresholdAreasSubmitJob: CreateThresholdAreas
+- POST /rest/services/tasks/GPServer/CreateWatersheds/submitJob — createWatershedsSubmitJob: CreateWatersheds
+- POST /rest/services/tasks/GPServer/DeriveNewLocations/submitJob — deriveNewLocationsSubmitJob: DeriveNewLocations
+- POST /rest/services/tasks/GPServer/EightyTwentyAnalysis/submitJob — eightyTwentyAnalysisSubmitJob: EightyTwentyAnalysis
+- POST /rest/services/tasks/GPServer/EnrichLayer/submitJob — enrichLayerSubmitJob: EnrichLayer
+- POST /rest/services/tasks/GPServer/ExtractData/submitJob — extractDataSubmitJob: ExtractData
+- POST /rest/services/tasks/GPServer/FindCentroids/submitJob — findCentroidsSubmitJob: FindCentroids
+- POST /rest/services/tasks/GPServer/FindExistingLocations/submitJob — findExistingLocationsSubmitJob: FindExistingLocations
+- POST /rest/services/tasks/GPServer/FindNearest/submitJob — findNearestSubmitJob: FindNearest
+- POST /rest/services/tasks/GPServer/FindOutliers/submitJob — findOutliersSubmitJob: FindOutliers
+- POST /rest/services/tasks/GPServer/GenerateTessellations/submitJob — generateTessellationsSubmitJob: GenerateTessellations
+- POST /rest/services/tasks/GPServer/PlanRoutes/submitJob — planRoutesSubmitJob: PlanRoutes
+- POST /rest/services/tasks/GPServer/AggregatePoints/submitJob — aggregatePointsSubmitJob: AggregatePoints
+- POST /rest/services/tasks/GPServer/CalculateCompositeIndex/submitJob — calculateCompositeIndexSubmitJob: CalculateCompositeIndex
+- POST /rest/services/tasks/GPServer/CalculateDensity/submitJob — calculateDensitySubmitJob: CalculateDensity
+- POST /rest/services/tasks/GPServer/CreateBuffers/submitJob — createBuffersSubmitJob: CreateBuffers
+- POST /rest/services/tasks/GPServer/CreateViewshed/submitJob — createViewshedSubmitJob: CreateViewshed
+- POST /rest/services/tasks/GPServer/DissolveBoundaries/submitJob — dissolveBoundariesSubmitJob: DissolveBoundaries
+- POST /rest/services/tasks/GPServer/FindHotSpots/submitJob — findHotSpotsSubmitJob: FindHotSpots
+- POST /rest/services/tasks/GPServer/FindPointClusters/submitJob — findPointClustersSubmitJob: FindPointClusters
+- POST /rest/services/tasks/GPServer/FindSimilarLocations/submitJob — findSimilarLocationsSubmitJob: FindSimilarLocations
+- POST /rest/services/tasks/GPServer/InterpolatePoints/submitJob — interpolatePointsSubmitJob: InterpolatePoints
+- POST /rest/services/tasks/GPServer/JoinFeatures/submitJob — joinFeaturesSubmitJob: JoinFeatures
+- POST /rest/services/tasks/GPServer/MergeLayers/submitJob — mergeLayersSubmitJob: MergeLayers
+- POST /rest/services/tasks/GPServer/OverlayLayers/submitJob — overlayLayersSubmitJob: OverlayLayers
+- POST /rest/services/tasks/GPServer/SummarizeCenterAndDispersion/submitJob — summarizeCenterAndDispersionSubmitJob: SummarizeCenterAndDispersion
+- POST /rest/services/tasks/GPServer/SummarizeWithin/submitJob — summarizeWithinSubmitJob: SummarizeWithin
+- POST /rest/services/tasks/GPServer/TraceDownstream/submitJob — traceDownstreamSubmitJob: TraceDownstream
+- POST /rest/services/tasks/GPServer/SummarizeNearby/submitJob — summarizeNearbySubmitJob: SummarizeNearby
+
+## Static Maps Service: ArcGIS Static Maps
+- GET /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/with-point — BasemapStyleWithPointGet: Returns a static map that displays an ArcGIS Basemap style and a single point.
+- GET /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/with-many-points — BasemapStyleWithManyPointsGet: Returns a static map that displays an ArcGIS Basemap style and multiple points.
+- GET /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/with-polyline — BasemapStyleWithPolylineGet: Returns a static map that displays an ArcGIS Basemap style and a polyline.
+- GET /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/with-polygon — BasemapStyleWithPolygonGet: Returns a static map in an ArcGIS Basemap style displaying a polygon or area of interest.
+- POST /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/with-overlay — BasemapStyleWithOverlayPost: Returns a static map in an ArcGIS Basemap style with points, polylines and/or polygons overlays.
+
+## Static Maps Service: ArcGIS Static Maps attribution
+- GET /rest/services/static-maps-service/v1/static-maps/arcgis/{arcgis-style}/attribution — BasemapStyleAttributionGet: Returns the attribution for an ArcGIS Basemap style.
 
 ## StreamServer
 - GET /rest/services/{serviceName}/StreamServer — streamService: Stream Services
@@ -1397,8 +1542,6 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/TopographicProductionServer/jobs/delete — tpsDelete: Delete
 - GET /rest/services/{serviceName}/TopographicProductionServer/jobs/job/{requestParameters} — tpsJob: Job
 - GET /rest/services/{serviceName}/TopographicProductionServer/jobs/pause — tpsPause: Pause
-- GET /rest/services/{serviceName}/TopographicProductionServer/jobs/products — tpsProducts: Products
-- GET /rest/services/{serviceName}/TopographicProductionServer/jobs/products/{productName} — tpsProduct: Product
 - GET /rest/services/{serviceName}/TopographicProductionServer/jobs/query — tpsQuery: Query
 - GET /rest/services/{serviceName}/TopographicProductionServer/jobs/resume — tpsResume: Resume
 - GET /rest/services/{serviceName}/TopographicProductionServer/removeProduct — tpsRemoveProduct: Remove Product
@@ -1434,6 +1577,10 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - GET /rest/services/{serviceName}/TopographicProductionServer/workflows/tasks/getTask — tpsGetTask: Get Task
 - GET /rest/services/{serviceName}/TopographicProductionServer/workflows/tasks/updateTask — tpsUpdateTask: Update Task
 - POST /rest/services/{serviceName}/TopographicProductionServer/workflows/tasks/updateTask — tpsUpdateTaskPost: Update Task
+- GET /rest/services/{serviceName}/TopographicProductionServer/products — tpsProducts: Products
+- GET /rest/services/{serviceName}/TopographicProductionServer/products/{productName} — tpsProduct: Product
+- GET /rest/services/{serviceName}/TopographicProductionServer/jobs/download — tpsDownload: Download
+- GET /rest/services/{serviceName}/TopographicProductionServer/properties — tpsProperties: Properties
 
 ## TraceNetworkServer
 - GET /rest/services/{serviceName}/TraceNetworkServer — traceNetworkService: Trace Network service
@@ -1446,6 +1593,8 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/TraceNetworkServer/traceConfigurations/delete — deleteTraceConfigurationTraceNetworkServer: Delete (Trace Configurations)
 - GET /rest/services/{serviceName}/TraceNetworkServer/traceConfigurations/query — queryTraceconfigurationsTraceNetworkServer: Query (Trace Configurations)
 - POST /rest/services/{serviceName}/TraceNetworkServer/validateNetworkTopology — validatenetworktopologyTraceNetworkServer: Validate Network Topology
+- GET /rest/services/{serviceName}/TraceNetworkServer/queryNetworkMoments — querynetworkmomentsTraceNetworkServer: Query Network Moments
+- POST /rest/services/{serviceName}/TraceNetworkServer/queryNetworkMoments — querynetworkmomentsTraceNetworkServerPost: Query Network Moments
 
 ## UtilityNetworkServer
 - GET /rest/services/{serviceName}/UtilityNetworkServer — utilityNetworkService: Utility Network service
@@ -1542,7 +1691,3 @@ Map%20Task — exportWebMapTask: Export Web Map Task
 - POST /rest/services/{serviceName}/VersionManagementServer/versions/{versionGuid}/startReading — startReading: Start Reading
 - POST /rest/services/{serviceName}/VersionManagementServer/versions/{versionGuid}/stopEditing — stopEditing: Stop Editing
 - POST /rest/services/{serviceName}/VersionManagementServer/versions/{versionGuid}/stopReading — stopReading: Stop Reading
-
-## traceNetworkServer
-- GET /rest/services/{serviceName}/traceNetworkServer/queryNetworkMoments — querynetworkmomentsTraceNetworkServer: Query Network Moments
-- POST /rest/services/{serviceName}/traceNetworkServer/queryNetworkMoments — querynetworkmomentsTraceNetworkServerPost: Query Network Moments

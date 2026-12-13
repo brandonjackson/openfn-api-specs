@@ -12,31 +12,43 @@
       "kind": "openapi",
       "url": "https://www.khanacademy.org/api/v1/topictree",
       "result": "not-found",
-      "note": "The API itself is gone: on 2026-11-13 every /api/v1 route probed (topictree, topic/math, exercises, videos/x, badges, user) answers HTTP 410 'API removed. Please see https://github.com/Khan/khan-api for details', /api/auth2/request_token answers 404 'API removed.', and /api/auth2/access_token 400. No /openapi.json, /swagger.json or similar was ever served."
+      "note": "The API itself is gone: re-probed 2026-12-13, /api/v1/topictree, /exercises, /badges and /user each answer HTTP 410 'API removed. Please see https://github.com/Khan/khan-api for details' and /api/auth2/request_token answers 404 'API removed.' (same as 2026-11-13). No /openapi.json, /swagger.json or similar was ever served; those URLs now return the site's 3 KB bot-challenge HTML page."
     },
     {
       "kind": "api-descriptions",
       "url": "http://api-explorer.khanacademy.org/api/v1/v1_api_descriptions",
       "result": "not-found",
-      "note": "Khan's only machine-readable catalogue: the API Explorer (removed from Khan/khan-api in commit 5b848d8, 2019-11-07) loaded every endpoint's url/http_method/arguments/returns/access_control from /api/v1/v1_api_descriptions. The live host now serves a bot-challenge page; archive.org lists a 2014-08-06 snapshot (web.archive.org/web/20140806201106/...) but the Wayback host is unreachable from this environment (connection reset; WebFetch refuses web.archive.org). Re-capturing that snapshot would let this spec be cross-checked against the vendor's own list."
+      "note": "Khan's only machine-readable catalogue: the API Explorer (removed from Khan/khan-api in commit 5b848d8, 2019-11-07) loaded every endpoint's url/http_method/arguments/returns/access_control from /api/v1/v1_api_descriptions. Re-tried 2026-12-13: the live host still serves a bot-challenge page; archive.org/wayback/available still lists the 2014-08-06 snapshot (web.archive.org/web/20140806201106/...), but web.archive.org is unreachable from this environment (curl: connection reset by peer; WebFetch refuses the host). Re-capturing that snapshot would let this spec be cross-checked against the vendor's own list."
     },
     {
       "kind": "github-org",
       "url": "https://github.com/Khan/khan-api",
       "result": "used",
-      "note": "Vendor repo. README gives the removal timetable. The wiki (github.com/Khan/khan-api.wiki.git) had its pages 'Destroyed' in 2020, but git history keeps them: Khan-Academy-API-Methods.md (last version before 8ecc3b8, 2013-07-18: every endpoint with parameters and example responses), Khan-Academy-API.md and Khan-Academy-API-Authentication.md (8ec30de: the OAuth 1.0a auth2 flow). These recovered pages are the source for all 26 /api/v1 operations' shapes and the 6 auth operations."
+      "note": "Vendor repo. README gives the removal timetable. The wiki (github.com/Khan/khan-api.wiki.git) had its pages 'Destroyed' in 2020, but git history keeps them: Khan-Academy-API-Methods.md (last version before 8ecc3b8, 2013-07-18: every endpoint with parameters and example responses), Khan-Academy-API.md and Khan-Academy-API-Authentication.md (8ec30de: the OAuth 1.0a auth2 flow). These recovered pages are the source for 26 /api/v1 operations' shapes and the 6 auth operations. Earlier revisions of the methods page (before 07f2503 and 55e4241, both 2012-04-25) document two pre-topic-tree routes the final page dropped, GET /api/v1/playlists and GET /api/v1/user/playlists/<playlist_title>, each with an example response; both added on 2026-12-13."
+    },
+    {
+      "kind": "api-descriptions",
+      "url": "https://github.com/Khan/khan-api/blob/fe61eb1%5E/explorer/static/js/api_explorer.js",
+      "result": "used",
+      "note": "Not tried before 2026-12-13: until commit fe61eb1 (2013-07-16) the API Explorer in the vendor repo carried a static Explorer.Endpoints catalogue (url, description, section, extraParams) instead of loading v1_api_descriptions. Its 25 routes are the wiki's playlist-era surface; cross-checked against openapi.json, it confirms the email/dt_start/dt_end parameters and lists /api/v1/playlists and /api/v1/user/playlists/:playlist_title, which the spec lacked. No return shapes, so it is evidence, not an upstream."
+    },
+    {
+      "kind": "sdk",
+      "url": "https://github.com/Khan/khan-api/blob/master/examples/flask_test_client/khan_api.py",
+      "result": "used",
+      "note": "Not tried before 2026-12-13: the Python 3 example client in the vendor's own repo (merged 2018, still on master). Its section headed 'the documented API as found at https://api-explorer.khanacademy.org/' is the only vendor-hosted record of the post-2013 surface: it adds GET /api/v1/exercises/perseus_autocomplete, the username/userid/kaid identifiers next to email (badges, user, user/exercises), the exercises filter on /user/exercises, the tags filter on /exercises, kind=Topic|Exercise on /topictree and the meaning of badge category numbers 0-5. It leaves the user and video methods unfinished ('TODO'), so it is not a full catalogue."
     },
     {
       "kind": "sdk",
       "url": "https://github.com/jb-1980/khan-api-wrapper",
       "result": "used",
-      "note": "Third-party Node wrapper by a khan-api contributor; used only to confirm the post-2013 surface (same endpoints plus /exercises/perseus_autocomplete, /user/exercises/progress_changes and the internal /api/internal/graphql, /api/internal/user/missions and /api/v2/topics/topictree). Those undocumented/internal routes are NOT modelled: no vendor documentation of their shapes exists."
+      "note": "Third-party Node wrapper by a khan-api contributor (the author of the vendor repo's flask example); used only to confirm the post-2013 surface. /exercises/perseus_autocomplete is now modelled from the vendor repo's example instead; /user/exercises/progress_changes and the internal /api/internal/graphql, /api/internal/user/missions and /api/v2/topics/topictree remain NOT modelled: no vendor documentation of their existence or shapes."
     },
     {
       "kind": "openapi",
       "url": "https://api.apis.guru/v2/list.json",
       "result": "not-found",
-      "note": "No khanacademy entry among 2529 apis.guru APIs."
+      "note": "No khanacademy entry in apis.guru's list (re-checked 2026-12-13)."
     },
     {
       "kind": "postman",
@@ -44,18 +56,23 @@
       "note": "No vendor-owned Postman workspace or SwaggerHub API; third-party directories (apis.io, apitracker) only restate that the API was deprecated."
     }
   ],
-  "verifiedAgainst": ["ast.json", "adaptor-source"],
+  "verifiedAgainst": [
+    "ast.json",
+    "adaptor-source"
+  ],
   "modifications": [],
   "sources": [
     "https://github.com/Khan/khan-api/blob/master/README.md",
-    "https://github.com/Khan/khan-api/wiki (git history: Khan-Academy-API-Methods.md @ 8ecc3b8^, Khan-Academy-API.md and Khan-Academy-API-Authentication.md @ 8ec30de)",
+    "https://github.com/Khan/khan-api/wiki (git history: Khan-Academy-API-Methods.md @ 8ecc3b8^, @ 07f2503^ and @ 55e4241^, Khan-Academy-API.md and Khan-Academy-API-Authentication.md @ 8ec30de)",
+    "https://github.com/Khan/khan-api/blob/master/examples/flask_test_client/khan_api.py",
+    "https://github.com/Khan/khan-api/blob/fe61eb1%5E/explorer/static/js/api_explorer.js",
     "https://github.com/Khan/khan-api/commit/5b848d8d0218575803bf924ad4b0549eb3357216",
     "https://github.com/jb-1980/khan-api-wrapper",
     "https://www.khanacademy.org/api/v1/topictree",
     "https://cdn.jsdelivr.net/npm/@openfn/language-khanacademy/ast.json",
     "https://github.com/OpenFn/adaptors/blob/main/packages/khanacademy/src/Adaptor.js"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-11-13",
-  "notes": "Khan Academy's public REST API v1 no longer exists: Khan removed /badges, /user and /playlists on 2020-01-06 and the content routes (/topictree, /topic, /videos, /exercises) on 2020-07-29, and on 2026-11-13 every route returns 410 'API removed' (the auth2 request_token returns 404). The OpenFn adaptor's only operation, fetch(), still performs the auth2 request_token -> POST authorize (app owner's email/password) -> access_token flow and then GETs https://www.khanacademy.org/api/v1/<getEndpoint>, so every run of it fails; the adaptor is effectively dead and this spec is a historical record for mocks and for anyone retiring the adaptor. 'Full' here is the whole documented v1 surface as Khan last published it: 26 GET operations (topics, the topic tree, deprecated playlist aliases, videos, exercises, badges, the user and the user's video/exercise histories and logs) plus the 6 OAuth 1.0a operations of the v2 and legacy v1 flows, recovered from the git history of Khan's deleted khan-api wiki pages, with response schemas taken from the documented example responses (every list is a bare JSON array). It is best-effort/partial-docs because those pages date from 2013 and the API Explorer catalogue that superseded them (v1_api_descriptions) could not be retrieved; endpoints that only third-party wrappers show (perseus_autocomplete, progress_changes, internal GraphQL) are deliberately left out. Every operation is marked deprecated with x-khan-removed-on. Usage-time fields (total_seconds_watched etc.) were dropped by Khan on 2019-11-30 but are kept as documented. Examples use placeholder identities instead of the wiki's sample emails."
+  "capturedAt": "2026-12-13",
+  "lastCheckedAt": "2026-12-13",
+  "notes": "Khan Academy's public REST API v1 no longer exists: per the khan-api README Khan removed /badges and /user on 2020-01-06 and /playlists, /topictree, /topic, /videos and /exercises on 2020-07-29, and on 2026-12-13 every /api/v1 route probed still returns 410 'API removed' (the auth2 request_token returns 404). The OpenFn adaptor's only operation, fetch() (unchanged in 0.6.4), still performs the auth2 request_token -> POST authorize (app owner's email/password) -> access_token flow and then GETs https://www.khanacademy.org/api/v1/<getEndpoint>, so every run of it fails; the adaptor is effectively dead and this spec is a historical record for mocks and for anyone retiring the adaptor. 'Full' here is the whole v1 surface Khan documented in places that can still be fetched: 29 GET operations (topics, the topic tree, playlist routes, videos, exercises, badges, the user and the user's video/exercise histories and logs) plus the 6 OAuth 1.0a operations of the v2 and legacy v1 flows, recovered from the git history of Khan's deleted khan-api wiki pages, with response schemas taken from the documented example responses (every list is a bare JSON array). The 2026-12-13 re-check added three operations and several parameters from vendor sources not used before: GET /api/v1/playlists and GET /api/v1/user/playlists/{playlist_title} (documented with examples until the 2012 topic rewrite of the wiki and listed in the API Explorer's static catalogue until 2013-07; whether they outlived that is unknown and their descriptions say so) and GET /api/v1/exercises/perseus_autocomplete (named in the vendor repo's example client as part of the documented API; response shape undocumented, so the schema is open), plus the username/userid/kaid identifiers and the exercises filter. It also corrected x-khan-removed-on for the four /api/v1/playlists/* aliases from 2020-01-06 to 2020-07-29, the date in the README. It stays best-effort/partial-docs because the wiki pages date from 2012-2013 and the API Explorer catalogue that superseded them (v1_api_descriptions) could not be retrieved (the only copy is on web.archive.org, unreachable here); routes that only a third-party wrapper shows (progress_changes, internal GraphQL) are deliberately left out, as are the browser landing pages /api/auth/default_callback and the PHP example's unused /api/auth/authorize. Every operation is marked deprecated; the /api/v1 ones carry x-khan-removed-on. Usage-time fields (total_seconds_watched etc.) were dropped by Khan on 2019-11-30 but are kept as documented. Examples use placeholder identities instead of the wiki's sample emails."
 }

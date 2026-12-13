@@ -112,6 +112,10 @@
       "description": "Served by the OpenLMIS Fulfillment service (openlmis-fulfillment)."
     },
     {
+      "name": "forecastingSettings",
+      "description": "Served by the OpenLMIS Bottom-Up Quantification service (openlmis-buq)."
+    },
+    {
       "name": "geographicLevels",
       "description": "Served by the OpenLMIS Reference Data service (openlmis-referencedata)."
     },
@@ -149,6 +153,10 @@
     },
     {
       "name": "lots",
+      "description": "Served by the OpenLMIS Reference Data service (openlmis-referencedata)."
+    },
+    {
+      "name": "manufacturers",
       "description": "Served by the OpenLMIS Reference Data service (openlmis-referencedata)."
     },
     {
@@ -194,6 +202,10 @@
     {
       "name": "physicalInventoryTemplates",
       "description": "Served by the OpenLMIS Stock Management service (openlmis-stockmanagement)."
+    },
+    {
+      "name": "populationSegments",
+      "description": "Served by the OpenLMIS Bottom-Up Quantification service (openlmis-buq)."
     },
     {
       "name": "processingPeriods",
@@ -334,6 +346,10 @@
     {
       "name": "supplyPartners",
       "description": "Served by the OpenLMIS Reference Data service (openlmis-referencedata)."
+    },
+    {
+      "name": "supplyRatios",
+      "description": "Served by the OpenLMIS Bottom-Up Quantification service (openlmis-buq)."
     },
     {
       "name": "systemNotifications",
@@ -1779,8 +1795,8 @@
       },
       "put": {
         "operationId": "updateTradeItems",
-        "summary": "Create or update a Trade Item.",
-        "description": "Create or update a Trade Item.",
+        "summary": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. manufacturerOfTrade…",
+        "description": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. manufacturerOfTradeItem and gtin are taken from the request, so an omitted gtin clears it. Classifications are matched by classificationSystem; a matching one is updated, a new system is added and a system missing from the list is removed. Omitting classifications leaves them unchanged. A duplicate or blank classificationSystem, or a blank classificationId, is rejected.",
         "tags": [
           "tradeItems"
         ],
@@ -9923,6 +9939,390 @@
         "description": "Returns all or part of the resource's audit log",
         "tags": [
           "lots"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID of the author of changes which should be returned. By default, all changes are returned regardless of author."
+          },
+          {
+            "name": "changedPropertyName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the property about which changes should be returned. If null or empty, changes associated with any and all properties are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogEntryArray"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified <<resourcePathName|!singularize>> does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      }
+    },
+    "/manufacturers": {
+      "get": {
+        "operationId": "getManufacturers",
+        "summary": "Finds manufacturers matching every given parameter, ordered by name ignoring case.",
+        "description": "Finds manufacturers matching every given parameter, ordered by name ignoring case.",
+        "tags": [
+          "manufacturers"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The UUID of a manufacturer."
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The whole code, ignoring case."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any part of the name, ignoring case."
+          },
+          {
+            "name": "countryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The ISO 3166-1 alpha-2 country code, ignoring case."
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "active"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManufacturerPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      },
+      "post": {
+        "operationId": "createManufacturers",
+        "summary": "Creates a manufacturer. Requires MANUFACTURERS_MANAGE.",
+        "description": "Creates a manufacturer. Requires MANUFACTURERS_MANAGE.",
+        "tags": [
+          "manufacturers"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Manufacturer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manufacturer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      }
+    },
+    "/manufacturers/{id}": {
+      "get": {
+        "operationId": "getManufacturersById",
+        "summary": "Gets a manufacturer.",
+        "description": "Gets a manufacturer.",
+        "tags": [
+          "manufacturers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manufacturer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      },
+      "put": {
+        "operationId": "updateManufacturersById",
+        "summary": "Updates a manufacturer. Requires MANUFACTURERS_MANAGE.",
+        "description": "Updates a manufacturer. Requires MANUFACTURERS_MANAGE.",
+        "tags": [
+          "manufacturers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Manufacturer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manufacturer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      }
+    },
+    "/manufacturers/{id}/auditLog": {
+      "get": {
+        "operationId": "getManufacturersAuditLog",
+        "summary": "Returns all or part of the resource's audit log",
+        "description": "Returns all or part of the resource's audit log",
+        "tags": [
+          "manufacturers"
         ],
         "parameters": [
           {
@@ -27771,6 +28171,1359 @@
         "x-openlmis-service": "buq"
       }
     },
+    "/populationSegments": {
+      "get": {
+        "operationId": "getPopulationSegments",
+        "summary": "Get a page of population segments, sorted by code unless sort is given.",
+        "description": "Get a page of population segments, sorted by code unless sort is given.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationSegmentPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "post": {
+        "operationId": "createPopulationSegments",
+        "summary": "Creates a population segment. An id in the body is ignored.",
+        "description": "Creates a population segment. An id in the body is ignored.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PopulationSegment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationSegment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/populationSegments/{id}": {
+      "get": {
+        "operationId": "getPopulationSegmentsById",
+        "summary": "Get the chosen population segment.",
+        "description": "Get the chosen population segment.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationSegment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "put": {
+        "operationId": "updatePopulationSegmentsById",
+        "summary": "Updates an existing population segment.",
+        "description": "Updates an existing population segment.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PopulationSegment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationSegment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "delete": {
+        "operationId": "deletePopulationSegmentsById",
+        "summary": "Removes a population segment. Refused while a forecasting setting or a forecast refers to it.",
+        "description": "Removes a population segment. Refused while a forecasting setting or a forecast refers to it.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/populationSegments/{id}/auditLog": {
+      "get": {
+        "operationId": "getPopulationSegmentsAuditLog",
+        "summary": "Returns all or part of the population segment's audit log.",
+        "description": "Returns all or part of the population segment's audit log.",
+        "tags": [
+          "populationSegments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of the author of changes which should be returned. By default, all changes are returned regardless of author."
+          },
+          {
+            "name": "changedPropertyName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the property about which changes should be returned. If null or empty, changes associated with any and all properties are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuqAuditLogEntryArray"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified population segment does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/supplyRatios": {
+      "get": {
+        "operationId": "getSupplyRatios",
+        "summary": "Get a page of supply ratios, optionally limited to a vaccine and a supply product.",
+        "description": "Get a page of supply ratios, optionally limited to a vaccine and a supply product.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          },
+          {
+            "name": "vaccineOrderableId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "vaccineOrderableId"
+          },
+          {
+            "name": "supplyOrderableId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "supplyOrderableId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyRatioPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "post": {
+        "operationId": "createSupplyRatios",
+        "summary": "Creates a supply ratio. An id in the body is ignored. Refused when the vaccine or the supply product does not exist, o…",
+        "description": "Creates a supply ratio. An id in the body is ignored. Refused when the vaccine or the supply product does not exist, or when the supply product has no commodity type.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyRatio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyRatio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/supplyRatios/{id}": {
+      "get": {
+        "operationId": "getSupplyRatiosById",
+        "summary": "Get the chosen supply ratio.",
+        "description": "Get the chosen supply ratio.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyRatio"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "put": {
+        "operationId": "updateSupplyRatiosById",
+        "summary": "Updates an existing supply ratio, with the same product checks as creation.",
+        "description": "Updates an existing supply ratio, with the same product checks as creation.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyRatio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyRatio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "delete": {
+        "operationId": "deleteSupplyRatiosById",
+        "summary": "Removes a supply ratio. Forecasts keep the amounts computed from it.",
+        "description": "Removes a supply ratio. Forecasts keep the amounts computed from it.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/supplyRatios/{id}/auditLog": {
+      "get": {
+        "operationId": "getSupplyRatiosAuditLog",
+        "summary": "Returns all or part of the supply ratio's audit log.",
+        "description": "Returns all or part of the supply ratio's audit log.",
+        "tags": [
+          "supplyRatios"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of the author of changes which should be returned. By default, all changes are returned regardless of author."
+          },
+          {
+            "name": "changedPropertyName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the property about which changes should be returned. If null or empty, changes associated with any and all properties are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuqAuditLogEntryArray"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified supply ratio does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecastingSettings": {
+      "get": {
+        "operationId": "getForecastingSettings",
+        "summary": "Get a page of forecasting settings, optionally limited to a program and a product.",
+        "description": "Get a page of forecasting settings, optionally limited to a program and a product.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "programId"
+          },
+          {
+            "name": "orderableId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "orderableId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingSettingPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "post": {
+        "operationId": "createForecastingSettings",
+        "summary": "Creates a forecasting setting. An id in the body is ignored. Refused when the product has no commodity type, or when a…",
+        "description": "Creates a forecasting setting. An id in the body is ignored. Refused when the product has no commodity type, or when another product of its commodity type is forecast in the program.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastingSetting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingSetting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecastingSettings/{id}": {
+      "get": {
+        "operationId": "getForecastingSettingsById",
+        "summary": "Get the chosen forecasting setting.",
+        "description": "Get the chosen forecasting setting.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingSetting"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "put": {
+        "operationId": "updateForecastingSettingsById",
+        "summary": "Updates an existing forecasting setting, with the same commodity type rules as creation.",
+        "description": "Updates an existing forecasting setting, with the same commodity type rules as creation.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastingSetting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingSetting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "delete": {
+        "operationId": "deleteForecastingSettingsById",
+        "summary": "Removes a forecasting setting. Forecasts keep the values they were computed from.",
+        "description": "Removes a forecasting setting. Forecasts keep the values they were computed from.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecastingSettings/{id}/auditLog": {
+      "get": {
+        "operationId": "getForecastingSettingsAuditLog",
+        "summary": "Returns all or part of the forecasting setting's audit log.",
+        "description": "Returns all or part of the forecasting setting's audit log.",
+        "tags": [
+          "forecastingSettings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of the author of changes which should be returned. By default, all changes are returned regardless of author."
+          },
+          {
+            "name": "changedPropertyName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the property about which changes should be returned. If null or empty, changes associated with any and all properties are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuqAuditLogEntryArray"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified forecasting setting does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
     "/hapifhir": {
       "get": {
         "operationId": "getHapifhir",
@@ -33872,6 +35625,114 @@
         },
         "required": [
           "timeZoneId"
+        ]
+      },
+      "ManufacturerPage": {
+        "type": "object",
+        "title": "Collection",
+        "description": "Paginated collection",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Manufacturer"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "totalPages"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "totalElements"
+          },
+          "size": {
+            "type": "integer",
+            "title": "size"
+          },
+          "number": {
+            "type": "integer",
+            "title": "number"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "title": "numberOfElements"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "last"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "first"
+          },
+          "sort?": {
+            "title": "sort",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "totalPages",
+          "totalElements",
+          "size",
+          "number",
+          "numberOfElements",
+          "first",
+          "last"
+        ]
+      },
+      "Manufacturer": {
+        "type": "object",
+        "title": "Manufacturer",
+        "description": "A single manufacturer",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "code": {
+            "type": "string",
+            "title": "code"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "maxLength": 255
+          },
+          "countryCode": {
+            "type": "string",
+            "title": "countryCode",
+            "description": "ISO 3166-1 alpha-2 code"
+          },
+          "active": {
+            "type": "boolean",
+            "nullable": true,
+            "title": "active"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "title": "address"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "title": "email"
+          },
+          "extraData": {
+            "type": "object",
+            "nullable": true,
+            "title": "extraData"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "countryCode"
         ]
       },
       "RequisitionsProcessingStatus": {
@@ -41157,6 +43018,297 @@
             "title": "code"
           }
         }
+      },
+      "PopulationSegmentPage": {
+        "type": "object",
+        "title": "Collection",
+        "description": "Paginated collection",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopulationSegment"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "totalPages"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "totalElements"
+          },
+          "size": {
+            "type": "integer",
+            "title": "size"
+          },
+          "number": {
+            "type": "integer",
+            "title": "number"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "title": "numberOfElements"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "last"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "first"
+          },
+          "sort?": {
+            "title": "sort",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "totalPages",
+          "totalElements",
+          "size",
+          "number",
+          "numberOfElements",
+          "first",
+          "last"
+        ]
+      },
+      "PopulationSegment": {
+        "type": "object",
+        "title": "PopulationSegment",
+        "description": "Single population segment instance",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "code": {
+            "type": "string",
+            "title": "code"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "title": "description"
+          },
+          "populationPercentage": {
+            "type": "number",
+            "title": "populationPercentage"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "populationPercentage"
+        ]
+      },
+      "SupplyRatioPage": {
+        "type": "object",
+        "title": "Collection",
+        "description": "Paginated collection",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyRatio"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "totalPages"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "totalElements"
+          },
+          "size": {
+            "type": "integer",
+            "title": "size"
+          },
+          "number": {
+            "type": "integer",
+            "title": "number"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "title": "numberOfElements"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "last"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "first"
+          },
+          "sort?": {
+            "title": "sort",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "totalPages",
+          "totalElements",
+          "size",
+          "number",
+          "numberOfElements",
+          "first",
+          "last"
+        ]
+      },
+      "SupplyRatio": {
+        "type": "object",
+        "title": "SupplyRatio",
+        "description": "Single supply ratio instance: how much of a supply product one unit of a vaccine needs",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "vaccineOrderableId": {
+            "type": "string",
+            "title": "vaccineOrderableId"
+          },
+          "supplyOrderableId": {
+            "type": "string",
+            "title": "supplyOrderableId"
+          },
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "The vaccine unit the ratio applies to: DOSE, VIAL or BOX"
+          },
+          "ratio": {
+            "type": "number",
+            "title": "ratio"
+          }
+        },
+        "required": [
+          "vaccineOrderableId",
+          "supplyOrderableId",
+          "type",
+          "ratio"
+        ]
+      },
+      "ForecastingSettingPage": {
+        "type": "object",
+        "title": "Collection",
+        "description": "Paginated collection",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastingSetting"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "totalPages"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "totalElements"
+          },
+          "size": {
+            "type": "integer",
+            "title": "size"
+          },
+          "number": {
+            "type": "integer",
+            "title": "number"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "title": "numberOfElements"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "last"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "first"
+          },
+          "sort?": {
+            "title": "sort",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "totalPages",
+          "totalElements",
+          "size",
+          "number",
+          "numberOfElements",
+          "first",
+          "last"
+        ]
+      },
+      "ForecastingSetting": {
+        "type": "object",
+        "title": "ForecastingSetting",
+        "description": "Single forecasting setting instance: how one product is forecast in one program",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "programId": {
+            "type": "string",
+            "title": "programId"
+          },
+          "orderableId": {
+            "type": "string",
+            "title": "orderableId",
+            "description": "Must have a commodity type, and no other product of that commodity type may be forecast in the program"
+          },
+          "populationSegmentId": {
+            "type": "string",
+            "title": "populationSegmentId"
+          },
+          "dosesPerTarget": {
+            "type": "integer",
+            "title": "dosesPerTarget"
+          },
+          "coveragePercentage": {
+            "type": "number",
+            "title": "coveragePercentage"
+          },
+          "wastagePercentage": {
+            "type": "number",
+            "title": "wastagePercentage"
+          },
+          "bufferMonths": {
+            "type": "number",
+            "nullable": true,
+            "title": "bufferMonths",
+            "description": "From 0 to 12; 1 when not given"
+          }
+        },
+        "required": [
+          "programId",
+          "orderableId",
+          "populationSegmentId",
+          "dosesPerTarget",
+          "coveragePercentage",
+          "wastagePercentage"
+        ]
       },
       "HapifhirVersion": {
         "type": "object",
