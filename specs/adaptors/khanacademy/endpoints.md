@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index khanacademy` — do not edit by hand -->
 
-base: https://www.khanacademy.org | auth: apiKey (header Authorization) | 32 operations in 9 resources
+base: https://www.khanacademy.org | auth: apiKey (header Authorization) | 35 operations in 9 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -13,6 +13,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Exercises
 - GET /api/v1/exercises — listExercises: List all exercises (deprecated)
+- GET /api/v1/exercises/perseus_autocomplete — listPerseusAutocompleteExercises: List the Perseus exercises used for autocomplete (deprecated)
 - GET /api/v1/exercises/{exercise_name} — getExercise: Get an exercise (deprecated)
 - GET /api/v1/exercises/{exercise_name}/followup_exercises — listExerciseFollowups: List exercises that have this exercise as a prerequisite (deprecated)
 - GET /api/v1/exercises/{exercise_name}/videos — listExerciseVideos: List the videos associated with an exercise (deprecated)
@@ -26,6 +27,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/auth/access_token — createAccessTokenV1: Exchange a request token for an access token (legacy v1 flow) (deprecated)
 
 ## Playlists
+- GET /api/v1/playlists — listPlaylists: List all playlists in the library (deprecated)
 - GET /api/v1/playlists/library — getPlaylistLibrary: Get the library tree (deprecated alias of /topictree) (deprecated)
 - GET /api/v1/playlists/library/list — listLibraryPlaylists: List all playlists with their videos (deprecated)
 - GET /api/v1/playlists/{playlist_title}/videos — listPlaylistVideos: List a playlist's videos (deprecated alias of topic videos) (deprecated)
@@ -48,6 +50,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v1/user/videos/{youtube_id} — getUserVideo: Get a user's progress on one video (deprecated)
 - GET /api/v1/user/videos/{youtube_id}/log — listUserVideoLogs: List a user's viewing sessions for one video (deprecated)
 - GET /api/v1/user/playlists — listUserPlaylists: List the playlists a user has watched (deprecated)
+- GET /api/v1/user/playlists/{playlist_title} — getUserPlaylist: Get a user's progress on one playlist (deprecated)
 
 ## Users
 - GET /api/v1/user — getUser: Get the logged-in (or specified) user's data (deprecated)

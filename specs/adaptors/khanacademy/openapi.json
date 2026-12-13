@@ -3,7 +3,7 @@
   "info": {
     "title": "Khan Academy API v1 (removed)",
     "version": "1.0",
-    "description": "The public Khan Academy REST API v1 (content library, badges and user progress) and its OAuth 1.0a token endpoints, as last documented by Khan Academy before it removed them: /badges, /user and /playlists on 2020-01-06, /topictree, /topic, /videos and /exercises on 2020-07-29 (per the khan-api README). Every /api/v1 route now answers 410 Gone ('API removed'), so this document is historical. The OpenFn khanacademy adaptor's fetch({ getEndpoint, queryParams, postUrl }) runs the auth2 request_token -> authorize (POST with the app owner's email/password) -> access_token dance against https://www.khanacademy.org/api/auth2 and then GETs https://www.khanacademy.org/api/v1/<getEndpoint>; it can no longer succeed.",
+    "description": "The public Khan Academy REST API v1 (content library, badges and user progress) and its OAuth 1.0a token endpoints, as last documented by Khan Academy before it removed them: /badges and /user on 2020-01-06, /playlists, /topictree, /topic, /videos and /exercises on 2020-07-29 (per the khan-api README). Every /api/v1 route now answers 410 Gone ('API removed'), so this document is historical. The OpenFn khanacademy adaptor's fetch({ getEndpoint, queryParams, postUrl }) runs the auth2 request_token -> authorize (POST with the app owner's email/password) -> access_token dance against https://www.khanacademy.org/api/auth2 and then GETs https://www.khanacademy.org/api/v1/<getEndpoint>; it can no longer succeed.",
     "x-openfn-adaptor": "khanacademy",
     "x-api-status": "removed"
   },
@@ -249,7 +249,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Restrict the tree to node kinds (e.g. Topic, Video, Exercise); used by client wrappers, not in the 2013 docs."
+            "description": "Restrict the tree by node kind: kind=Topic returns only topics, kind=Exercise returns topics and exercises (Khan's flask example client; not in the 2013 wiki docs)."
           },
           {
             "name": "callback",
@@ -291,6 +291,62 @@
         ]
       }
     },
+    "/api/v1/playlists": {
+      "get": {
+        "operationId": "listPlaylists",
+        "summary": "List all playlists in the library",
+        "tags": [
+          "Playlists"
+        ],
+        "deprecated": true,
+        "description": "Pre-topic-tree route. Documented in Khan's wiki until the page was rewritten around topics on 2012-04-25 and still listed in the API Explorer's built-in endpoint catalogue until 2013-07-16; it is not in the final (2013) methods page, so whether it survived until the 2020 removal of /api/v1/playlists/* (2020-07-29) is not known. The documented example returns entries without videos and with kind 'Topic'. Now answers 410 Gone.",
+        "x-khan-removed-on": "2020-07-29",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSONP callback; every method returns JSONP when set."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "description": "Bare JSON array.",
+                  "items": {
+                    "$ref": "#/components/schemas/Playlist"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired OAuth access token."
+          },
+          "410": {
+            "description": "API removed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "x-openfn-source": "https://github.com/Khan/khan-api/wiki (git history: Khan-Academy-API-Methods.md @ 07f2503^)"
+      }
+    },
     "/api/v1/playlists/library": {
       "get": {
         "operationId": "getPlaylistLibrary",
@@ -299,8 +355,8 @@
           "Playlists"
         ],
         "deprecated": true,
-        "description": "Removed by Khan Academy on 2020-01-06; now answers 410 Gone. This was already a deprecated alias route before the removal.",
-        "x-khan-removed-on": "2020-01-06",
+        "description": "Removed by Khan Academy on 2020-07-29; now answers 410 Gone. This was already a deprecated alias route before the removal.",
+        "x-khan-removed-on": "2020-07-29",
         "parameters": [
           {
             "name": "callback",
@@ -350,8 +406,8 @@
           "Playlists"
         ],
         "deprecated": true,
-        "description": "Removed by Khan Academy on 2020-01-06; now answers 410 Gone. This was already a deprecated alias route before the removal.",
-        "x-khan-removed-on": "2020-01-06",
+        "description": "Removed by Khan Academy on 2020-07-29; now answers 410 Gone. This was already a deprecated alias route before the removal.",
+        "x-khan-removed-on": "2020-07-29",
         "parameters": [
           {
             "name": "callback",
@@ -405,8 +461,8 @@
           "Playlists"
         ],
         "deprecated": true,
-        "description": "Removed by Khan Academy on 2020-01-06; now answers 410 Gone. This was already a deprecated alias route before the removal.",
-        "x-khan-removed-on": "2020-01-06",
+        "description": "Removed by Khan Academy on 2020-07-29; now answers 410 Gone. This was already a deprecated alias route before the removal.",
+        "x-khan-removed-on": "2020-07-29",
         "parameters": [
           {
             "name": "playlist_title",
@@ -469,8 +525,8 @@
           "Playlists"
         ],
         "deprecated": true,
-        "description": "Removed by Khan Academy on 2020-01-06; now answers 410 Gone. This was already a deprecated alias route before the removal.",
-        "x-khan-removed-on": "2020-01-06",
+        "description": "Removed by Khan Academy on 2020-07-29; now answers 410 Gone. This was already a deprecated alias route before the removal.",
+        "x-khan-removed-on": "2020-07-29",
         "parameters": [
           {
             "name": "playlist_title",
@@ -666,7 +722,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated exercise tags filter; used by client wrappers, not in the 2013 docs."
+            "description": "Comma-separated list of tags to filter on (Khan's flask example client; not in the 2013 wiki docs)."
           },
           {
             "name": "callback",
@@ -710,6 +766,58 @@
         "security": [
           {}
         ]
+      }
+    },
+    "/api/v1/exercises/perseus_autocomplete": {
+      "get": {
+        "operationId": "listPerseusAutocompleteExercises",
+        "summary": "List the Perseus exercises used for autocomplete",
+        "tags": [
+          "Exercises"
+        ],
+        "deprecated": true,
+        "description": "Listed in the example client in Khan's own khan-api repo as part of 'the documented API as found at api-explorer.khanacademy.org' ('listing of Perseus exercises used for autocomplete'); it postdates the 2013 wiki docs, so no parameters or response shape are documented. Removed by Khan Academy on 2020-07-29 with the rest of /api/v1/exercises/*; now answers 410 Gone.",
+        "x-khan-removed-on": "2020-07-29",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSONP callback; every method returns JSONP when set."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK. Response shape not documented by Khan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Type not documented."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired OAuth access token."
+          },
+          "410": {
+            "description": "API removed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "x-openfn-source": "https://github.com/Khan/khan-api/blob/master/examples/flask_test_client/khan_api.py"
       }
     },
     "/api/v1/exercises/{exercise_name}": {
@@ -921,6 +1029,33 @@
             "description": "Email (coach or student id) of the user; defaults to the logged-in user."
           },
           {
+            "name": "username",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy username of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "userid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy user id of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "kaid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy kaid of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
             "name": "callback",
             "in": "query",
             "required": false,
@@ -1039,7 +1174,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Badge category number: 0 meteorite, 1 moon, 2 earth, 3 sun, 4 black hole, 5 challenge patch (Khan's flask example client)."
           },
           {
             "name": "callback",
@@ -1100,6 +1236,24 @@
               "type": "string"
             },
             "description": "Email (coach or student id) of the user; defaults to the logged-in user."
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy username of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "userid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy user id of the user, as an alternative to email (identifier listed in Khan's flask example client)."
           },
           {
             "name": "callback",
@@ -1455,6 +1609,78 @@
         ]
       }
     },
+    "/api/v1/user/playlists/{playlist_title}": {
+      "get": {
+        "operationId": "getUserPlaylist",
+        "summary": "Get a user's progress on one playlist",
+        "tags": [
+          "User video history"
+        ],
+        "deprecated": true,
+        "description": "Pre-topic-tree route. Khan removed it from the wiki methods page on 2012-04-25 ('got rid of user playlists') when /api/v1/user/playlists was marked deprecated, though the API Explorer's built-in endpoint catalogue listed it until 2013-07-16; whether it still answered before the 2020-01-06 removal of /api/v1/user/* is not known. Requires authentication; the logged-in user can only retrieve information about herself and her students. Now answers 410 Gone.",
+        "x-khan-removed-on": "2020-01-06",
+        "parameters": [
+          {
+            "name": "playlist_title",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Playlist title, e.g. Algebra."
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Email (coach or student id) of the user; defaults to the logged-in user."
+          },
+          {
+            "name": "callback",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSONP callback; every method returns JSONP when set."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPlaylist"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired OAuth access token."
+          },
+          "410": {
+            "description": "API removed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "khanOAuth1": []
+          }
+        ],
+        "x-openfn-source": "https://github.com/Khan/khan-api/wiki (git history: Khan-Academy-API-Methods.md @ 55e4241^)"
+      }
+    },
     "/api/v1/user/exercises": {
       "get": {
         "operationId": "listUserExercises",
@@ -1474,6 +1700,45 @@
               "type": "string"
             },
             "description": "Email (coach or student id) of the user; defaults to the logged-in user."
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy username of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "userid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy user id of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "kaid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Khan Academy kaid of the user, as an alternative to email (identifier listed in Khan's flask example client)."
+          },
+          {
+            "name": "exercises",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Optional list of exercise names to filter on; when omitted every exercise the user attempted is returned (Khan's flask example client)."
           },
           {
             "name": "callback",
@@ -2355,8 +2620,10 @@
           "kind": {
             "type": "string",
             "enum": [
-              "Playlist"
-            ]
+              "Playlist",
+              "Topic"
+            ],
+            "description": "'Playlist' in most documented examples; the /api/v1/playlists example shows 'Topic'."
           },
           "description": {
             "type": "string"
