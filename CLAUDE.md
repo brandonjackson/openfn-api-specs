@@ -8,6 +8,8 @@ maintenance work.
 Quick reference:
 
 - `pnpm specs report` — what's new / missing / stale / incomplete / wrong.
+- `pnpm specs drift [<adaptor>]` — re-fetch every committed upstream and compare hashes (read-only;
+  AGENTS.md lists the upstreams whose bytes move on every fetch).
 - `pnpm specs instructions <adaptor>` — the per-adaptor work order (agentic finding step).
   Execute it with the `api-spec-ingestion` skill (`.claude/skills/api-spec-ingestion/SKILL.md`):
   how to hunt for a machine spec, scrape docs, write the OpenAPI, and cross-reference a spec.

@@ -27,6 +27,7 @@ import { loadAdaptors, type AdaptorInfo } from './adaptors.js';
 import { buildOpenapi, capture, contentHash, decodeSpecBytes, mergeOpenapi, parseSpec, staleUpstreams } from './convert.js';
 import { createConformer, formatConformanceReport, parseExchangesJsonl } from './conform.js';
 import { extractDataObjects } from './data-objects.js';
+import { allDriftTargets, checkTarget } from './drift.js';
 import { buildEndpointIndex, renderEndpointIndex } from './endpoints.js';
 import { instructionsFor } from './instructions.js';
 import { buildManifest } from './manifest.js';
@@ -450,6 +451,26 @@ async function cmdReport(argv: string[]): Promise<void> {
   console.log(`  ${summary}${orphans.length ? `  orphan:${orphans.length}` : ''}   (stale > ${staleAfterDays}d)`);
 }
 
+/** `drift [<a>]`: re-fetch each committed upstream and compare hashes. Never writes. */
+async function cmdDrift(argv: string[]): Promise<void> {
+  const only = argv.find((a) => !a.startsWith('--'));
+  const targets = allDriftTargets(only);
+  if (only && !targets.length) throw new Error(`${only}: no re-fetchable upstream recorded in source.json`);
+  const rows = await Promise.all(targets.map((t) => checkTarget(t)));
+  if (argv.includes('--json')) {
+    console.log(JSON.stringify(rows, null, 2));
+    return;
+  }
+  const ICON = { same: '✓', changed: '!', unreachable: '?', manual: '·' } as const;
+  for (const r of rows) {
+    if (r.verdict === 'same') continue;
+    console.log(`  ${ICON[r.verdict]} ${r.verdict.padEnd(11)} ${r.adaptor.padEnd(18)} ${r.file.padEnd(34)} ${r.detail}`);
+  }
+  const tally = (v: string) => rows.filter((r) => r.verdict === v).length;
+  console.log(`\n${'─'.repeat(60)}`);
+  console.log(`  same:${tally('same')}  changed:${tally('changed')}  unreachable:${tally('unreachable')}  manual:${tally('manual')}`);
+}
+
 async function cmdSite(argv: string[]): Promise<void> {
   const adaptors = await loadAdaptors(argv.includes('--refresh'));
   const staleArg = argv.find((a) => a.startsWith('--stale='));
@@ -492,6 +513,9 @@ const USAGE = `Usage: pnpm specs <command>
   status [--json]               Coverage: which adaptors have openapi + data-schemas.
   report [--json] [--refresh] [--stale=<days>]
                                 Feedback buckets (ok/incomplete/stale/missing/new/wrong).
+  drift [<a>] [--json]          Re-fetch every committed upstream and compare its sha256 with
+                                the recorded hash (same / changed / unreachable / manual).
+                                Read-only; \`changed\` means the bytes moved, see AGENTS.md.
   missing                       Print adaptors with no OpenAPI spec (newline-separated).
   instructions <a…|--missing|--all>
                                 Emit agentic work order(s) for finding/generating specs.
@@ -557,6 +581,8 @@ async function main(): Promise<void> {
       return cmdStatus(argv);
     case 'report':
       return cmdReport(argv);
+    case 'drift':
+      return cmdDrift(argv);
     case 'missing':
       return cmdMissing();
     case 'instructions':
