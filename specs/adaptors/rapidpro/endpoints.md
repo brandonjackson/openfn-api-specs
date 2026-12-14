@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index rapidpro` — do not edit by hand -->
 
-base: https://app.rapidpro.io | auth: apiKey (header Authorization) | 49 operations in 29 resources
+base: https://app.rapidpro.io | auth: apiKey (header Authorization) | 50 operations in 30 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -92,6 +92,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## resthooks
 - GET /api/v2/resthooks.json — listResthooks: List resthooks
+
+## root
+- GET /api/v2/.json — getApiRoot: List the API's endpoints
 
 ## runs
 - GET /api/v2/runs.json — listRuns: List flow runs

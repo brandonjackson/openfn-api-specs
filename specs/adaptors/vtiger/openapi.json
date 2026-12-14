@@ -3,7 +3,7 @@
   "info": {
     "title": "Vtiger CRM Webservices API",
     "version": "1.0.0",
-    "description": "OpenAPI description of the Vtiger CRM Webservices (RPC) API: every /webservice.php operation vtigercrm 8.4.0 registers (core: getchallenge, login, logout, extendsession, listtypes, describe, relatedtypes, create, retrieve, update, revise, delete, retrieve_inventory, convertlead, query, sync, retrieve_related, query_related, add_related, files_retrieve, changePassword, deleteUser; the bundled Mobile module's eleven mobile.* operations) plus lookup from the Vtiger Cloud manual, not just the ones the OpenFn `@openfn/language-vtiger` adaptor calls by name. The real API is RPC-style: every call is issued against the single /webservice.php endpoint and the action is selected via an `operation` parameter (form-encoded for POST, query string for GET). To make the surface mockable, each RPC operation is modelled here as a distinct path segment under /webservice.php. Every response is wrapped in the standard envelope { \"success\": boolean, \"result\": ... } (or { \"success\": false, \"error\": {...} } on failure). The adaptor authenticates with a getchallenge -> login handshake (accessKey = md5(token + accessKey)) and drives records through a generic `postElement({ operation, elementType, element })` helper that maps onto create/update/delete/revise; it has no generic path builder, so only this bounded RPC surface is reachable through it (the newer Basic-Auth REST API at /restapi/v1/vtiger/default, which adds a couple of endpoints like get_account_hierarchy with no webservice.php equivalent, is architecturally unreachable and out of scope).",
+    "description": "OpenAPI description of the Vtiger CRM Webservices (RPC) API: every /webservice.php operation vtigercrm 8.4.0 registers (core: getchallenge, login, logout, extendsession, listtypes, describe, relatedtypes, create, retrieve, update, revise, delete, retrieve_inventory, convertlead, query, sync, retrieve_related, query_related, add_related, files_retrieve, changePassword, deleteUser; the bundled Mobile module's eleven mobile.* operations; the bundled WSAPP module's five wsapp_* sync operations) plus lookup from the Vtiger Cloud manual, not just the ones the OpenFn `@openfn/language-vtiger` adaptor calls by name. The real API is RPC-style: every call is issued against the single /webservice.php endpoint and the action is selected via an `operation` parameter (form-encoded for POST, query string for GET). To make the surface mockable, each RPC operation is modelled here as a distinct path segment under /webservice.php. Every response is wrapped in the standard envelope { \"success\": boolean, \"result\": ... } (or { \"success\": false, \"error\": {...} } on failure). The adaptor authenticates with a getchallenge -> login handshake (accessKey = md5(token + accessKey)) and drives records through a generic `postElement({ operation, elementType, element })` helper that maps onto create/update/delete/revise; it has no generic path builder, so only this bounded RPC surface is reachable through it (the newer Basic-Auth REST API at /restapi/v1/vtiger/default, which adds a couple of endpoints like get_account_hierarchy with no webservice.php equivalent, is architecturally unreachable and out of scope).",
     "x-openfn-adaptor": "vtiger"
   },
   "servers": [
@@ -50,6 +50,10 @@
     {
       "name": "Mobile",
       "description": "Operations the bundled Mobile module registers for Vtiger's mobile app."
+    },
+    {
+      "name": "WSAPP",
+      "description": "Sync-client operations the bundled WSAPP module registers (Outlook plugin and other two-way sync clients)."
     }
   ],
   "paths": {
@@ -1766,6 +1770,306 @@
           }
         }
       }
+    },
+    "/webservice.php#operation=wsapp_register": {
+      "post": {
+        "tags": [
+          "WSAPP"
+        ],
+        "operationId": "registerSyncApp",
+        "summary": "Register a sync client application",
+        "description": "Registered as a POST webservice.php operation by vtigercrm 8.4.0's bundled WSAPP module (pkg/vtiger/modules/WSAPP, WSAPP::initCustomWebserviceOperations), the sync endpoint Vtiger's Outlook plugin and other sync clients use. Stores the application and returns the key the other wsapp_* operations take. Errors: WSAPP01 (no type), WSAPP06 (no sync type), WSAPP05 (wrong sync type), WSAPP07 (type in the wrong format).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "sessionName",
+                  "type",
+                  "synctype"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "wsapp_register"
+                    ]
+                  },
+                  "sessionName": {
+                    "type": "string",
+                    "description": "Active session id from login."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Application name. It selects the sync handler, and the module installs handlers for `Outlook` and `vtigerCRM` only."
+                  },
+                  "synctype": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "app",
+                      "userandgroup"
+                    ],
+                    "description": "Whose records the application syncs (compared case-insensitively)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The application key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsappRegisterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webservice.php#operation=wsapp_deregister": {
+      "post": {
+        "tags": [
+          "WSAPP"
+        ],
+        "operationId": "deregisterSyncApp",
+        "summary": "Deregister a sync client application",
+        "description": "Registered as a POST webservice.php operation by vtigercrm 8.4.0's bundled WSAPP module (pkg/vtiger/modules/WSAPP, WSAPP::initCustomWebserviceOperations), the sync endpoint Vtiger's Outlook plugin and other sync clients use. Deletes the application and its client/server record id mappings, and answers with the type and key it was given.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "sessionName",
+                  "type",
+                  "key"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "wsapp_deregister"
+                    ]
+                  },
+                  "sessionName": {
+                    "type": "string",
+                    "description": "Active session id from login."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Application name used at registration."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Application key returned by wsapp_register."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The type and key that were deregistered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsappDeregisterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webservice.php#operation=wsapp_get": {
+      "post": {
+        "tags": [
+          "WSAPP"
+        ],
+        "operationId": "getSyncChanges",
+        "summary": "Fetch record changes for a sync client",
+        "description": "Registered as a POST webservice.php operation by vtigercrm 8.4.0's bundled WSAPP module (pkg/vtiger/modules/WSAPP, WSAPP::initCustomWebserviceOperations), the sync endpoint Vtiger's Outlook plugin and other sync clients use. Runs the core sync for the module since the token and splits the changes into records the client has not seen (created), ones it has (updated, with the client's own ids) and deleted client ids. Error WSAPP04 when the key is unknown.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "sessionName",
+                  "key",
+                  "module",
+                  "token"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "wsapp_get"
+                    ]
+                  },
+                  "sessionName": {
+                    "type": "string",
+                    "description": "Active session id from login."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Application key returned by wsapp_register."
+                  },
+                  "module": {
+                    "type": "string",
+                    "description": "Module to sync, e.g. Contacts."
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "Sync token: the lastModifiedTime of the previous call (Unix epoch seconds)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Changes since the token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsappSyncResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webservice.php#operation=wsapp_put": {
+      "post": {
+        "tags": [
+          "WSAPP"
+        ],
+        "operationId": "putSyncChanges",
+        "summary": "Push record changes from a sync client",
+        "description": "Registered as a POST webservice.php operation by vtigercrm 8.4.0's bundled WSAPP module (pkg/vtiger/modules/WSAPP, WSAPP::initCustomWebserviceOperations), the sync endpoint Vtiger's Outlook plugin and other sync clients use. Creates, updates or deletes CRM records from the client's changes and records the client id to server id mapping. A record whose client id is not mapped yet is created; one sent with empty values is deleted; otherwise it is updated when the client's modifiedtime is newer. Error WSAPP04 when the key is unknown.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "sessionName",
+                  "key",
+                  "element"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "wsapp_put"
+                    ]
+                  },
+                  "sessionName": {
+                    "type": "string",
+                    "description": "Active session id from login."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Application key returned by wsapp_register."
+                  },
+                  "element": {
+                    "type": "string",
+                    "description": "JSON-encoded array of changes, each `{ id, module, mode, values }`: id is the client's record id, mode is `delete` for a deletion, values holds the record fields including modifiedtime."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was created, updated, deleted and skipped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsappSyncResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webservice.php#operation=wsapp_map": {
+      "post": {
+        "tags": [
+          "WSAPP"
+        ],
+        "operationId": "mapSyncRecords",
+        "summary": "Store client-to-server record id mappings",
+        "description": "Registered as a POST webservice.php operation by vtigercrm 8.4.0's bundled WSAPP module (pkg/vtiger/modules/WSAPP, WSAPP::initCustomWebserviceOperations), the sync endpoint Vtiger's Outlook plugin and other sync clients use. Saves or removes the id mappings the client reports after applying a wsapp_get. The result is the handler's own return value and is not modelled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "operation",
+                  "sessionName",
+                  "key",
+                  "element"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "wsapp_map"
+                    ]
+                  },
+                  "sessionName": {
+                    "type": "string",
+                    "description": "Active session id from login."
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Application key returned by wsapp_register."
+                  },
+                  "element": {
+                    "type": "string",
+                    "description": "JSON-encoded mapping changes. The Outlook handler takes an array of `{ mode, clientid, values }` with mode create, update or delete and values `{ serverid, modifiedtime, _modifiedtime }`."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mappings stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WsappMapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2699,6 +3003,142 @@
         "required": [
           "success",
           "result"
+        ]
+      },
+      "WsappRegisterResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "Application key to pass to the other wsapp_* operations."
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "result"
+        ]
+      },
+      "WsappDeregisterResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The type and key that were passed in, in that order."
+          }
+        },
+        "required": [
+          "success",
+          "result"
+        ]
+      },
+      "WsappSyncResult": {
+        "type": "object",
+        "description": "Result of wsapp_get and wsapp_put. Records carry the client's id in `id` and the CRM webservice id in `_id` (`modifiedtime` / `_modifiedtime` likewise).",
+        "properties": {
+          "created": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Element"
+            },
+            "description": "Records new to the client (wsapp_get) or created in the CRM (wsapp_put)."
+          },
+          "updated": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Element"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Client ids of deleted records."
+          },
+          "skipped": {
+            "type": "array",
+            "description": "wsapp_put only: records that could not be saved.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "record": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "messageidentifier": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "client2serverIdMap": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Deleted client id to CRM id."
+          },
+          "lastModifiedTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "wsapp_get only: token to pass to the next call."
+          },
+          "more": {
+            "type": "boolean",
+            "description": "wsapp_get only: whether more changes remain."
+          }
+        },
+        "additionalProperties": true
+      },
+      "WsappSyncResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "result": {
+            "$ref": "#/components/schemas/WsappSyncResult"
+          }
+        },
+        "required": [
+          "success",
+          "result"
+        ]
+      },
+      "WsappMapResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "result": {
+            "nullable": true,
+            "description": "Handler return value; type not documented."
+          }
+        },
+        "required": [
+          "success"
         ]
       }
     }

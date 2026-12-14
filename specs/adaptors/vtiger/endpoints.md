@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index vtiger` — do not edit by hand -->
 
-base: https://{instance}.od1.vtiger.com | auth: not declared | 35 operations in 8 resources
+base: https://{instance}.od1.vtiger.com | auth: not declared | 40 operations in 9 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -56,3 +56,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## Users
 - POST /webservice.php#operation=changePassword — changePassword: Change a user's password
 - POST /webservice.php#operation=deleteUser — deleteUser: Delete a user and transfer their records
+
+## WSAPP
+- POST /webservice.php#operation=wsapp_register — registerSyncApp: Register a sync client application
+- POST /webservice.php#operation=wsapp_deregister — deregisterSyncApp: Deregister a sync client application
+- POST /webservice.php#operation=wsapp_get — getSyncChanges: Fetch record changes for a sync client
+- POST /webservice.php#operation=wsapp_put — putSyncChanges: Push record changes from a sync client
+- POST /webservice.php#operation=wsapp_map — mapSyncRecords: Store client-to-server record id mappings

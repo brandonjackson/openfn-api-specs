@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openimis` — do not edit by hand -->
 
-base: https://demo.openimis.org/api/api_fhir_r4, {host}/api/api_fhir_r4 | auth: http/bearer (JWT) | 136 operations in 22 resources
+base: https://demo.openimis.org/api/api_fhir_r4, {host}/api/api_fhir_r4 | auth: http/bearer (JWT) | 137 operations in 23 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -168,7 +168,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /Subscription/ — createSubscription: Create a Subscription
 - GET /Subscription/{id}/ — getSubscription: Read one Subscription
 - PUT /Subscription/{id}/ — updateSubscription: Replace a Subscription
-- PATCH /Subscription/{id}/ — patchSubscription: Partially update a Subscription
+- PATCH /Subscription/{id}/ — patchSubscription: Partially update a Subscription (deprecated)
 - DELETE /Subscription/{id}/ — deleteSubscription: Delete a Subscription
 
 ## ValueSet
@@ -185,3 +185,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## login
 - POST /login/ — login: Authenticate and obtain a bearer token
+
+## root
+- GET / — getApiRoot: List the API's endpoints

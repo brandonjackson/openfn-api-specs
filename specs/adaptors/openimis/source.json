@@ -12,7 +12,7 @@
       "kind": "openapi",
       "url": "https://demo.openimis.org/api/api_fhir_r4/docs/?format=json",
       "result": "rejected",
-      "note": "openIMIS does wire drf-spectacular's SpectacularAPIView into api_fhir_r4/urls.py, so a healthy instance would serve an OpenAPI 3 document here. The public demo returns HTTP 500 (OperationOutcome: \"cannot access local variable 'user' where it is not associated with a value\") both anonymously and with a valid Bearer token, so no machine spec could be captured. Re-try this URL on the next check — it is the one place a vendor spec would come from. Re-tried 2026-11-23: still HTTP 500 with the same OperationOutcome."
+      "note": "openIMIS does wire drf-spectacular's SpectacularAPIView into api_fhir_r4/urls.py, so a healthy instance would serve an OpenAPI 3 document here. The public demo returns HTTP 500 (OperationOutcome: \"cannot access local variable 'user' where it is not associated with a value\") both anonymously and with a valid Bearer token, so no machine spec could be captured. Re-try this URL on the next check — it is the one place a vendor spec would come from. Re-tried 2026-11-23: still HTTP 500 with the same OperationOutcome. Re-tried 2026-12-14: still HTTP 500 with the same OperationOutcome on demo.openimis.org and on release.openimis.org."
     },
     {
       "kind": "openapi",
@@ -30,13 +30,13 @@
       "kind": "github",
       "url": "https://github.com/openimis",
       "result": "rejected",
-      "note": "org-wide code search for openapi.json / swagger / an openapi YAML found exactly one machine spec, \"OpenIMIS DCI API.openapi.json\" in openimis-be-api_dci_py — that is the SPDCI Registry Core API of a different backend module, not the FHIR R4 API this adaptor calls, so it was not used."
+      "note": "org-wide code search for openapi.json / swagger / an openapi YAML found exactly one machine spec, \"OpenIMIS DCI API.openapi.json\" in openimis-be-api_dci_py — that is the SPDCI Registry Core API of a different backend module, not the FHIR R4 API this adaptor calls, so it was not used. Re-searched 2026-12-14 (GitHub code search, filename:openapi / swagger / postman): the same DCI file, plus Swagger helpers in the legacy C# rest_api and the govstack module, none of them a spec of this API."
     },
     {
       "kind": "github",
       "url": "https://raw.githubusercontent.com/openimis/openimis-be-api_fhir_r4_py/develop/api_fhir_r4/urls.py",
       "result": "used",
-      "note": "the DRF router registration is the authoritative endpoint inventory: every FHIR resource, CodeSystem and ValueSet route is listed here, gated on which openIMIS modules are installed."
+      "note": "the DRF router registration is the authoritative endpoint inventory: every FHIR resource, CodeSystem and ValueSet route is listed here, gated on which openIMIS modules are installed. Re-read 2026-12-14 at develop 102c3ff: the same 35 registrations (login, 19 resource types, 13 CodeSystems, 2 ValueSets) plus the three docs/ routes."
     },
     {
       "kind": "github",
@@ -48,19 +48,25 @@
       "kind": "live-instance",
       "url": "https://demo.openimis.org/api/api_fhir_r4/",
       "result": "used",
-      "note": "the DRF browsable API root lists all 34 registered endpoints; HTTP OPTIONS on each collection and instance route gave the exact Allow method set, and GET on each gave real response bodies used as the field-level evidence for the schemas."
+      "note": "the DRF browsable API root lists all 34 registered endpoints; HTTP OPTIONS on each collection and instance route gave the exact Allow method set, and GET on each gave real response bodies used as the field-level evidence for the schemas. Re-probed 2026-12-14: the root lists the same 35 routes as the spec, and OPTIONS on all 56 paths matches the spec except /Subscription/{id}/, whose Allow header is GET, PUT, DELETE (no PATCH)."
     },
     {
       "kind": "apis-guru",
       "url": "https://api.apis.guru/v2/list.json",
       "result": "not-found",
-      "note": "no openimis.org entry in the 2529-API directory."
+      "note": "no openimis.org entry in the 2529-API directory (re-checked 2026-12-14)."
     },
     {
       "kind": "docs",
       "url": "https://openimis.atlassian.net/wiki/spaces/OP/pages/1233649676/openIMIS+FHIR+R4+Overview+Page",
       "result": "used",
       "note": "the project wiki describes the resource mapping (insuree->Patient, family->Group, policy->Contract/Coverage) but does not enumerate methods or field sets."
+    },
+    {
+      "kind": "github",
+      "url": "https://github.com/openimis/openimis-be-api_fhir_r4_py/blob/develop/api_fhir_r4/views/fhir/subscription.py",
+      "result": "used",
+      "note": "SubscriptionViewSet sets http_method_names = (get, post, put, delete), so PATCH is never served; since 2026-11-27 (OP-3351, OP-3373) its queryset is limited to the caller's own subscriptions unless they may read all, and channel.endpoint is validated."
     }
   ],
   "upstream": null,
@@ -82,9 +88,10 @@
     "https://openimis.atlassian.net/wiki/spaces/OP/pages/1814822920/FHIR+R4+Contract",
     "https://openimis.github.io/openimis_fhir_r4_ig/",
     "https://cdn.jsdelivr.net/npm/@openfn/language-openimis/ast.json",
-    "https://github.com/OpenFn/adaptors/tree/main/packages/openimis"
+    "https://github.com/OpenFn/adaptors/tree/main/packages/openimis",
+    "https://github.com/openimis/openimis-be-api_fhir_r4_py/blob/develop/api_fhir_r4/views/fhir/subscription.py"
   ],
-  "capturedAt": "2026-09-13",
-  "lastCheckedAt": "2026-11-23",
-  "notes": "openIMIS is an open-source health-insurance management system; this is its FHIR R4 API, served by the openimis-be-api_fhir_r4_py module at <host>/api/api_fhir_r4. No machine spec could be captured: the module does mount drf-spectacular at /api/api_fhir_r4/docs/, but that endpoint returns HTTP 500 on the public demo even with a valid token, so the spec was authored from the module's own DRF router (api_fhir_r4/urls.py), its viewset classes, and live introspection of demo.openimis.org — the API root listing, an HTTP OPTIONS probe of every collection and instance route for the exact allowed methods, and a GET of every resource for the field sets. 'Full' here means every route the router registers: 19 FHIR resource types (Patient, Group, Claim, ClaimResponse, Contract, Coverage, CoverageEligibilityRequest, Location, Organization, Practitioner, PractitionerRole, Medication, ActivityDefinition, InsurancePlan, Communication, CommunicationRequest, Invoice, PaymentNotice, Subscription), 13 CodeSystem lookups, 2 ValueSet pricelists and login — 56 paths / 136 operations, against 29 GET-only operations in the previous copy. The previous copy also carried HealthcareService and Condition, which the current module does not register; they were removed (health facilities are Organization/Location and diagnoses are CodeSystem/diagnosis). Resource schemas are element sets observed on the demo instance rather than the full HL7 FHIR R4 element set, so a field the demo data never populates may be missing; no example values are carried because the demo database holds person-level data. Communication, Invoice, PaymentNotice, Subscription, CoverageEligibilityRequest and the two ValueSet pricelists returned no instances (or 500) on the demo, so those schemas are minimal and marked as such in their descriptions. Which endpoints a given deployment exposes depends on which openIMIS modules are installed — urls.py registers Patient/Group only when the insuree module is present, Claim only with the claim module, and so on. openIMIS also ships a separate SPDCI Registry Core API (openimis-be-api_dci_py, which does publish an OpenAPI file) and a GraphQL API; neither is reachable through this adaptor and neither is modelled here."
+  "capturedAt": "2026-12-14",
+  "lastCheckedAt": "2026-12-14",
+  "notes": "openIMIS is an open-source health-insurance management system; this is its FHIR R4 API, served by the openimis-be-api_fhir_r4_py module at <host>/api/api_fhir_r4. No machine spec could be captured: the module does mount drf-spectacular at /api/api_fhir_r4/docs/, but that endpoint returns HTTP 500 on the public demo even with a valid token, so the spec was authored from the module's own DRF router (api_fhir_r4/urls.py), its viewset classes, and live introspection of demo.openimis.org — the API root listing, an HTTP OPTIONS probe of every collection and instance route for the exact allowed methods, and a GET of every resource for the field sets. 'Full' here means every route the router registers: 19 FHIR resource types (Patient, Group, Claim, ClaimResponse, Contract, Coverage, CoverageEligibilityRequest, Location, Organization, Practitioner, PractitionerRole, Medication, ActivityDefinition, InsurancePlan, Communication, CommunicationRequest, Invoice, PaymentNotice, Subscription), 13 CodeSystem lookups, 2 ValueSet pricelists and login — 56 paths / 136 operations, against 29 GET-only operations in the previous copy. The previous copy also carried HealthcareService and Condition, which the current module does not register; they were removed (health facilities are Organization/Location and diagnoses are CodeSystem/diagnosis). Resource schemas are element sets observed on the demo instance rather than the full HL7 FHIR R4 element set, so a field the demo data never populates may be missing; no example values are carried because the demo database holds person-level data. Communication, Invoice, PaymentNotice, Subscription, CoverageEligibilityRequest and the two ValueSet pricelists returned no instances (or 500) on the demo, so those schemas are minimal and marked as such in their descriptions. Which endpoints a given deployment exposes depends on which openIMIS modules are installed — urls.py registers Patient/Group only when the insuree module is present, Claim only with the claim module, and so on. openIMIS also ships a separate SPDCI Registry Core API (openimis-be-api_dci_py, which does publish an OpenAPI file) and a GraphQL API; neither is reachable through this adaptor and neither is modelled here. Re-checked 2026-12-14 against develop (102c3ff) and the demo instance (137 operations in 23 groups). Added GET / (getApiRoot), the router root that lists the registered routes and answers without a token. patchSubscription is marked deprecated: the viewset never serves PATCH (http_method_names) and the live Allow header confirms it; the earlier copy had assumed BaseFHIRView's mixins applied. Subscription descriptions now say that a user sees only their own subscriptions and that the endpoint is validated. The module's docs/, docs/swagger/ and docs/redoc/ routes are not modelled: the schema route answers 500 on both public instances, so no response could be observed. Adaptor 3.1.4 still calls POST /login/ and GET <path> under /api/api_fhir_r4/, both covered."
 }
