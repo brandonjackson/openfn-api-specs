@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index salesforce` — do not edit by hand -->
 
-base: https://{myDomain}.my.salesforce.com | auth: http/bearer, oauth2 (authorizationCode) | 1928 operations in 150 resources
+base: https://{myDomain}.my.salesforce.com | auth: http/bearer, oauth2 (authorizationCode) | 1929 operations in 150 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -2004,6 +2004,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - HEAD /services/data/v{version}/sobjects/{sObjectName}/quickActions/{actionName}/defaultValues/{contextId} — headSObjectQuickActionDefaultValuesForRecord: Return headers for record-context quick action default values
 - GET /services/data/v{version}/sobjects/{sObjectName}/quickActions/{actionName}/describe — describeSObjectQuickAction: Describe a quick action
 - HEAD /services/data/v{version}/sobjects/{sObjectName}/quickActions/{actionName}/describe — headSObjectQuickActionDescribe: Return headers for a quick action description
+- POST /services/data/v{version}/quickActions/{actionName} — invokeGlobalQuickAction: Create a record using a global quick action
 
 ## Report Types
 - GET /services/data/v{version}/analytics/report-types — analyticsListReportTypes: List report types

@@ -3,7 +3,7 @@
   "info": {
     "title": "Salesforce REST API",
     "version": "67.0",
-    "description": "The Salesforce Platform REST API, together with Bulk API 2.0 and Bulk API (1.0), the Tooling API's REST resources, User Interface API, the Reports and Dashboards REST API, invocable actions, and the login endpoints (SOAP partner login() and OAuth 2.0). Covers org discovery and limits, sObject metadata and describe, single-record CRUD and external-id upsert, SOQL query and SOSL search, list views, layouts, quick actions, invocable actions, approvals and workflow rules, the composite resources (composite, batch, graph, sObject tree and sObject collections), platform event schemas, knowledge and consent, both bulk job APIs, describing and invoking standard and custom actions (Actions Developer Guide), Tooling queries, sObjects, test runs and anonymous Apex, UI API records, layouts, object info, list views, lookups, related lists, actions, apps and favorites, reports, report types, dashboards, analytics folders and notifications, and the SOAP and OAuth 2.0 login, token, revoke, userinfo, introspect and identity endpoints.\n\nThe @openfn/language-salesforce adaptor reaches this API through jsforce: its named operations (create, insert, retrieve, update, upsert, destroy, describe, query) map onto the sObject and query resources, its bulk1 and bulk2 modules onto the two bulk APIs, and its http.request/get/post builders onto any resource here.",
+    "description": "The Salesforce Platform REST API, together with Bulk API 2.0 and Bulk API (1.0), the Tooling API's REST resources, User Interface API, the Reports and Dashboards REST API, invocable actions, the login endpoints (SOAP partner login() and OAuth 2.0), and the Connect REST API (Chatter, files, Experience Cloud sites, CMS, B2B Commerce, Order Management, payments, named credentials and the other resources of the Connect REST API Developer Guide), plus GraphQL, Einstein Prediction Service and the Industries resources that Salesforce's public Postman collection lists. Covers org discovery and limits, sObject metadata and describe, single-record CRUD and external-id upsert, SOQL query and SOSL search, list views, layouts, quick actions, invocable actions, approvals and workflow rules, the composite resources (composite, batch, graph, sObject tree and sObject collections), platform event schemas, knowledge and consent, both bulk job APIs, describing and invoking standard and custom actions (Actions Developer Guide), Tooling queries, sObjects, test runs and anonymous Apex, UI API records, layouts, object info, list views, lookups, related lists, actions, apps and favorites, reports, report types, dashboards, analytics folders and notifications, and the SOAP and OAuth 2.0 login, token, revoke, userinfo, introspect and identity endpoints.\n\nThe @openfn/language-salesforce adaptor reaches this API through jsforce: its named operations (create, insert, retrieve, update, upsert, destroy, describe, query) map onto the sObject and query resources, its bulk1 and bulk2 modules onto the two bulk APIs, and its http.request/get/post builders onto any resource here.",
     "x-openfn-adaptor": "salesforce"
   },
   "externalDocs": {
@@ -22222,6 +22222,83 @@
         }
       }
     },
+    "/services/data/v{version}/quickActions/{actionName}": {
+      "post": {
+        "operationId": "invokeGlobalQuickAction",
+        "summary": "Create a record using a global quick action",
+        "tags": [
+          "Quick Actions"
+        ],
+        "description": "Creates a record via a quick action. This resource is available in REST API version 28.0 and later. The reference gives the URI as /services/data/vXX.X/quickActions/ and its example posts to /quickActions/CreateContact, so the action name is modelled as a path segment. The reference page shows no response body.\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_quickactions_post.htm",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce API version, without the leading \"v\" (for example 67.0). The alias \"latest\" resolves to the most recently released version.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionName",
+            "in": "path",
+            "required": true,
+            "description": "API name of the global quick action, for example CreateContact.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "record": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Field values for the record the action creates."
+                  }
+                },
+                "additionalProperties": true,
+                "example": {
+                  "record": {
+                    "LastName": "Smith"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The record was created. Response body not shown on the reference page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Response body not enumerated on the reference page."
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error. Salesforce returns an array of error objects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/services/async/{version}/job/{jobId}/batch/{batchId}/result/{resultId}": {
       "get": {
         "operationId": "getBulkQueryBatchResult",
@@ -31274,11 +31351,18 @@
         },
         "responses": {
           "200": {
-            "description": "Success. Delivery Group Collection",
+            "description": "Success. Delivery Group / Delivery Group Collection",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectDeliveryGroupCollection"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConnectDeliveryGroup"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectDeliveryGroupCollection"
+                    }
+                  ]
                 }
               }
             }
@@ -31288,7 +31372,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectDeliveryGroupCollection"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConnectDeliveryGroup"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectDeliveryGroupCollection"
+                    }
+                  ]
                 }
               }
             }
@@ -56163,7 +56254,7 @@
         "tags": [
           "Connect: Files"
         ],
-        "description": "Get the users, groups, or records with which a file has been shared. Share a file with users.\n\nAvailable since release 36.0 In versions 24.0–35.0, use /chatter/files/fileId/file-shares and /connect/communities/communityId/chatter/files/fileId/file-shares, which require Chatter..\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/connect_resources_files_shares.htm",
+        "description": "Get the users, groups, or records with which a file has been shared. Share a file with users.\n\nAvailable since release 36.0 In versions 24.0–35.0, use /chatter/files/fileId/file-shares and /connect/communities/communityId/chatter/files/fileId/file-shares, which require Chatter..\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/connect_resources_files_shares.htm\n\nRequest parameters the reference writes in range notation (not declared as parameters here): id(1–9): List of up to 9 user IDs to share this file with. This list must match the list of sharing types. Available version: 30.0. Required when the request is made with request parameters instead of a request body.; sharingType(1–9): List of sharing types, either C for collaborator or V for viewer. This list must match the list of user IDs. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
         "parameters": [
           {
             "name": "version",
@@ -56183,28 +56274,10 @@
             }
           },
           {
-            "name": "id(1–9)",
-            "in": "query",
-            "required": false,
-            "description": "List of up to 9 user IDs to share this file with. This list must match the list of sharing types. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "message",
             "in": "query",
             "required": false,
             "description": "Private message body that’s sent to the recipients. If Salesforce Communities is enabled, an email is sent instead of a private message. Available version: 30.0.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sharingType(1–9)",
-            "in": "query",
-            "required": false,
-            "description": "List of sharing types, either C for collaborator or V for viewer. This list must match the list of user IDs. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
             "schema": {
               "type": "string"
             }
@@ -56348,7 +56421,7 @@
         "tags": [
           "Connect: Files"
         ],
-        "description": "Get the users, groups, or records with which a file has been shared. Share a file with users.\n\nAvailable since release 36.0 In versions 24.0–35.0, use /chatter/files/fileId/file-shares and /connect/communities/communityId/chatter/files/fileId/file-shares, which require Chatter..\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/connect_resources_files_shares.htm",
+        "description": "Get the users, groups, or records with which a file has been shared. Share a file with users.\n\nAvailable since release 36.0 In versions 24.0–35.0, use /chatter/files/fileId/file-shares and /connect/communities/communityId/chatter/files/fileId/file-shares, which require Chatter..\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/connect_resources_files_shares.htm\n\nRequest parameters the reference writes in range notation (not declared as parameters here): id(1–9): List of up to 9 user IDs to share this file with. This list must match the list of sharing types. Available version: 30.0. Required when the request is made with request parameters instead of a request body.; sharingType(1–9): List of sharing types, either C for collaborator or V for viewer. This list must match the list of user IDs. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
         "parameters": [
           {
             "name": "version",
@@ -56376,28 +56449,10 @@
             }
           },
           {
-            "name": "id(1–9)",
-            "in": "query",
-            "required": false,
-            "description": "List of up to 9 user IDs to share this file with. This list must match the list of sharing types. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "message",
             "in": "query",
             "required": false,
             "description": "Private message body that’s sent to the recipients. If Salesforce Communities is enabled, an email is sent instead of a private message. Available version: 30.0.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sharingType(1–9)",
-            "in": "query",
-            "required": false,
-            "description": "List of sharing types, either C for collaborator or V for viewer. This list must match the list of user IDs. Available version: 30.0. Required when the request is made with request parameters instead of a request body.",
             "schema": {
               "type": "string"
             }
@@ -65704,11 +65759,18 @@
         ],
         "responses": {
           "200": {
-            "description": "Success. Engagement Signal",
+            "description": "Success. Engagement Signal Collection / Engagement Signal",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectEngagementSignalOutput"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConnectEngagementSignalCollection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectEngagementSignalOutput"
+                    }
+                  ]
                 }
               }
             }
@@ -65898,11 +65960,18 @@
         ],
         "responses": {
           "200": {
-            "description": "Success. Engagement Signal",
+            "description": "Success. Engagement Signal Collection / Engagement Signal",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectEngagementSignalOutput"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ConnectEngagementSignalCollection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectEngagementSignalOutput"
+                    }
+                  ]
                 }
               }
             }
@@ -132446,13 +132515,11 @@
         ],
         "responses": {
           "200": {
-            "description": "{\"defaultGroupEmailFrequency\": \"Never\"}",
+            "description": "Success. User Chatter Settings",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "Response body not enumerated on the reference page."
+                  "$ref": "#/components/schemas/ConnectUserChatterSettings"
                 }
               }
             }
@@ -132622,13 +132689,11 @@
         ],
         "responses": {
           "200": {
-            "description": "{\"defaultGroupEmailFrequency\": \"Never\"}",
+            "description": "Success. User Chatter Settings",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "Response body not enumerated on the reference page."
+                  "$ref": "#/components/schemas/ConnectUserChatterSettings"
                 }
               }
             }
@@ -161172,6 +161237,19 @@
             "type": "array",
             "items": {},
             "description": "List of Engagement Signal Filters. Available version: 63.0. Documented type: Engagement Signal Filter[]."
+          }
+        }
+      },
+      "ConnectEngagementSignalCollection": {
+        "type": "object",
+        "description": "List of Engagement Signals.\n\nReference: https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/connect_responses_engagement_signal_collection.htm",
+        "properties": {
+          "engagementSignals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectEngagementSignalOutput"
+            },
+            "description": "List of Engagement Signals. Available version: 63.0."
           }
         }
       },
