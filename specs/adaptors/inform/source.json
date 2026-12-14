@@ -12,19 +12,19 @@
       "kind": "openapi",
       "url": "https://data.inform.unicef.org/{openapi.json,swagger.json,api/schema/,api/v1/schema/,api/v1/?format=openapi,swagger/,api/docs/}",
       "result": "not-found",
-      "note": "all 404; /api/v1/ answers 401 without a token. /api-docs/ and /static/docs/ serve the Sphinx (prose) reference"
+      "note": "all 404; /api/v1/ answers 401 without a token. /api-docs/ and /static/docs/ serve the Sphinx (prose) reference. Re-probed 2026-12-14: still 404 (openapi.json and swagger.json redirect to a trailing-slash 404)"
     },
     {
       "kind": "openapi",
       "url": "https://api.ona.io/{openapi.json,swagger.json,api/schema/,api/v1/?format=openapi}",
       "result": "not-found",
-      "note": "same onadata server software, same result"
+      "note": "same onadata server software, same result. Re-probed 2026-12-14: unchanged"
     },
     {
       "kind": "github",
       "url": "https://github.com/onaio/onadata",
       "result": "not-found",
-      "note": "no OpenAPI/Swagger in the repo; requirements carry no drf-spectacular/drf-yasg. docs/*.rst (the source of the Sphinx reference) used for the inventory; onadata/apps/api/urls/v1_urls.py and v2_urls.py consulted for route confirmation"
+      "note": "no OpenAPI/Swagger in the repo; requirements carry no drf-spectacular/drf-yasg. docs/*.rst (the source of the Sphinx reference) used for the inventory; onadata/apps/api/urls/v1_urls.py and v2_urls.py consulted for route confirmation. Re-checked 2026-12-14 at main 4842ca39: still no OpenAPI/Swagger/Postman file in the tree and no drf-spectacular/drf-yasg in requirements/base.pip"
     },
     {
       "kind": "apis-guru",
@@ -49,12 +49,26 @@
       "url": "https://data.inform.unicef.org/static/docs/index.html",
       "result": "used",
       "note": "Inform's own copy of the onadata API reference (27 API pages); mechanical inventory identical to onaio/onadata main docs/*.rst"
+    },
+    {
+      "kind": "vendor-source",
+      "url": "https://github.com/onaio/onadata/tree/main/onadata/apps/api/viewsets",
+      "result": "used",
+      "note": "2026-12-14: every viewset registered in v1_urls.py and v2_urls.py read at main 4842ca39 (mixins, explicit handlers, @action decorators) and diffed against the spec; 51 routes the Sphinx reference omits were added"
+    },
+    {
+      "kind": "live-instance",
+      "url": "https://data.inform.unicef.org/api/v1/",
+      "result": "used",
+      "note": "2026-12-14: unauthenticated OPTIONS on every spec path and every candidate route; the Allow header confirmed each added method exists on Inform's deployment, showed POST delete_async, POST projects/{pk}/share and PUT/PATCH merged-datasets/{pk} are not routed, and GET /api/v1/stats/submissions is shadowed by /api/v1/stats/{pk} (404)"
     }
   ],
   "verifiedAgainst": [
     "ast.json",
     "adaptor-source",
-    "vendor-docs"
+    "vendor-docs",
+    "vendor-source",
+    "live-instance-options"
   ],
   "modifications": [],
   "sources": [
@@ -69,9 +83,13 @@
     "https://github.com/onaio/onadata/blob/main/onadata/apps/api/urls/v1_urls.py",
     "https://cdn.jsdelivr.net/npm/@openfn/language-inform/ast.json",
     "https://cdn.jsdelivr.net/npm/@openfn/language-inform/dist/index.cjs",
-    "https://github.com/OpenFn/adaptors/tree/main/packages/inform"
+    "https://github.com/OpenFn/adaptors/tree/main/packages/inform",
+    "https://github.com/onaio/onadata/blob/main/onadata/apps/api/urls/v2_urls.py",
+    "https://github.com/onaio/onadata/tree/main/onadata/apps/api/viewsets",
+    "https://github.com/onaio/onadata/blob/main/onadata/libs/serializers/open_data_serializer.py",
+    "https://registry.npmjs.org/@openfn/language-inform/-/language-inform-1.3.4.tgz"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-11-14",
-  "notes": "UNICEF Inform (data.inform.unicef.org) runs Ona's open-source onadata server and hosts onadata's own Sphinx API reference; there is no machine spec anywhere (checked the instance, api.ona.io, the onadata repo, apis.guru, SwaggerHub, Postman). This spec is authored from that reference: a mechanical inventory of every documented method+path across all 27 API pages (prettyprint blocks plus curl examples) was built first and every row maps to an operation (194 operations, 132 paths, 69 schemas), replacing a 6-operation stub. Paths keep their /api/v1, /api/v2 prefixes because OpenRosa (/formList, /{username}/{pk}/submission) and OAuth (/o/token/) routes live at the root. Schemas come from the docs' example responses; submissions and dataview/merged-dataset records are open objects since their keys are form fields. Docs quirks kept as notes on the operations: POST vs GET /formList, POST vs DELETE delete_async, /project/ vs /projects/ labels, /profile/ vs /profiles/ change_password, PUT invitations with or without an id. All six adaptor operations map: GET /api/v1/forms, /forms/{pk}, /forms/{pk}/form.{format} (structureOnly), /data/{pk}, /data/{pk}/{dataid}, /media/{pk}, and /files/{pk} for downloadAttachment, which the old stub lacked. Not modelled: router-only, undocumented viewsets (briefcase, osm, private-data, totp, v1 open-data); Flow Results package detail and responses routes come from the FLOIP specification the docs defer to, confirmed in onadata's floip_viewset. GET /api/v1/files/{pk} now documents its 302 + Location response (2026-11-14): onadata's media view redirects to storage, and the adaptor's downloadAttachment reads that Location header; only 200 was declared before."
+  "capturedAt": "2026-12-14",
+  "lastCheckedAt": "2026-12-14",
+  "notes": "UNICEF Inform (data.inform.unicef.org) runs Ona's open-source onadata server and hosts onadata's own Sphinx API reference; there is no machine spec anywhere (checked the instance, api.ona.io, the onadata repo, apis.guru, SwaggerHub, Postman). This spec is authored from that reference: a mechanical inventory of every documented method+path across all 27 API pages (prettyprint blocks plus curl examples) was built first and every row maps to an operation (194 operations, 132 paths, 69 schemas), replacing a 6-operation stub. Paths keep their /api/v1, /api/v2 prefixes because OpenRosa (/formList, /{username}/{pk}/submission) and OAuth (/o/token/) routes live at the root. Schemas come from the docs' example responses; submissions and dataview/merged-dataset records are open objects since their keys are form fields. Docs quirks kept as notes on the operations: POST vs GET /formList, POST vs DELETE delete_async, /project/ vs /projects/ labels, /profile/ vs /profiles/ change_password, PUT invitations with or without an id. All six adaptor operations map: GET /api/v1/forms, /forms/{pk}, /forms/{pk}/form.{format} (structureOnly), /data/{pk}, /data/{pk}/{dataid}, /media/{pk}, and /files/{pk} for downloadAttachment, which the old stub lacked. Not modelled: router-only, undocumented viewsets (briefcase, osm, private-data, totp, v1 open-data); Flow Results package detail and responses routes come from the FLOIP specification the docs defer to, confirmed in onadata's floip_viewset. GET /api/v1/files/{pk} now documents its 302 + Location response (2026-11-14): onadata's media view redirects to storage, and the adaptor's downloadAttachment reads that Location header; only 200 was declared before. Cross-reference pass 2026-12-14: no machine spec has appeared (same hunting grounds re-checked). The docs inventory was rebuilt mechanically from onadata main 4842ca39 docs/*.rst (197 method+path rows over 30 pages) and every row still maps to an operation. The spec was then diffed against the vendor source (every viewset the v1 and v2 routers register) and against the live instance's OPTIONS Allow headers, and now has 245 operations (was 194). Added, all present in source and routed on Inform: POST /api/v1/user, GET /api/v1/user/regenerate_auth_token, GET/POST /api/v1/user/odk_token; GET bbox on forms, dataviews and merged datasets; dataviews form, form_details, xlsx_export; merged-datasets form; DELETE /api/v1/projects/{pk}; PUT/PATCH/DELETE /api/v1/teams/{pk} and DELETE its members; PUT/DELETE /api/v1/orgs/{username}; PUT /api/v1/profiles/{username}; GET/PUT/PATCH /api/v1/notes/{pk}; PUT/PATCH /api/v1/metadata/{pk}; PUT /api/v1/restservices/{pk}; PATCH /api/v1/submissionreview/{pk}.json; PUT/PATCH/DELETE flow-results packages; GET submission labels; GET/DELETE /api/v1/export/{pk}; GET /api/v1/stats; GET /api/v1/messaging/{pk}; PUT on a single entity; and the open-data link resource on v1 (9 operations) and v2 (7 beyond the documented data and schema). Corrected: deleteFormAsync moved from POST to DELETE (the action accepts DELETE and GET only; the docs' own example uses DELETE) and its status poll answers 202, not 200; POST /api/v1/projects/{pk}/share and PUT/PATCH /api/v1/merged-datasets/{pk} are documented but not routed (405), so they are kept and marked deprecated, and the PUT share operation now says it both shares and removes. Response shapes for the added routes come from the handlers and serializers where those are explicit, and are open objects otherwise; for methods inherited from DRF's ModelViewSet without an explicit handler (teams PUT/PATCH, notes PUT/PATCH, metadata PUT/PATCH, restservices PUT, submissionreview PATCH, open-data PUT/PATCH) routing is confirmed but success behaviour was not exercised, since no credentials were used. Still not modelled, though routed: the TOTP second-factor endpoints (/api/v1/totp/*, 7 actions; they answer 404 on Inform, apparently disabled), /api/v1/briefcase and the root-level Briefcase/legacy routes in onadata/apps/main/urls.py (XML), /api/v1/osm, /api/v1/private-data (authenticated mirror of /data), /api/v1/formlist and /api/v1/files list, GET /api/v1/forms/login (redirect only), POST/PUT/PATCH on /api/v1/data routes and DELETE /api/v1/profiles/{username} (in the Allow header via ModelViewSet, behaviour unread), and the v1 routes that the v2 orgs and projects viewsets inherit beyond the documented GETs. Adaptor surface re-read from the npm tarball (1.3.4): the six operations call GET forms, forms/{id}, forms/{id}/form.json, data/{id}, data/{id}/{sid}, media/{id}, files/{id} under {baseUrl}/api/{apiVersion}; all match."
 }

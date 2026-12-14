@@ -191,6 +191,14 @@
     },
     {
       "name": "Inventories"
+    },
+    {
+      "name": "Receipts",
+      "description": "Receiving v2 API: receipts, receipt items and receipt item comments for inbound shipments."
+    },
+    {
+      "name": "BulkData",
+      "description": "Generic bulk data import and blank template export."
     }
   ],
   "security": [
@@ -12564,6 +12572,1183 @@
           }
         }
       }
+    },
+    "/api/users/{userId}/roles": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "operationId": "getUserRoles",
+        "summary": "List a user's global and location roles",
+        "description": "If `facilityId` is given, location roles are filtered to that facility. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `api/UserRoleApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "User id."
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Restrict location roles to this facility."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user's roles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UserRoles"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/inventoryItems/getAvailabilityInAllDepots": {
+      "post": {
+        "tags": [
+          "Products"
+        ],
+        "operationId": "getAvailabilityInAllDepots",
+        "summary": "Read the availability of product lots across all depots",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `api/ProductApiController.groovy`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "productLots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "product": {
+                          "description": "Reference to an existing product, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented."
+                        },
+                        "lotNumber": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One entry per lot. This action renders `{ data }` directly, without the `status`/`count` fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LotAvailability"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/facilities/{facilityId}/inventory-levels/preferred-bin-locations": {
+      "get": {
+        "tags": [
+          "Facilities"
+        ],
+        "operationId": "getPreferredBinLocations",
+        "summary": "Preferred bin location of each given product at a facility",
+        "description": "Returns a map keyed by product id; products without an inventory level or without a preferred bin location are omitted. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `api/InventoryLevelApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Facility (location) id."
+          },
+          {
+            "name": "products",
+            "in": "query",
+            "required": true,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "description": "Product ids, repeated (`products=a&products=b`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preferred bin locations keyed by product id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/LocationSimple"
+                      }
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/shipment/{shipmentId}/start": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "startReceipt",
+        "summary": "Start a receipt for a shipment",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "shipmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Shipment id."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The started receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/shipment/{shipmentId}/sync": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "syncReceiptLines",
+        "summary": "Reconcile the lines of a shipment's pending receipt",
+        "description": "Reconciles the pending receipt's lines with what is left to receive and migrates a receipt started by the old receiving workflow; a receipt already in shape is returned unchanged. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "shipmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Shipment id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The pending receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/shipment/{shipmentId}": {
+      "get": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "listShipmentReceipts",
+        "summary": "List the receipts of a shipment",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "shipmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Shipment id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All receipts, with their items, associated with the shipment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Number of items in `data`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/shipment/{shipmentId}/summary": {
+      "get": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "getShipmentReceivingSummary",
+        "summary": "Overview of a shipment's current state of receiving",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "shipmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Shipment id."
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHIPMENT_ITEM",
+                "PACK_LEVEL"
+              ],
+              "default": "SHIPMENT_ITEM"
+            },
+            "description": "How to group the shipment items."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort parameters (SortParamList); syntax not documented."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The receiving summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShipmentReceivingSummary"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/{receiptId}/items/batch": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "updateReceiptItemsBatch",
+        "summary": "Create, update and delete receipt items in one batch",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemsToSave": {
+                    "type": "array",
+                    "description": "Receipt items to create (no `receiptItem`) or update.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "receiptItem": {
+                          "description": "Reference to an existing receipt item, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented. Omit to create."
+                        },
+                        "shipmentItem": {
+                          "description": "Reference to an existing shipment item, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented."
+                        },
+                        "rowId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "quantityReceiving": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "binLocation": {
+                          "description": "Reference to an existing location, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented.",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  },
+                  "itemsToDelete": {
+                    "type": "array",
+                    "description": "Ids of existing receipt items to delete.",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lines created or updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReceiptSaveResult"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/{receiptId}/complete": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "completeReceipt",
+        "summary": "Complete a pending receipt",
+        "description": "Optionally cancels the quantities still left to receive. Lines missing from `itemsToComplete` are completed with their remaining quantity left open. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt id."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dateDelivered": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "description": "When the shipment was delivered; if absent the receipt's existing delivery date is kept."
+                  },
+                  "itemsToComplete": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "receiptItem": {
+                          "description": "Reference to an existing receipt item, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented."
+                        },
+                        "cancelRemainingQuantity": {
+                          "type": "boolean",
+                          "default": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The completed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/receiptItems/{receiptItemId}/comments": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "createReceiptItemComment",
+        "summary": "Add a comment to a receipt item",
+        "description": "Fails if the receipt item already has a comment. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt item id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The comment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReceiptItemComment"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "updateReceiptItemComment",
+        "summary": "Edit the comment of a receipt item",
+        "description": "Fails if the receipt item has no comment yet. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt item id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The comment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReceiptItemComment"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "deleteReceiptItemComment",
+        "summary": "Delete the comment of a receipt item",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt item id."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted; no body."
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/receipts/v2/{receiptId}/shipmentItems/{shipmentItemId}/receiptItems": {
+      "post": {
+        "tags": [
+          "Receipts"
+        ],
+        "operationId": "editReceivingInfo",
+        "summary": "Edit the receiving info of a shipment item's receipt items",
+        "description": "Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `grails-app/controllers/org/pih/warehouse/api/receiving/v2/ReceiptApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "receiptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Receipt id."
+          },
+          {
+            "name": "shipmentItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Shipment item id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itemsToSave": {
+                    "type": "array",
+                    "description": "Receipt items to create (no `receiptItem`) or update.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "receiptItem": {
+                          "description": "Reference to an existing receipt item, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented. Omit to create."
+                        },
+                        "rowId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "product": {
+                          "description": "Reference to an existing product, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented."
+                        },
+                        "lotNumber": {
+                          "type": "string",
+                          "nullable": true,
+                          "maxLength": 255
+                        },
+                        "expirationDate": {
+                          "type": "string",
+                          "format": "date",
+                          "nullable": true
+                        },
+                        "recipient": {
+                          "description": "Reference to an existing person, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented.",
+                          "nullable": true
+                        },
+                        "quantityReceiving": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "binLocation": {
+                          "description": "Reference to an existing location, bound by Grails data binding; the accepted form (id string or `{ id }` object) is not documented.",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The lines created or updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReceiptSaveResult"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bulkData/import": {
+      "post": {
+        "tags": [
+          "BulkData"
+        ],
+        "operationId": "importBulkData",
+        "summary": "Import bulk data from a file or string",
+        "description": "Generic import of a source (an uploaded file, or a string together with a root-level `contentType`) holding bulk data. Nothing is saved unless `persistData` is true. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `api/ImportApiController.groovy`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The file to import."
+                  },
+                  "dataImportType": {
+                    "type": "string",
+                    "enum": [
+                      "CATEGORY",
+                      "CYCLE_COUNT_CANDIDATE",
+                      "CYCLE_COUNT_ITEM",
+                      "CYCLE_COUNT_RECOUNT_ITEM",
+                      "INVENTORY",
+                      "INVENTORY_ITEM",
+                      "INVENTORY_LEVEL",
+                      "LOCATION",
+                      "OUTBOUND_STOCK_MOVEMENT",
+                      "PACKING_LIST",
+                      "PERSON",
+                      "PRODUCT",
+                      "PRODUCT_ASSOCIATION",
+                      "PRODUCT_ATTRIBUTE",
+                      "PRODUCT_CATALOG",
+                      "PRODUCT_CATALOG_ITEM",
+                      "PRODUCT_GROUP",
+                      "PRODUCT_PACKAGE",
+                      "PRODUCT_SUPPLIER",
+                      "PRODUCT_SYNONYM",
+                      "PRODUCT_SUPPLIER_ATTRIBUTE",
+                      "PRODUCT_SUPPLIER_PREFERENCE",
+                      "PURCHASE_ORDER",
+                      "PURCHASE_ORDER_ACTUAL_READY_DATE",
+                      "TAG",
+                      "USER",
+                      "USER_LOCATION"
+                    ]
+                  },
+                  "stopProcessingOn": {
+                    "type": "string",
+                    "enum": [
+                      "WARNING",
+                      "ERROR"
+                    ],
+                    "default": "ERROR"
+                  },
+                  "persistData": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "importDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "The data as a string; `contentType` must then be given."
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "description": "Content type of a string source."
+                  },
+                  "dataImportType": {
+                    "type": "string",
+                    "enum": [
+                      "CATEGORY",
+                      "CYCLE_COUNT_CANDIDATE",
+                      "CYCLE_COUNT_ITEM",
+                      "CYCLE_COUNT_RECOUNT_ITEM",
+                      "INVENTORY",
+                      "INVENTORY_ITEM",
+                      "INVENTORY_LEVEL",
+                      "LOCATION",
+                      "OUTBOUND_STOCK_MOVEMENT",
+                      "PACKING_LIST",
+                      "PERSON",
+                      "PRODUCT",
+                      "PRODUCT_ASSOCIATION",
+                      "PRODUCT_ATTRIBUTE",
+                      "PRODUCT_CATALOG",
+                      "PRODUCT_CATALOG_ITEM",
+                      "PRODUCT_GROUP",
+                      "PRODUCT_PACKAGE",
+                      "PRODUCT_SUPPLIER",
+                      "PRODUCT_SYNONYM",
+                      "PRODUCT_SUPPLIER_ATTRIBUTE",
+                      "PRODUCT_SUPPLIER_PREFERENCE",
+                      "PURCHASE_ORDER",
+                      "PURCHASE_ORDER_ACTUAL_READY_DATE",
+                      "TAG",
+                      "USER",
+                      "USER_LOCATION"
+                    ]
+                  },
+                  "stopProcessingOn": {
+                    "type": "string",
+                    "enum": [
+                      "WARNING",
+                      "ERROR"
+                    ],
+                    "default": "ERROR"
+                  },
+                  "persistData": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "importDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "readerConfigOverride": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Custom reader configuration; shape not documented."
+                  },
+                  "dataBinderConfigOverride": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Custom binder configuration; shape not documented."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The bound rows and any import errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BulkDataImportResult"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "description": "HTTP status code, repeated in the body by the JSON serializer."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bulkData/export/template": {
+      "post": {
+        "tags": [
+          "BulkData"
+        ],
+        "operationId": "exportBulkDataTemplate",
+        "summary": "Download a blank bulk data template",
+        "description": "Returns a header-only file for the given data type. The response is a file, never JSON: an exportable format (`csv` or `xls`; `xlsx` is not yet supported) must be requested via `format`, the `Accept` header or a URI extension, otherwise the request is rejected. Taken from the OpenBoxes source (develop f4e1bb0e): `UrlMappings.groovy` and `api/ExportApiController.groovy`.",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xls"
+              ]
+            },
+            "description": "Export format."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dataType": {
+                    "type": "string",
+                    "enum": [
+                      "CATEGORY",
+                      "CYCLE_COUNT_CANDIDATE",
+                      "CYCLE_COUNT_ITEM",
+                      "CYCLE_COUNT_RECOUNT_ITEM",
+                      "INVENTORY",
+                      "INVENTORY_ITEM",
+                      "INVENTORY_LEVEL",
+                      "LOCATION",
+                      "OUTBOUND_STOCK_MOVEMENT",
+                      "PACKING_LIST",
+                      "PERSON",
+                      "PRODUCT",
+                      "PRODUCT_ASSOCIATION",
+                      "PRODUCT_ATTRIBUTE",
+                      "PRODUCT_CATALOG",
+                      "PRODUCT_CATALOG_ITEM",
+                      "PRODUCT_GROUP",
+                      "PRODUCT_PACKAGE",
+                      "PRODUCT_SUPPLIER",
+                      "PRODUCT_SYNONYM",
+                      "PRODUCT_SUPPLIER_ATTRIBUTE",
+                      "PRODUCT_SUPPLIER_PREFERENCE",
+                      "PURCHASE_ORDER",
+                      "PURCHASE_ORDER_ACTUAL_READY_DATE",
+                      "TAG",
+                      "USER",
+                      "USER_LOCATION"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The template file.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.ms-excel": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13711,6 +14896,356 @@
                   "type": "string"
                 }
               }
+            }
+          }
+        }
+      },
+      "LocationSimple": {
+        "type": "object",
+        "description": "Compact location reference (LocationSimpleDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "locationNumber": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Role": {
+        "type": "object",
+        "description": "A role (RoleDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roleType": {
+            "type": "string",
+            "description": "RoleType enum constant, for example `ROLE_ADMIN`, `ROLE_MANAGER`, `ROLE_BROWSER`."
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "LocationRole": {
+        "type": "object",
+        "description": "A role that applies only at one location (LocationRoleDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationSimple"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "UserRoles": {
+        "type": "object",
+        "description": "All roles of one user: global roles and location roles (UserRolesDto).",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            }
+          },
+          "locationRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationRole"
+            }
+          }
+        }
+      },
+      "DepotAvailability": {
+        "type": "object",
+        "description": "Quantity of a lot held at one depot (DepotAvailabilityDto).",
+        "properties": {
+          "depot": {
+            "$ref": "#/components/schemas/LocationSimple"
+          },
+          "quantityOnHand": {
+            "type": "integer"
+          }
+        }
+      },
+      "LotAvailability": {
+        "type": "object",
+        "description": "A product lot with the depots holding it (LotAvailabilityDto).",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "lotNumber": {
+            "type": "string"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Date only, for example `2028-03-01`."
+          },
+          "quantityOnHand": {
+            "type": "integer",
+            "description": "Total quantity of the lot across all depots."
+          },
+          "depots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepotAvailability"
+            }
+          }
+        }
+      },
+      "PersonSummary": {
+        "type": "object",
+        "description": "A person (PersonDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "dateCreated": {
+            "type": "string"
+          },
+          "lastUpdated": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProductLot": {
+        "type": "object",
+        "description": "An inventory item seen as a product lot (ProductLotDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "product": {
+            "type": "object",
+            "description": "The product (ProductDto); fields not modelled here.",
+            "additionalProperties": true
+          },
+          "lotNumber": {
+            "type": "string"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lotStatus": {
+            "type": "string",
+            "description": "LotStatusCode enum constant."
+          },
+          "comments": {
+            "type": "string"
+          }
+        }
+      },
+      "ReceiptItem": {
+        "type": "object",
+        "description": "One line of a receipt in the Receiving v2 API (ReceiptItemDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "receiptId": {
+            "type": "string"
+          },
+          "shipmentItemId": {
+            "type": "string"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "productLot": {
+            "$ref": "#/components/schemas/ProductLot"
+          },
+          "binLocation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocationSimple"
+              }
+            ],
+            "description": "The receiving location (serialized as `binLocation`)."
+          },
+          "quantityReceived": {
+            "type": "integer"
+          },
+          "quantityCanceled": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "isSplitItem": {
+            "type": "boolean"
+          },
+          "rowId": {
+            "type": "string",
+            "description": "Client row id echoed back; present only on the lines returned by the batch save and edit-receiving-info operations (ReceiptItemSaveDto)."
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "description": "A receipt and its items in the Receiving v2 API (ReceiptDto).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "receiptStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "RECEIVED",
+              "CANCELED"
+            ]
+          },
+          "shipmentId": {
+            "type": "string"
+          },
+          "dateDelivered": {
+            "type": "string"
+          },
+          "recipientId": {
+            "type": "string"
+          },
+          "dateCreated": {
+            "type": "string"
+          },
+          "lastUpdated": {
+            "type": "string"
+          },
+          "receiptItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
+            }
+          }
+        }
+      },
+      "ReceiptSaveResult": {
+        "type": "object",
+        "description": "Result of saving a batch of receipt items (ReceiptSaveResponseDto).",
+        "properties": {
+          "updatedLines": {
+            "type": "array",
+            "description": "The receipt items created or updated by the batch.",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
+            }
+          }
+        }
+      },
+      "ReceiptItemComment": {
+        "type": "object",
+        "description": "The comment of one receipt item (ReceiptItemCommentDto).",
+        "properties": {
+          "receiptItemId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "ShipmentItemReceivingSummary": {
+        "type": "object",
+        "description": "Receiving state of one shipment item (ShipmentItemReceivingSummaryDto).",
+        "properties": {
+          "shipmentItem": {
+            "type": "object",
+            "description": "The shipment item (ShipmentItemDto); fields not modelled here.",
+            "additionalProperties": true
+          },
+          "previousReceiptItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
+            }
+          },
+          "currentReceiptItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItem"
+            }
+          },
+          "totalQuantityReceived": {
+            "type": "integer"
+          },
+          "totalQuantityCanceled": {
+            "type": "integer"
+          },
+          "isFullyReceived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ShipmentReceivingSummary": {
+        "type": "object",
+        "description": "Overview of a shipment's current state of receiving (ShipmentReceivingSummaryDto).",
+        "properties": {
+          "shipmentId": {
+            "type": "string"
+          },
+          "pendingReceiptId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id of the shipment's pending receipt, or null if no receipt is in progress."
+          },
+          "shipmentItemSummaryById": {
+            "type": "object",
+            "description": "Shipment item receiving summaries keyed by shipment item id.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ShipmentItemReceivingSummary"
+            }
+          },
+          "shipmentItemsGrouped": {
+            "description": "Suggested ordered grouping for displaying the summaries (OrderedDataGroup); serialized shape not documented."
+          }
+        }
+      },
+      "BulkDataImportResult": {
+        "type": "object",
+        "description": "Final result of a bulk data import (BulkDataImportResult).",
+        "properties": {
+          "boundRows": {
+            "type": "array",
+            "description": "The rows bound to typed objects; their fields depend on `dataImportType`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "importErrors": {
+            "type": "array",
+            "description": "All errors raised during the import (BulkDataError: row, column, fieldName, severity, message); serialized shape not documented.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
             }
           }
         }

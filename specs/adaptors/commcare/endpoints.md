@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index commcare` — do not edit by hand -->
 
-base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 199 operations in 17 resources
+base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 267 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -14,6 +14,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /a/{domain}/apps/api/import_app/ — importApplication: Import or update an application
 - POST /a/{domain}/apps/api/{app_id}/multimedia/ — uploadApplicationMultimedia: Upload application multimedia
 - GET /a/{domain}/apps/api/{app_id}/multimedia/status/{processing_id}/ — getApplicationMultimediaStatus: Get application multimedia upload status
+- GET /a/{domain}/api/v0.4/application/ — listApplicationsV04: List applications (deprecated)
+- GET /a/{domain}/api/v0.4/application/{app_id}/ — getApplicationV04: Get an application's structure (deprecated)
+- GET /a/{domain}/apps/api/list_apps/ — listApplicationDownloads: List applications with their CCZ download URLs
+- GET /a/{domain}/apps/api/download_ccz/ — downloadApplicationCcz: Download an application as a CCZ
 
 ## Audit
 - GET /a/{domain}/api/action_times/v1/ — listNavigationEventAudits: List navigation audit entries
@@ -43,12 +47,44 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/case_attachment/v1/{case_id}/{attachment_id} — getCaseAttachment: Download a case attachment
 - GET /a/{domain}/api/case/attachment/{case_id}/{attachment_id} — getCaseAttachmentLegacy: Download a case attachment
 - POST /a/{domain}/api/case/custom/{api_id}/ — postGenericInbound: Post to a custom inbound API
+- GET /a/{domain}/api/v0.4/case/ — listCasesV04: List cases (deprecated)
+- GET /a/{domain}/api/v0.4/case/{case_id}/ — getCaseV04: Get a case (deprecated)
+- GET /a/{domain}/api/v0.3/case/ — listCasesV03: List cases (deprecated)
+- GET /a/{domain}/api/v0.3/case/{case_id}/ — getCaseV03: Get a case (deprecated)
 
 ## Device log
 - GET /a/{domain}/api/device-log/v1/ — listDeviceLogs: List device log entries
 - GET /a/{domain}/api/device-log/v1/{id}/ — getDeviceLog: Get a device log entry
 - GET /a/{domain}/api/v0.5/device-log/ — listDeviceLogsV05: List device log entries
 - GET /a/{domain}/api/v0.5/device-log/{id}/ — getDeviceLogV05: Get a device log entry
+
+## Enterprise
+- GET /a/{domain}/enterprise/api/v1/domain/ — listEnterpriseDomains: Enterprise report: project spaces
+- GET /a/{domain}/enterprise/api/v1/domain/schema/ — getEnterpriseDomainsSchema: OData metadata for the enterprise project spaces report
+- GET /a/{domain}/enterprise/api/v1/webuser/ — listEnterpriseWebUsers: Enterprise report: web users
+- GET /a/{domain}/enterprise/api/v1/webuser/schema/ — getEnterpriseWebUsersSchema: OData metadata for the enterprise web users report
+- GET /a/{domain}/enterprise/api/v1/mobileuser/ — listEnterpriseMobileUsers: Enterprise report: mobile workers
+- GET /a/{domain}/enterprise/api/v1/mobileuser/schema/ — getEnterpriseMobileUsersSchema: OData metadata for the enterprise mobile workers report
+- GET /a/{domain}/enterprise/api/v1/formsubmission/ — listEnterpriseFormSubmissions: Enterprise report: form submissions
+- GET /a/{domain}/enterprise/api/v1/formsubmission/schema/ — getEnterpriseFormSubmissionsSchema: OData metadata for the enterprise form submissions report
+- GET /a/{domain}/enterprise/api/v1/odatafeed/ — listEnterpriseODataFeeds: Enterprise report: OData feeds
+- GET /a/{domain}/enterprise/api/v1/odatafeed/schema/ — getEnterpriseODataFeedsSchema: OData metadata for the enterprise OData feeds report
+- GET /a/{domain}/enterprise/api/v1/casemanagement/ — listEnterpriseCaseManagement: Enterprise report: case management usage
+- GET /a/{domain}/enterprise/api/v1/casemanagement/schema/ — getEnterpriseCaseManagementSchema: OData metadata for the enterprise case management usage report
+- GET /a/{domain}/enterprise/api/v1/dataexportreport/ — listEnterpriseDataExports: Enterprise report: data exports
+- GET /a/{domain}/enterprise/api/v1/dataexportreport/schema/ — getEnterpriseDataExportsSchema: OData metadata for the enterprise data exports report
+- GET /a/{domain}/enterprise/api/v1/commcareversioncompliance/ — listEnterpriseCommCareVersionCompliance: Enterprise report: CommCare version compliance
+- GET /a/{domain}/enterprise/api/v1/commcareversioncompliance/schema/ — getEnterpriseCommCareVersionComplianceSchema: OData metadata for the enterprise CommCare version compliance report
+- GET /a/{domain}/enterprise/api/v1/sms/ — listEnterpriseSmsUsage: Enterprise report: SMS usage
+- GET /a/{domain}/enterprise/api/v1/sms/schema/ — getEnterpriseSmsUsageSchema: OData metadata for the enterprise SMS usage report
+- GET /a/{domain}/enterprise/api/v1/apikeys/ — listEnterpriseApiKeys: Enterprise report: API keys
+- GET /a/{domain}/enterprise/api/v1/apikeys/schema/ — getEnterpriseApiKeysSchema: OData metadata for the enterprise API keys report
+- GET /a/{domain}/enterprise/api/v1/twofactorauth/ — listEnterpriseTwoFactorAuth: Enterprise report: project spaces without two-factor authentication
+- GET /a/{domain}/enterprise/api/v1/twofactorauth/schema/ — getEnterpriseTwoFactorAuthSchema: OData metadata for the enterprise project spaces without two-factor authentication report
+- GET /a/{domain}/enterprise/api/v1/dataforwarding/ — listEnterpriseDataForwarding: Enterprise report: data forwarding services
+- GET /a/{domain}/enterprise/api/v1/dataforwarding/schema/ — getEnterpriseDataForwardingSchema: OData metadata for the enterprise data forwarding services report
+- GET /a/{domain}/enterprise/api/v1/applicationversioncompliance/ — listEnterpriseApplicationVersionCompliance: Enterprise report: application version compliance
+- GET /a/{domain}/enterprise/api/v1/applicationversioncompliance/schema/ — getEnterpriseApplicationVersionComplianceSchema: OData metadata for the enterprise application version compliance report
 
 ## Form
 - GET /a/{domain}/api/form/v1/ — listForms: List form submissions
@@ -59,6 +95,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/form/{form_id}/ — getFormV05: Get a form submission
 - GET /a/{domain}/api/form_attachment/v1/{instance_id}/{attachment_id} — getFormAttachment: Download a form attachment
 - GET /a/{domain}/api/form/attachment/{instance_id}/{attachment_id} — getFormAttachmentLegacy: Download a form attachment
+- GET /a/{domain}/api/v0.4/form/ — listFormsV04: List form submissions (deprecated)
+- GET /a/{domain}/api/v0.4/form/{form_id}/ — getFormV04: Get a form submission (deprecated)
 
 ## Form submission
 - POST /a/{domain}/receiver/ — submitForm: Submit a form
@@ -80,6 +118,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/group/{group_id}/ — getGroupV05: Get a group
 - PUT /a/{domain}/api/v0.5/group/{group_id}/ — updateGroupV05: Update a group
 - DELETE /a/{domain}/api/v0.5/group/{group_id}/ — deleteGroupV05: Delete a group
+- GET /a/{domain}/api/v0.4/group/ — listGroupsV04: List groups (deprecated)
+- GET /a/{domain}/api/v0.4/group/{group_id}/ — getGroupV04: Get a group (deprecated)
 
 ## Location
 - GET /a/{domain}/api/location/v1/ — listLocations: List locations
@@ -144,12 +184,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — getLookupTableItemV2V06: Get a lookup table row (v2)
 - PUT /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — updateLookupTableItemV2V06: Update a lookup table row (v2)
 - DELETE /a/{domain}/api/v0.6/lookup_table_item/{lookup_table_item_id}/ — deleteLookupTableItemV2V06: Delete a lookup table row (v2)
+- GET /a/{domain}/api/v0.4/fixture/ — listFixturesV04: List lookup table rows (deprecated)
+- GET /a/{domain}/api/v0.4/fixture/{fixture_item_id}/ — getFixtureV04: Get a lookup table row (deprecated)
 
 ## Messaging
 - GET /a/{domain}/api/messaging-event/v1/ — listMessagingEvents: List messaging events
 - GET /a/{domain}/api/messaging-event/v1/{event_id}/ — getMessagingEvent: Get a messaging event
 - GET /a/{domain}/api/v0.5/messaging-event/ — listMessagingEventsV05: List messaging events
 - GET /a/{domain}/api/v0.5/messaging-event/{event_id}/ — getMessagingEventV05: Get a messaging event
+- POST /a/{domain}/sms/api/send_sms/ — sendSms: Send an SMS
 
 ## Mobile worker
 - GET /a/{domain}/api/user/v1/ — listMobileWorkers: List mobile workers
@@ -166,20 +209,39 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/bulk-user/ — listBulkUsersV05: List users (condensed)
 - GET /a/{domain}/api/analytics-roles/v1/{user_id}/ — getAnalyticsRole: Get a user's CommCare Analytics roles
 - POST /a/{domain}/api/user/v1/{user_id}/email_password_reset/ — sendMobileWorkerPasswordReset: Send a password reset email
+- POST /a/{domain}/api/user/v1/{user_id}/activate/ — activateMobileWorker: Reactivate a mobile worker
+- POST /a/{domain}/api/user/v1/{user_id}/deactivate/ — deactivateMobileWorker: Deactivate a mobile worker
+- POST /a/{domain}/api/v0.5/user/{user_id}/activate/ — activateMobileWorkerV05: Reactivate a mobile worker
+- POST /a/{domain}/api/v0.5/user/{user_id}/deactivate/ — deactivateMobileWorkerV05: Deactivate a mobile worker
+- POST /a/{domain}/api/v0.5/user/{user_id}/email_password_reset/ — sendMobileWorkerPasswordResetV05: Send a password reset email
+- GET /a/{domain}/api/v0.4/user/ — listMobileWorkersV04: List mobile workers (deprecated)
+- GET /a/{domain}/api/v0.4/user/{user_id}/ — getMobileWorkerV04: Get a mobile worker (deprecated)
 
 ## OData
-- GET /a/{domain}/api/odata/cases/v1/{config_id}/ — getODataCaseFeed: OData feed of cases
+- GET /a/{domain}/api/odata/cases/v1/{config_id}/ — getODataCaseFeed: OData service document for cases
 - GET /a/{domain}/api/odata/cases/v1/{config_id}/$metadata — getODataCaseMetadata: OData metadata document for cases
-- GET /a/{domain}/api/odata/cases/v1/{config_id}/{table_id}/ — getODataCaseTableFeed: OData feed of cases for one table
-- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/ — getODataCaseFeedV05: OData feed of cases
+- GET /a/{domain}/api/odata/cases/v1/{config_id}/{table_id}/ — getODataCaseTableFeed: OData service document for cases (one table)
+- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/ — getODataCaseFeedV05: OData service document for cases
 - GET /a/{domain}/api/v0.5/odata/cases/{config_id}/$metadata — getODataCaseMetadataV05: OData metadata document for cases
-- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/{table_id}/ — getODataCaseTableFeedV05: OData feed of cases for one table
-- GET /a/{domain}/api/odata/forms/v1/{config_id}/ — getODataFormFeed: OData feed of forms
+- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/{table_id}/ — getODataCaseTableFeedV05: OData service document for cases (one table)
+- GET /a/{domain}/api/odata/forms/v1/{config_id}/ — getODataFormFeed: OData service document for forms
 - GET /a/{domain}/api/odata/forms/v1/{config_id}/$metadata — getODataFormMetadata: OData metadata document for forms
-- GET /a/{domain}/api/odata/forms/v1/{config_id}/{table_id}/ — getODataFormTableFeed: OData feed of forms for one table
-- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/ — getODataFormFeedV05: OData feed of forms
+- GET /a/{domain}/api/odata/forms/v1/{config_id}/{table_id}/ — getODataFormTableFeed: OData service document for forms (one table)
+- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/ — getODataFormFeedV05: OData service document for forms
 - GET /a/{domain}/api/v0.5/odata/forms/{config_id}/$metadata — getODataFormMetadataV05: OData metadata document for forms
-- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/{table_id}/ — getODataFormTableFeedV05: OData feed of forms for one table
+- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/{table_id}/ — getODataFormTableFeedV05: OData service document for forms (one table)
+- GET /a/{domain}/api/odata/cases/v1/{config_id}/feed — listODataCaseFeedRows: OData feed of cases
+- GET /a/{domain}/api/odata/cases/v1/{config_id}/{table_id}/feed — listODataCaseTableFeedRows: OData feed of cases for one table
+- GET /a/{domain}/api/odata/cases/v1/{config_id}/{table_id}/$metadata — getODataCaseTableMetadata: OData metadata document for cases (one table)
+- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/feed — listODataCaseFeedRowsV05: OData feed of cases
+- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/{table_id}/feed — listODataCaseTableFeedRowsV05: OData feed of cases for one table
+- GET /a/{domain}/api/v0.5/odata/cases/{config_id}/{table_id}/$metadata — getODataCaseTableMetadataV05: OData metadata document for cases (one table)
+- GET /a/{domain}/api/odata/forms/v1/{config_id}/feed — listODataFormFeedRows: OData feed of forms
+- GET /a/{domain}/api/odata/forms/v1/{config_id}/{table_id}/feed — listODataFormTableFeedRows: OData feed of forms for one table
+- GET /a/{domain}/api/odata/forms/v1/{config_id}/{table_id}/$metadata — getODataFormTableMetadata: OData metadata document for forms (one table)
+- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/feed — listODataFormFeedRowsV05: OData feed of forms
+- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/{table_id}/feed — listODataFormTableFeedRowsV05: OData feed of forms for one table
+- GET /a/{domain}/api/v0.5/odata/forms/{config_id}/{table_id}/$metadata — getODataFormTableMetadataV05: OData metadata document for forms (one table)
 
 ## Project space
 - GET /a/{domain}/api/project_space_metadata/v1/ — listDomainMetadatas: List project-space metadata
@@ -192,6 +254,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/domain_cases/ — listDomainCaseTypesV05: List case types in use
 - GET /a/{domain}/api/domain_usernames/v1/ — listDomainUsernames: List usernames
 - GET /a/{domain}/api/v0.5/domain_usernames/ — listDomainUsernamesV05: List usernames
+- GET /a/{domain}/api/v0.4/project_space_metadata/ — listDomainMetadatasV04: List project-space metadata (deprecated)
+- GET /a/{domain}/api/v0.4/project_space_metadata/{name}/ — getDomainMetadataV04: Get project-space metadata (deprecated)
 
 ## Report
 - GET /a/{domain}/api/simplereportconfiguration/v1/ — listReportConfigurations: List configurable reports
@@ -217,6 +281,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /a/{domain}/importer/excel/bulk_upload_api/ — bulkUploadCases: Bulk import case data from a spreadsheet
 - POST /a/{domain}/fixtures/fixapi/ — bulkUploadLookupTables: Bulk upload lookup table data
 - GET /a/{domain}/fixtures/fixapi/status/{download_id}/ — getLookupTableUploadStatus: Get lookup table upload status
+- POST /a/{domain}/settings/locations/import/bulk_location_upload_api/ — bulkUploadLocations: Bulk import locations from a spreadsheet
 
 ## Web user
 - GET /a/{domain}/api/web-user/v1/ — listWebUsers: List web users
@@ -238,3 +303,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v0.5/identity/ — getIdentityV05: Get the authenticated user
 - POST /a/{domain}/api/web-user/v1/{user_id}/activate/ — activateWebUser: Reactivate a web user
 - POST /a/{domain}/api/web-user/v1/{user_id}/deactivate/ — deactivateWebUser: Deactivate a web user
+- POST /a/{domain}/api/v0.5/web-user/{user_id}/activate/ — activateWebUserV05: Reactivate a web user
+- POST /a/{domain}/api/v0.5/web-user/{user_id}/deactivate/ — deactivateWebUserV05: Deactivate a web user
+- POST /a/{domain}/api/v0.4/sso/ — authenticateSsoSessionV04: Authenticate a user (single sign-on) (deprecated)
+- GET /a/{domain}/api/v0.4/web-user/ — listWebUsersV04: List web users (deprecated)
+- GET /a/{domain}/api/v0.4/web-user/{user_id}/ — getWebUserV04: Get a web user (deprecated)

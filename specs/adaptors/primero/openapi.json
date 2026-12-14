@@ -195,13 +195,41 @@
             "$ref": "#/components/parameters/total"
           },
           {
-            "name": "type",
+            "name": "types[]",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Activity types to return, e.g. `types[]=transfer`. Defaults to every type the user may see."
+          },
+          {
+            "name": "datetime[from]",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             },
-            "description": "Only entries of this type, e.g. `transfer`, `referral`."
+            "description": "Start of the period the activities were performed in (ISO 8601). Defaults to one week ago."
+          },
+          {
+            "name": "datetime[to]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "End of the period the activities were performed in (ISO 8601)."
+          },
+          {
+            "$ref": "#/components/parameters/order"
           }
         ],
         "responses": {
@@ -342,6 +370,26 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An agency with the id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An agency without the uniq_id and agency_code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -572,13 +620,56 @@
             }
           },
           {
-            "name": "timestamp",
+            "name": "from",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Date or `from..to` range to filter on."
+            "description": "Only entries logged at or after this ISO 8601 timestamp, e.g. `2020-03-02T09:06:50-06:00`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only entries logged at or before this ISO 8601 timestamp. Defaults to the end of today."
+          },
+          {
+            "name": "audit_log_actions",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "Only entries for these actions, as an indexed hash: `audit_log_actions[0]=login`."
+          },
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "Only entries about these record types, as an indexed hash: `record_type[0]=child`."
+          },
+          {
+            "$ref": "#/components/parameters/orderBy"
+          },
+          {
+            "$ref": "#/components/parameters/order"
           }
         ],
         "responses": {
@@ -714,6 +805,26 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A case with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The case parameters would create an invalid case.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1191,6 +1302,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The approval parameters would create an invalid approval.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3181,7 +3302,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or may not perform the given `record_action`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3192,6 +3313,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The case parameters would create an invalid case.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3418,6 +3549,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The passed in configuration data is not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3708,6 +3849,33 @@
           },
           {
             "$ref": "#/components/parameters/total"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only exports with this status; useful to poll for running jobs."
+          },
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only exports of this record type."
+          },
+          {
+            "name": "export_format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only exports of this format."
           }
         ],
         "responses": {
@@ -3983,6 +4151,15 @@
           },
           {
             "$ref": "#/components/parameters/scope"
+          },
+          {
+            "name": "family_number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only families with this family number."
           }
         ],
         "responses": {
@@ -4060,6 +4237,26 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A family with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The family parameters would create an invalid registry record.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4752,7 +4949,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or may not perform the given `record_action`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4763,6 +4960,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The family parameters would create an invalid family.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4849,6 +5056,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "flagged_by_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` for only the flags the current user raised."
           }
         ],
         "responses": {
@@ -4997,6 +5213,26 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "A form with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The form parameters would create an invalid case.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -5038,8 +5274,68 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Export type is not passed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "export_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "xlsx"
+              ]
+            },
+            "description": "Export format. Only `xlsx` is supported."
+          },
+          {
+            "name": "file_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name for the generated file. Generated when omitted."
+          },
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "`case`, `incident` or `tracing_request`. Defaults to `case`."
+          },
+          {
+            "name": "module_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only forms of this module. Defaults to `primeromodule-cp`."
+          },
+          {
+            "name": "visible",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`true` exports only visible forms and fields, `false` all of them. Defaults to true."
+          }
+        ]
       }
     },
     "/api/v2/forms/{id}": {
@@ -5143,6 +5439,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The form parameters would create an invalid case.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5585,7 +5891,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or may not perform the given `record_action`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5596,6 +5902,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The record data is invalid, or `record_action` was given and `data` carries none of the fields of that action.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6552,6 +6868,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "The submitted record data is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -6624,6 +6950,12 @@
               "type": "string"
             },
             "description": "Unique id of the intake configuration."
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per"
           }
         ],
         "responses": {
@@ -6856,6 +7188,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A locations with the location code already exists in the database.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7231,6 +7573,26 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "A lookup with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The lookup parameters would create an invalid case.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -7336,6 +7698,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The parameters would create an invalid lookup.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7543,6 +7915,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A managed report with the provided id doesn't exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7803,6 +8185,15 @@
           },
           {
             "$ref": "#/components/parameters/scope"
+          },
+          {
+            "name": "registry_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only registry records of this type."
           }
         ],
         "responses": {
@@ -7880,6 +8271,26 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A registry record with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The registry parameters would create an invalid registry record.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7987,7 +8398,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or may not perform the given `record_action`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7998,6 +8409,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The registry parameters would create an invalid registry record.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8517,6 +8938,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "A report without name in english in the params.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -8783,6 +9214,26 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "A role with the uniq_id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A role without permissions in the params.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -9042,6 +9493,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A saved search with the provided id already exists in the database.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9688,7 +10149,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or may not perform the given `record_action`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9699,6 +10160,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The record data is invalid, or `record_action` was given and `data` carries none of the fields of that action.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10537,6 +11008,43 @@
           },
           {
             "$ref": "#/components/parameters/total"
+          },
+          {
+            "name": "managed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` for only the user groups the current user may manage."
+          },
+          {
+            "name": "disabled",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "Only user groups whose `disabled` flag is one of these values, as an indexed hash: `disabled[0]=false`."
+          },
+          {
+            "name": "agency_unique_ids",
+            "in": "query",
+            "required": false,
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "Only user groups associated with these agencies, as an indexed hash: `agency_unique_ids[0]=agency-a`."
           }
         ],
         "responses": {
@@ -10614,6 +11122,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A user_group with the uniq_id already exists in the database.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10809,28 +11327,179 @@
             "$ref": "#/components/parameters/query"
           },
           {
-            "name": "agency_id",
+            "name": "agency[]",
             "in": "query",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "integer"
-            }
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Only users of these agencies (agency ids), e.g. `agency[]=1`."
           },
           {
-            "name": "disabled",
+            "name": "location[]",
             "in": "query",
             "required": false,
+            "style": "form",
+            "explode": true,
             "schema": {
-              "type": "boolean"
-            }
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Only users whose reporting location is one of these location codes."
           },
           {
-            "name": "role_id",
+            "name": "role_id[]",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Only users with one of these roles."
+          },
+          {
+            "name": "disabled[]",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "description": "Only users whose `disabled` flag is one of these values, e.g. `disabled[]=false`."
+          },
+          {
+            "name": "user_group_ids[]",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Only users in one of these user groups (unique ids)."
+          },
+          {
+            "name": "services",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Only users who provide this service."
+          },
+          {
+            "name": "user_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only the user with this user name."
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only the user with this id."
+          },
+          {
+            "name": "last_access[from]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users whose last access is at or after this timestamp."
+          },
+          {
+            "name": "last_access[to]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users whose last access is at or before this timestamp."
+          },
+          {
+            "name": "last_case_viewed[from]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users who last viewed a case at or after this timestamp."
+          },
+          {
+            "name": "last_case_viewed[to]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users who last viewed a case at or before this timestamp."
+          },
+          {
+            "name": "last_case_updated[from]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users who last updated a case at or after this timestamp."
+          },
+          {
+            "name": "last_case_updated[to]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users who last updated a case at or before this timestamp."
+          },
+          {
+            "name": "extended",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` for the extended set of user properties. Defaults to false."
+          },
+          {
+            "name": "activity_stats",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` to include the last-access and last-case activity dates."
+          },
+          {
+            "$ref": "#/components/parameters/orderBy"
+          },
+          {
+            "$ref": "#/components/parameters/order"
           }
         ],
         "responses": {
@@ -10897,7 +11566,7 @@
             "description": "Created. Returned when the request supplied its own id."
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or `data.role_unique_id` names a role the user may not assign.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10908,6 +11577,26 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A user with the provided id already exists in the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The parameters would create an invalid user.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11097,6 +11786,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Token is invalid, expired, or the passwords are mismatched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -11165,6 +11864,24 @@
               "type": "string"
             },
             "description": "Only users whose agency provides this service."
+          },
+          {
+            "name": "agency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users of this agency."
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users whose reporting location is this location code."
           }
         ],
         "responses": {
@@ -11327,6 +12044,24 @@
               "type": "string"
             },
             "description": "Only users whose agency provides this service."
+          },
+          {
+            "name": "agency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users of this agency."
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only users whose reporting location is this location code."
           }
         ],
         "responses": {
@@ -11430,6 +12165,24 @@
               "type": "integer"
             },
             "description": "Id of the user."
+          },
+          {
+            "name": "extended",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` for the extended set of user properties. Defaults to false."
+          },
+          {
+            "name": "activity_stats",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `true` to include the last-access and last-case activity dates."
           }
         ],
         "responses": {
@@ -11504,7 +12257,7 @@
             }
           },
           "403": {
-            "description": "The user is not authorised for this action.",
+            "description": "The user is not authorised for this action, or `data.role_unique_id` names a role the user may not assign.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11515,6 +12268,16 @@
           },
           "404": {
             "description": "No such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Parameters would create an invalid user.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11611,6 +12374,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PasswordResetMessageList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User isn't logged in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -11922,6 +12695,16 @@
               }
             }
           },
+          "401": {
+            "description": "User isn't logged to view this alerts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The user is not authorised for this action.",
             "content": {
@@ -11963,7 +12746,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "notification_url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only the subscription with this notification URL. Without it, the enabled subscriptions of the current user are returned."
+          }
+        ]
       },
       "post": {
         "operationId": "createWebpushSubscription",
@@ -11994,6 +12788,16 @@
           },
           "403": {
             "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Whe subscription does not exist for the current user and `notification_url`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12035,6 +12839,16 @@
           },
           "403": {
             "description": "The user is not authorised for this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "When one of the parameters is not present.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15614,6 +16428,10 @@
           "data": {
             "type": "object",
             "additionalProperties": true
+          },
+          "record_action": {
+            "type": "string",
+            "description": "Name of the record action the update is made under, e.g. `close`, `reopen`, `enable_disable_record`, `incident_details_from_case` or `services_section_from_case`. The caller must hold that permission (403 otherwise). A caller who may not otherwise update the record can then write only the fields of that action, and the request answers 422 when `data` carries none of them."
           }
         },
         "required": [
@@ -16051,7 +16869,17 @@
         "properties": {
           "data": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "properties": {
+              "apply_now": {
+                "type": "boolean",
+                "description": "On update: `true` applies this configuration to the system."
+              },
+              "promote": {
+                "type": "boolean",
+                "description": "On update: `true` starts the job that promotes this configuration to an external Primero instance."
+              }
+            }
           }
         },
         "required": [
