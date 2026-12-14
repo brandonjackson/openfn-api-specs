@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openboxes` — do not edit by hand -->
 
-base: https://{host}/{contextPath}, https://demo.openboxes.com/openboxes | auth: apiKey (cookie JSESSIONID) | 295 operations in 55 resources
+base: https://{host}/{contextPath}, https://demo.openboxes.com/openboxes | auth: apiKey (cookie JSESSIONID) | 310 operations in 57 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -17,6 +17,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/getRequestTypes — getRequestTypes: Supported requisition request types
 - GET /api/getSupportLinks — getSupportLinks: Configured support links
 - GET /api/getResettingInstanceCommand — getResettingInstanceCommand: Command used to reset a demo instance
+
+## BulkData
+- POST /api/bulkData/import — importBulkData: Import bulk data from a file or string
+- POST /api/bulkData/export/template — exportBulkDataTemplate: Download a blank bulk data template
 
 ## CatalogOptions
 - GET /api/catalogOptions — catalogOptions: Catalog Options (selectOptionsApi.catalogOptions)
@@ -104,6 +108,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PATCH /api/facilities/{facility}/cycle-counts/items/batch — updateCycleCountItemBatchFacilitiesCycleCountsItemsBatch2: Update Cycle Count Item Batch (cycleCountApi.updateCycleCountItemBatch)
 - POST /api/facilities/{facility}/cycle-counts/{cycleCountId}/refresh — refreshCycleCountFacilitiesCycleCountsRefresh: Refresh Cycle Count (cycleCountApi.refreshCycleCount)
 - POST /api/facilities/{facility}/inventory/record-stock/save — saveRecordStockFacilitiesInventoryRecordStockSave: Save Record Stock (recordStockApi.saveRecordStock)
+- GET /api/facilities/{facilityId}/inventory-levels/preferred-bin-locations — getPreferredBinLocations: Preferred bin location of each given product at a facility
 
 ## Fulfillments
 - POST /api/fulfillments — saveFulfillments: Save (fulfillmentApi.save)
@@ -262,6 +267,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/products/import — importCsvProductsImport: Import Csv (productApi.importCsv)
 - GET /api/products/availableItems — availableItemsProducts: Available Items (productApi.availableItems)
 - GET /api/products/inventoryItems/lotNumbersWithExpirationDate — getLotNumbersWithExpirationDateProductsInventoryItemsLotNumbersWithExpirationDate: Get Lot Numbers With Expiration Date (productApi.getLotNumbersWithExpirationDate)
+- POST /api/products/inventoryItems/getAvailabilityInAllDepots — getAvailabilityInAllDepots: Read the availability of product lots across all depots
 
 ## ProductsConfiguration
 - POST /api/productsConfiguration/importCategories — importCategoriesProductsConfiguration: Import Categories (productsConfigurationApi.importCategories)
@@ -284,6 +290,18 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## RatingTypeCodeOptions
 - GET /api/ratingTypeCodeOptions — ratingTypeCodeOptions: Rating Type Code Options (selectOptionsApi.ratingTypeCodeOptions)
+
+## Receipts
+- POST /api/receipts/v2/shipment/{shipmentId}/start — startReceipt: Start a receipt for a shipment
+- POST /api/receipts/v2/shipment/{shipmentId}/sync — syncReceiptLines: Reconcile the lines of a shipment's pending receipt
+- GET /api/receipts/v2/shipment/{shipmentId} — listShipmentReceipts: List the receipts of a shipment
+- GET /api/receipts/v2/shipment/{shipmentId}/summary — getShipmentReceivingSummary: Overview of a shipment's current state of receiving
+- POST /api/receipts/v2/{receiptId}/items/batch — updateReceiptItemsBatch: Create, update and delete receipt items in one batch
+- POST /api/receipts/v2/{receiptId}/complete — completeReceipt: Complete a pending receipt
+- POST /api/receipts/v2/receiptItems/{receiptItemId}/comments — createReceiptItemComment: Add a comment to a receipt item
+- PUT /api/receipts/v2/receiptItems/{receiptItemId}/comments — updateReceiptItemComment: Edit the comment of a receipt item
+- DELETE /api/receipts/v2/receiptItems/{receiptItemId}/comments — deleteReceiptItemComment: Delete the comment of a receipt item
+- POST /api/receipts/v2/{receiptId}/shipmentItems/{shipmentItemId}/receiptItems — editReceivingInfo: Edit the receiving info of a shipment item's receipt items
 
 ## Replenishments
 - GET /api/replenishments/statusOptions — statusOptionsReplenishments: Status Options (replenishmentApi.statusOptions)
@@ -410,3 +428,4 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## Users
 - GET /api/users — usersOptionsUsers: Users Options (selectOptionsApi.usersOptions)
+- GET /api/users/{userId}/roles — getUserRoles: List a user's global and location roles

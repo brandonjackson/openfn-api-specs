@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openelis` — do not edit by hand -->
 
-base: https://openelis.example.org/api/OpenELIS-Global, https://fhir.openelis.example.org:8443 | auth: http/basic | 1426 operations in 298 resources
+base: https://openelis.example.org/api/OpenELIS-Global, https://fhir.openelis.example.org:8443 | auth: http/basic | 1440 operations in 298 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -727,6 +727,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/compliance/standards — createStandard: Create standard
 - GET /rest/compliance/standards/active — getActiveStandards: Get active standards
 - GET /rest/compliance/standards/country-regions — getDistinctCountryRegions: Distinct list of countryRegion values currently in use across standards
+- GET /rest/compliance/standards/sample-types — getDistinctSampleTypes: Get distinct sample types
 - GET /rest/compliance/standards/search — searchStandards: Search standards
 - GET /rest/compliance/standards/suggested-tests — getSuggestedTests: Get suggested tests
 - GET /rest/compliance/standards/{id} — getComplianceStandardsById: Get standard
@@ -962,10 +963,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /fhir/optimizeStorage — triggerOptimizeStorage: Trigger optimize storage
 - GET /rest/fhir/Questionnaire/{resourceId} — getQuestionnaire: Get questionnaire
 - POST /rest/fhir/replay — replay: Replay
-- GET /rest/fhir/{resourceType} — queryFhirResources: Query FHIR resources by resource type with search parameters
-- GET /rest/fhir/{resourceType}/_search — searchFhirResourcesRaw: Execute a raw FHIR query using the FHIR search URL format
-- POST /rest/fhir/{resourceType}/_search — searchFhirResources: Execute a FHIR search using a POST request with a search parameter map
-- GET /rest/fhir/{resourceType}/{resourceId} — getFhirResource: Get a specific FHIR resource by ID
+- GET /rest/fhir/{resourceType} — queryFhirResources: Query FHIR resources by resource type with search parameters (deprecated)
+- GET /rest/fhir/{resourceType}/_search — searchFhirResourcesRaw: Execute a raw FHIR query using the FHIR search URL format (deprecated)
+- POST /rest/fhir/{resourceType}/_search — searchFhirResources: Execute a FHIR search using a POST request with a search parameter map (deprecated)
+- GET /rest/fhir/{resourceType}/{resourceId} — getFhirResource: Get a specific FHIR resource by ID (deprecated)
 
 ## fhir-store
 - POST /fhir — submitFhirBundle: Submit a transaction or batch Bundle
@@ -1107,6 +1108,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## labelPresets
 - GET /api/labelPresets — listPresets: List presets
 - POST /api/labelPresets — createPreset: Create preset
+- GET /api/labelPresets/code128Fit — code128Fit: Code128 fit
+- GET /api/labelPresets/containerCode128Fit — containerCode128Fit: Container code128 fit
 - GET /api/labelPresets/{id} — getPreset: Get preset
 - PUT /api/labelPresets/{id} — updatePreset: Update preset
 - PATCH /api/labelPresets/{id}/activate — activatePreset: Activate preset
@@ -1369,6 +1372,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/order/cancel — cancelOrder: Cancel order
 - GET /rest/order/dashboard — getOrderDashboard: Search/list orders
 - GET /rest/order/search — searchOrder: Search for an order by lab number (accession number)
+- PUT /rest/order/storage-skipped — updateStorageSkipped: Update storage skipped
 - GET /rest/order/{accessionNumber}/attachments — listAttachments: List attachments
 - POST /rest/order/{accessionNumber}/attachments — uploadAttachments: Uploads may carry the analysis / result component they document (Results pages); order-entry uploads send neither and stay order-level
 
@@ -1393,6 +1397,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/organization/search — searchOrganizations: Search organizations
 - GET /rest/organization/types — getOrganizationTypes: Get all organization types
 - GET /rest/organization/{id} — getOrganizationById: Get organization
+- GET /rest/organization/{id}/summary — getOrganizationSummary: Get organization summary
 
 ## organization-list
 - GET /rest/organization-list — getAllOrganizations: Get all organizations
@@ -1412,7 +1417,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/pathology/caseView/{pathologySampleId} — getPathologyCaseViewByPathologySampleId: Get filtered pathology entries
 - POST /rest/pathology/caseView/{pathologySampleId} — postPathologyCaseViewByPathologySampleId: Get filtered pathology entries
 - POST /rest/pathology/caseView/{pathologySampleId}/advance — advance: Advance
+- POST /rest/pathology/caseView/{pathologySampleId}/requests — raiseRequest: Raise request
+- POST /rest/pathology/caseView/{pathologySampleId}/requests/{requestId}/status — changeRequestStatus: Change request status
 - POST /rest/pathology/caseView/{pathologySampleId}/return — returnToPreviousStage: Return to previous stage
+- POST /rest/pathology/caseView/{pathologySampleId}/slides/coverslip-qc — recordCoverslipQc: Record coverslip qc
+- POST /rest/pathology/caseView/{pathologySampleId}/slides/stain-status — recordStainStatus: Record stain status
+- GET /rest/pathology/conclusionEntries — conclusionEntries: Conclusion entries
 - GET /rest/pathology/dashboard — getPathologyDashboard: Get filtered pathology entries
 - GET /rest/pathology/dashboard/count — getPathologyDashboardCount: Get filtered pathology entries
 - POST /rest/pathology/slide/{slideId}/deactivate — deactivateSlide: Deactivate slide
@@ -1623,6 +1633,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/result-runs/{id}/exceptions/match — matchException: Match exception
 - GET /rest/result-runs/{id}/exceptions/orders — exceptionOrders: Exception orders
 - GET /rest/result-runs/{id}/lot-options — lotOptions: Lot options
+- POST /rest/result-runs/{id}/qc-items — recordQcItem: Record qc item
+- GET /rest/result-runs/{id}/qc-items/outcomes — qcOutcomes: Qc outcomes
+- GET /rest/result-runs/{id}/qc-items/samples — duplicateCandidates: Duplicate candidates
 - GET /rest/result-runs/{id}/raw — raw: Raw
 - PUT /rest/result-runs/{id}/reagent-lot — setReagentLot: Set reagent lot
 - GET /rest/result-runs/{id}/rows — rows: Rows
@@ -1701,6 +1714,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/sample-types/{sampleTypeId}/terminology — getSampletypesBySampleTypeIdTerminology: Get terminology
 - PUT /rest/sample-types/{sampleTypeId}/terminology — putSampletypesBySampleTypeIdTerminology: Save terminology
 - PUT /rest/sample-types/{sampleTypeId}/tests/{testId} — addTestToSampleType: Link an existing test to this sample type (idempotent)
+- DELETE /rest/sample-types/{sampleTypeId}/tests/{testId} — removeTestFromSampleType: Remove test from sample type
 
 ## server-time
 - GET /rest/server-time — getServerTime: Get server time

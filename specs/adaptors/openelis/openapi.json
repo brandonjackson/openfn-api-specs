@@ -3,7 +3,7 @@
   "info": {
     "title": "OpenELIS Global REST API",
     "version": "3.4.0-SNAPSHOT",
-    "description": "OpenELIS Global 2 is an open-source laboratory information system (LIS/LIMS) for clinical and public-health labs. Its Java/Spring web application serves a JSON REST API under the `/rest/**` (and a few `/api/**`) paths of its servlet context `/api/OpenELIS-Global`, and it is deployed alongside a HAPI FHIR R4 store that holds the same lab work as FHIR resources (Patient, ServiceRequest, Specimen, Observation, DiagnosticReport, Task). The OpenFn `openelis` adaptor exposes only a generic http namespace (`http.get` / `http.post` / `http.request`) and builds every request as `{baseUrl}/api/OpenELIS-Global/rest/{path}` with HTTP Basic auth, so `http.get('fhir/ServiceRequest')` reaches the webapp FHIR passthrough at `/rest/fhir/ServiceRequest`.",
+    "description": "OpenELIS Global 2 is an open-source laboratory information system (LIS/LIMS) for clinical and public-health labs. Its Java/Spring web application serves a JSON REST API under the `/rest/**` (and a few `/api/**`) paths of its servlet context `/api/OpenELIS-Global`, and it is deployed alongside a HAPI FHIR R4 store that holds the same lab work as FHIR resources (Patient, ServiceRequest, Specimen, Observation, DiagnosticReport, Task). The OpenFn `openelis` adaptor exposes only a generic http namespace (`http.get` / `http.post` / `http.request`) and builds every request as `{baseUrl}/api/OpenELIS-Global/rest/{path}` with HTTP Basic auth, so `http.get('fhir/ServiceRequest')` reaches the webapp FHIR passthrough at `/rest/fhir/ServiceRequest` on releases that still have it (3.3.0 does; the develop branch has removed it, and those operations are marked deprecated here).",
     "x-openfn-adaptor": "openelis"
   },
   "servers": [
@@ -13,7 +13,7 @@
     },
     {
       "url": "https://fhir.openelis.example.org:8443",
-      "description": "Companion HAPI FHIR R4 store (the `external-fhir-api` service, `org.openelisglobal.fhirstore.uri`). Serves the `/fhir/**` paths below with full create/read/update/delete; the webapp proxies read-only queries of the same resources under `/rest/fhir/**`."
+      "description": "Companion HAPI FHIR R4 store (the `external-fhir-api` service, `org.openelisglobal.fhirstore.uri`). Serves the `/fhir/**` paths below with full create/read/update/delete; the webapp answers read and search requests for nine of those resource types itself at `/fhir/*` under its servlet context (the `/rest/fhir/**` passthrough of the 3.3.0 release is gone from develop)."
     }
   ],
   "security": [
@@ -1416,6 +1416,96 @@
         }
       }
     },
+    "/api/labelPresets/code128Fit": {
+      "get": {
+        "operationId": "code128Fit",
+        "summary": "Code128 fit",
+        "description": "Served by `org/openelisglobal/labelpreset/controller/rest/LabelPresetRestController.java` (`code128Fit`) in the OpenELIS Global webapp.",
+        "tags": [
+          "labelPresets"
+        ],
+        "parameters": [
+          {
+            "name": "widthMm",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "name": "perSample",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JSON serialization of the vendor `Code128Fit` object; its fields are not declared in the source and are not modelled here.",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/labelPresets/containerCode128Fit": {
+      "get": {
+        "operationId": "containerCode128Fit",
+        "summary": "Container code128 fit",
+        "description": "Served by `org/openelisglobal/labelpreset/controller/rest/LabelPresetRestController.java` (`containerCode128Fit`) in the OpenELIS Global webapp.",
+        "tags": [
+          "labelPresets"
+        ],
+        "parameters": [
+          {
+            "name": "widthMm",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "name": "heightMm",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JSON serialization of the vendor `Code128Fit` object; its fields are not declared in the source and are not modelled here.",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/labelPresets/{id}": {
       "get": {
         "operationId": "getPreset",
@@ -1893,7 +1983,7 @@
       "post": {
         "operationId": "submitFhirBundle",
         "summary": "Submit a transaction or batch Bundle",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -1928,7 +2018,7 @@
       "get": {
         "operationId": "getFhirCapabilityStatement",
         "summary": "Get the FHIR server CapabilityStatement",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -1978,7 +2068,7 @@
       "get": {
         "operationId": "searchFhirStoreResources",
         "summary": "Search resources of one type (searchset Bundle)",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`. Standard FHIR search parameters are passed as query parameters.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch. Standard FHIR search parameters are passed as query parameters.",
         "tags": [
           "fhir-store"
         ],
@@ -2036,7 +2126,7 @@
       "post": {
         "operationId": "createFhirStoreResource",
         "summary": "Create a resource of one type",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -2082,7 +2172,7 @@
       "get": {
         "operationId": "searchFhirStoreResourcesByGet",
         "summary": "Search resources of one type via the _search endpoint",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -2116,7 +2206,7 @@
       "post": {
         "operationId": "searchFhirStoreResourcesByPost",
         "summary": "Search resources of one type with search parameters in the body",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -2164,7 +2254,7 @@
       "get": {
         "operationId": "getFhirStoreResource",
         "summary": "Read one resource by logical id",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -2217,7 +2307,7 @@
       "put": {
         "operationId": "updateFhirStoreResource",
         "summary": "Update or create a resource at a known id",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -2280,7 +2370,7 @@
       "delete": {
         "operationId": "deleteFhirStoreResource",
         "summary": "Delete a resource by logical id",
-        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp itself proxies read-only queries of the same resources under `/rest/fhir/**`.",
+        "description": "Served by the companion HAPI FHIR R4 store (`servers[1]`, the `org.openelisglobal.fhirstore.uri` server that OpenELIS Global reads and writes through). The OpenELIS webapp also answers read and search requests on these paths itself, through its own HAPI facade mounted at `/fhir/*` in the servlet context (`servers[0]`), for Patient, Observation, ServiceRequest, Specimen, DiagnosticReport, Organization, Location, Practitioner and Device; the older `/rest/fhir/**` passthrough is gone from the develop branch.",
         "tags": [
           "fhir-store"
         ],
@@ -16811,6 +16901,49 @@
               "default": 100
             },
             "required": true
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "countryRegion",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sampleType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
           }
         ],
         "responses": {
@@ -16893,6 +17026,34 @@
         "operationId": "getDistinctCountryRegions",
         "summary": "Distinct list of countryRegion values currently in use across standards",
         "description": "Served by `org/openelisglobal/compliance/controller/rest/ComplianceStandardRestController.java` (`getDistinctCountryRegions`) in the OpenELIS Global webapp.",
+        "tags": [
+          "compliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/compliance/standards/sample-types": {
+      "get": {
+        "operationId": "getDistinctSampleTypes",
+        "summary": "Get distinct sample types",
+        "description": "Served by `org/openelisglobal/compliance/controller/rest/ComplianceStandardRestController.java` (`getDistinctSampleTypes`) in the OpenELIS Global webapp.",
         "tags": [
           "compliance"
         ],
@@ -24321,7 +24482,7 @@
       "get": {
         "operationId": "queryFhirResources",
         "summary": "Query FHIR resources by resource type with search parameters",
-        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged.",
+        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged. Deprecated here because the develop branch no longer declares it: `FhirQueryRestController` now maps only `/rest/fhir/Questionnaire/{resourceId}`, and FHIR reads go through the webapp's own HAPI facade at `/fhir/{resourceType}`. The 3.3.0 release still serves it.",
         "tags": [
           "fhir"
         ],
@@ -24364,14 +24525,15 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/rest/fhir/{resourceType}/_search": {
       "get": {
         "operationId": "searchFhirResourcesRaw",
         "summary": "Execute a raw FHIR query using the FHIR search URL format",
-        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged.",
+        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged. Deprecated here because the develop branch no longer declares it: `FhirQueryRestController` now maps only `/rest/fhir/Questionnaire/{resourceId}`, and FHIR reads go through the webapp's own HAPI facade at `/fhir/{resourceType}`. The 3.3.0 release still serves it.",
         "tags": [
           "fhir"
         ],
@@ -24406,12 +24568,13 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "deprecated": true
       },
       "post": {
         "operationId": "searchFhirResources",
         "summary": "Execute a FHIR search using a POST request with a search parameter map",
-        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged.",
+        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged. Deprecated here because the develop branch no longer declares it: `FhirQueryRestController` now maps only `/rest/fhir/Questionnaire/{resourceId}`, and FHIR reads go through the webapp's own HAPI facade at `/fhir/{resourceType}`. The 3.3.0 release still serves it.",
         "tags": [
           "fhir"
         ],
@@ -24466,14 +24629,15 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/rest/fhir/{resourceType}/{resourceId}": {
       "get": {
         "operationId": "getFhirResource",
         "summary": "Get a specific FHIR resource by ID",
-        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged.",
+        "description": "Read-only FHIR passthrough exposed by the OpenELIS Global webapp (`FhirQueryRestController`): the request is forwarded to the configured FHIR store and its response returned unchanged. Deprecated here because the develop branch no longer declares it: `FhirQueryRestController` now maps only `/rest/fhir/Questionnaire/{resourceId}`, and FHIR reads go through the webapp's own HAPI facade at `/fhir/{resourceType}`. The 3.3.0 release still serves it.",
         "tags": [
           "fhir"
         ],
@@ -24509,7 +24673,8 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/rest/freezer-monitoring/devices": {
@@ -37868,6 +38033,52 @@
         }
       }
     },
+    "/rest/order/storage-skipped": {
+      "put": {
+        "operationId": "updateStorageSkipped",
+        "summary": "Update storage skipped",
+        "description": "Served by `org/openelisglobal/sample/controller/rest/OrderSearchRestController.java` (`updateStorageSkipped`) in the OpenELIS Global webapp.",
+        "tags": [
+          "order"
+        ],
+        "parameters": [
+          {
+            "name": "labNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "name": "storageSkipped",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/rest/order/{accessionNumber}/attachments": {
       "get": {
         "operationId": "listAttachments",
@@ -38111,6 +38322,44 @@
                   "type": "object",
                   "description": "JSON serialization of the vendor `Organization` object; its fields are not declared in the source and are not modelled here.",
                   "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/organization/{id}/summary": {
+      "get": {
+        "operationId": "getOrganizationSummary",
+        "summary": "Get organization summary",
+        "description": "Served by `org/openelisglobal/organization/controller/rest/OrganizationRestController.java` (`getOrganizationSummary`) in the OpenELIS Global webapp.",
+        "tags": [
+          "organization"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
                 }
               }
             }
@@ -38488,6 +38737,114 @@
         }
       }
     },
+    "/rest/pathology/caseView/{pathologySampleId}/requests": {
+      "post": {
+        "operationId": "raiseRequest",
+        "summary": "Raise request",
+        "description": "Served by `org/openelisglobal/program/controller/pathology/PathologyRequestRestController.java` (`raiseRequest`) in the OpenELIS Global webapp.",
+        "tags": [
+          "pathology"
+        ],
+        "parameters": [
+          {
+            "name": "pathologySampleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON serialization of the vendor `RaiseRequest` object; its fields are not declared in the source and are not modelled here.",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/pathology/caseView/{pathologySampleId}/requests/{requestId}/status": {
+      "post": {
+        "operationId": "changeRequestStatus",
+        "summary": "Change request status",
+        "description": "Served by `org/openelisglobal/program/controller/pathology/PathologyRequestRestController.java` (`changeRequestStatus`) in the OpenELIS Global webapp.",
+        "tags": [
+          "pathology"
+        ],
+        "parameters": [
+          {
+            "name": "pathologySampleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON serialization of the vendor `StatusChangeRequest` object; its fields are not declared in the source and are not modelled here.",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/rest/pathology/caseView/{pathologySampleId}/return": {
       "post": {
         "operationId": "returnToPreviousStage",
@@ -38528,6 +38885,142 @@
                   "additionalProperties": {
                     "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/pathology/caseView/{pathologySampleId}/slides/coverslip-qc": {
+      "post": {
+        "operationId": "recordCoverslipQc",
+        "summary": "Record coverslip qc",
+        "description": "Served by `org/openelisglobal/program/controller/pathology/PathologySlideWorkRestController.java` (`recordCoverslipQc`) in the OpenELIS Global webapp.",
+        "tags": [
+          "pathology"
+        ],
+        "parameters": [
+          {
+            "name": "pathologySampleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON serialization of the vendor `CoverslipQcRequest` object; its fields are not declared in the source and are not modelled here.",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/pathology/caseView/{pathologySampleId}/slides/stain-status": {
+      "post": {
+        "operationId": "recordStainStatus",
+        "summary": "Record stain status",
+        "description": "Served by `org/openelisglobal/program/controller/pathology/PathologySlideWorkRestController.java` (`recordStainStatus`) in the OpenELIS Global webapp.",
+        "tags": [
+          "pathology"
+        ],
+        "parameters": [
+          {
+            "name": "pathologySampleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON serialization of the vendor `StainStatusRequest` object; its fields are not declared in the source and are not modelled here.",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/pathology/conclusionEntries": {
+      "get": {
+        "operationId": "conclusionEntries",
+        "summary": "Conclusion entries",
+        "description": "Served by `org/openelisglobal/program/controller/pathology/PathologyDictionaryRestController.java` (`conclusionEntries`) in the OpenELIS Global webapp.",
+        "tags": [
+          "pathology"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JSON serialization of the vendor `ConclusionEntries` object; its fields are not declared in the source and are not modelled here.",
+                  "additionalProperties": true
                 }
               }
             }
@@ -44886,6 +45379,149 @@
         }
       }
     },
+    "/rest/result-runs/{id}/qc-items": {
+      "post": {
+        "operationId": "recordQcItem",
+        "summary": "Record qc item",
+        "description": "Served by `org/openelisglobal/resultrun/controller/rest/ResultRunRestController.java` (`recordQcItem`) in the OpenELIS Global webapp.",
+        "tags": [
+          "result-runs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "JSON serialization of the vendor `RunQcItemForm` object; its fields are not declared in the source and are not modelled here.",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Response shape is not declared in the vendor source (the controller returns an untyped or dynamic body); any JSON is possible."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/result-runs/{id}/qc-items/outcomes": {
+      "get": {
+        "operationId": "qcOutcomes",
+        "summary": "Qc outcomes",
+        "description": "Served by `org/openelisglobal/resultrun/controller/rest/ResultRunRestController.java` (`qcOutcomes`) in the OpenELIS Global webapp.",
+        "tags": [
+          "result-runs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "JSON serialization of the vendor `IdValuePair` object; its fields are not declared in the source and are not modelled here.",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rest/result-runs/{id}/qc-items/samples": {
+      "get": {
+        "operationId": "duplicateCandidates",
+        "summary": "Duplicate candidates",
+        "description": "Served by `org/openelisglobal/resultrun/controller/rest/ResultRunRestController.java` (`duplicateCandidates`) in the OpenELIS Global webapp.",
+        "tags": [
+          "result-runs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "JSON serialization of the vendor `IdValuePair` object; its fields are not declared in the source and are not modelled here.",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/rest/result-runs/{id}/raw": {
       "get": {
         "operationId": "raw",
@@ -46957,6 +47593,49 @@
                 "schema": {
                   "type": "object",
                   "description": "JSON serialization of the vendor `ApiResponse<Void` object; its fields are not declared in the source and are not modelled here.",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeTestFromSampleType",
+        "summary": "Remove test from sample type",
+        "description": "Served by `org/openelisglobal/common/management/controller/rest/SampleTypeManagementRestController.java` (`removeTestFromSampleType`) in the OpenELIS Global webapp.",
+        "tags": [
+          "sample-types"
+        ],
+        "parameters": [
+          {
+            "name": "sampleTypeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "testId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "JSON serialization of the vendor `ApiResponse<Void>` object; its fields are not declared in the source and are not modelled here.",
                   "additionalProperties": true
                 }
               }

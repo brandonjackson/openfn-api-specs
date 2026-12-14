@@ -3,7 +3,7 @@
   "info": {
     "title": "RapidPro / TextIt REST API v2",
     "version": "2.0",
-    "description": "RapidPro / TextIt REST API v2: 31 endpoints under /api/v2/ with a .json suffix, token auth (`Authorization: Token <key>`), cursor-paginated DRF envelopes ({ next, previous, results }), and create-or-update by POST with a ?uuid= (or ?key=/?urn=) lookup. Authored from RapidPro's own route table and the endpoint docs rendered from its view docstrings (nyaruka/rapidpro temba/api/v2). The OpenFn rapidpro adaptor's named functions POST to contacts, flow_starts and broadcasts; the rest of the API is reachable from a workflow over HTTP with the same host and token.",
+    "description": "RapidPro / TextIt REST API v2: 30 endpoints under /api/v2/ with a .json suffix, token auth (`Authorization: Token <key>`), cursor-paginated DRF envelopes ({ next, previous, results }), and create-or-update by POST with a ?uuid= (or ?key=/?urn=) lookup. Authored from RapidPro's own route table and the endpoint docs rendered from its view docstrings (nyaruka/rapidpro temba/api/v2). The OpenFn rapidpro adaptor's named functions POST to contacts, flow_starts and broadcasts; the rest of the API is reachable from a workflow over HTTP with the same host and token. POST bodies must be JSON (`Content-Type: application/json`; anything else is answered 415), except media uploads, which are multipart forms.",
     "x-openfn-adaptor": "rapidpro"
   },
   "servers": [
@@ -267,7 +267,9 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true,
+            "description": "The URNs the broadcast was sent to; null in anonymous workspaces."
           },
           "contacts": {
             "type": "array",
@@ -337,7 +339,8 @@
               "started": {
                 "type": "integer"
               }
-            }
+            },
+            "description": "How far the send has got; total is -1 until the contacts have been counted."
           },
           "id": {
             "type": "integer",
@@ -368,9 +371,6 @@
       },
       "BroadcastWrite": {
         "type": "object",
-        "required": [
-          "text"
-        ],
         "properties": {
           "urns": {
             "type": "array",
@@ -390,7 +390,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "maxItems": 100
           },
           "text": {
             "description": "Message text: either a plain string (used as-is in the org's default language) or a language-code -> string dict of translations.",
@@ -407,7 +408,7 @@
             ]
           },
           "attachments": {
-            "description": "Attachment URLs: either a plain array of strings (the org's default language) or a language-code -> array-of-strings dict of translations.",
+            "description": "Media object UUIDs from the media endpoint: either a plain array of strings (the org's default language) or a language-code -> array-of-strings dict of translations.",
             "anyOf": [
               {
                 "type": "array",
@@ -427,20 +428,32 @@
             ]
           },
           "quick_replies": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
+            "description": "Quick replies: either a plain array (the org's default language) or a language-code -> array dict of translations.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              {
                 "type": "object",
-                "additionalProperties": true
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
               }
-            },
-            "description": "Quick reply option sets per language code."
+            ]
           },
           "base_language": {
             "type": "string"
           }
-        }
+        },
+        "description": "Request body for sending a broadcast. Needs text or attachments, and at least one of urns, contacts or groups."
       },
       "BulkActionFailures": {
         "type": "object",
@@ -450,7 +463,7 @@
             "items": {}
           }
         },
-        "description": "Ids/UUIDs that could not be updated because they no longer exist."
+        "description": "The UUIDs (or ids), as they were requested, of objects that could not be updated because they no longer exist."
       },
       "Campaign": {
         "type": "object",
@@ -803,10 +816,44 @@
           },
           "urns": {
             "type": "array",
+            "description": "Associated URNs, e.g. 'tel:+12065551212'. With ?expand_urns=true each is an object instead.",
             "items": {
-              "type": "string"
-            },
-            "description": "Associated URNs, e.g. 'tel:+12065551212'."
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "nullable": true,
+                      "description": "The URN's channel; type not documented."
+                    },
+                    "scheme": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "display": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's email address (masked in anonymous workspaces)."
+          },
+          "email_verified_on": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the email address was verified as belonging to this contact."
           },
           "groups": {
             "type": "array",
@@ -842,7 +889,13 @@
             "nullable": true
           },
           "ref": {
-            "type": "string"
+            "type": "string",
+            "description": "Anonymous-workspace reference for the contact; only present in anonymous workspaces."
+          },
+          "anon_display": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Same value as ref; only present in anonymous workspaces."
           },
           "notes": {
             "type": "array",
@@ -933,11 +986,18 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Full name."
+            "description": "Full name.",
+            "nullable": true,
+            "maxLength": 64
           },
           "language": {
             "type": "string",
-            "description": "3-letter ISO 639-3 code."
+            "description": "3-letter ISO 639-3 code.",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "description": "A note to set on the contact; only applied when updating an existing contact."
           },
           "urns": {
             "type": "array",
@@ -1047,13 +1107,14 @@
               }
             }
           },
-          "agent_access": {
+          "operator_access": {
             "type": "string",
             "enum": [
               "none",
               "view",
               "edit"
-            ]
+            ],
+            "description": "What users with the operator role can do with this field's values (named agent_access until 2026-12)."
           },
           "label": {
             "type": "string",
@@ -1254,6 +1315,18 @@
               "interrupted"
             ]
           },
+          "progress": {
+            "type": "object",
+            "description": "How far the start has got; total is -1 until the contacts have been counted.",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "started": {
+                "type": "integer"
+              }
+            }
+          },
           "params": {
             "type": "object",
             "additionalProperties": true,
@@ -1266,6 +1339,26 @@
           "modified_on": {
             "type": "string",
             "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "deprecated": true
+          },
+          "extra": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "deprecated": true,
+            "description": "Same value as params."
+          },
+          "restart_participants": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "exclude_active": {
+            "type": "boolean",
+            "nullable": true,
+            "deprecated": true
           }
         }
       },
@@ -1335,6 +1428,12 @@
             "type": "object",
             "additionalProperties": true,
             "description": "Extra parameters accessible via @trigger.params; up to 10K characters JSON-encoded."
+          },
+          "extra": {
+            "type": "object",
+            "additionalProperties": true,
+            "deprecated": true,
+            "description": "Older name for params; used when params is absent."
           }
         }
       },
@@ -1570,6 +1669,31 @@
               "failed"
             ]
           },
+          "segments": {
+            "type": "array",
+            "description": "The identifiers the channel's provider gave an outgoing message, each with the status last reported for it. Empty for incoming messages.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "external_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "handled",
+                    "wired",
+                    "sent",
+                    "delivered",
+                    "read",
+                    "errored",
+                    "failed"
+                  ]
+                }
+              }
+            }
+          },
           "archived": {
             "type": "boolean",
             "deprecated": true
@@ -1643,11 +1767,19 @@
         "properties": {
           "messages": {
             "type": "array",
-            "items": {
-              "type": "integer"
-            },
             "maxItems": 100,
-            "description": "Message ids."
+            "description": "Message UUIDs. Integer message ids are still accepted but deprecated.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "deprecated": true
+                }
+              ]
+            }
           },
           "action": {
             "type": "string",
@@ -1714,6 +1846,16 @@
             "items": {
               "type": "object",
               "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "form",
+                    "url",
+                    "location"
+                  ],
+                  "default": "text"
+                },
                 "text": {
                   "type": "string"
                 },
@@ -2194,7 +2336,7 @@
             "enum": [
               "administrator",
               "editor",
-              "agent"
+              "operator"
             ]
           },
           "team": {
@@ -2306,6 +2448,18 @@
             "deprecated": true
           }
         }
+      },
+      "ApiRoot": {
+        "type": "object",
+        "description": "Map of endpoint name (archives, broadcasts, contacts, ...) to the absolute URL of that endpoint, without the .json suffix.",
+        "additionalProperties": {
+          "type": "string",
+          "format": "uri"
+        },
+        "example": {
+          "contacts": "https://app.rapidpro.io/api/v2/contacts",
+          "flows": "https://app.rapidpro.io/api/v2/flows"
+        }
       }
     },
     "securitySchemes": {
@@ -2318,6 +2472,29 @@
     }
   },
   "paths": {
+    "/api/v2/.json": {
+      "get": {
+        "operationId": "getApiRoot",
+        "summary": "List the API's endpoints",
+        "description": "The API root: a map of endpoint name to its URL. Needs no token. Without the .json suffix the same URL renders the HTML documentation.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Endpoint name to URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRoot"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "root"
+        ]
+      }
+    },
     "/api/v2/archives.json": {
       "get": {
         "operationId": "listArchives",
@@ -2562,11 +2739,21 @@
         "summary": "List broadcasts",
         "parameters": [
           {
-            "name": "id",
+            "name": "uuid",
             "in": "query",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by broadcast UUID."
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "deprecated": true,
+            "description": "Filter by broadcast id (deprecated, use uuid)."
           },
           {
             "name": "before",
@@ -3056,6 +3243,17 @@
               "type": "boolean"
             },
             "description": "Return URNs as objects with channel/scheme/path/display."
+          },
+          {
+            "name": "urn_order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "priority"
+              ]
+            },
+            "description": "With expand_urns, `priority` returns each contact's URNs in priority order."
           }
         ],
         "responses": {
@@ -3952,6 +4150,15 @@
             "description": "Filter by message UUID."
           },
           {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter by message id (deprecated, use uuid).",
+            "deprecated": true
+          },
+          {
             "name": "contact",
             "in": "query",
             "schema": {
@@ -3989,7 +4196,8 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Filter by broadcast id."
+            "description": "Filter by broadcast id.",
+            "deprecated": true
           },
           {
             "name": "before",
@@ -4288,7 +4496,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Filter by contact UUID."
+            "description": "Filter by contact UUID (deprecated). Cannot be combined with flow.",
+            "deprecated": true
           },
           {
             "name": "responded",
@@ -4299,7 +4508,7 @@
             "description": "Only runs where the contact responded."
           },
           {
-            "name": "include_paths",
+            "name": "paths",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -4407,24 +4616,6 @@
               "type": "string"
             },
             "description": "Filter by contact UUID."
-          },
-          {
-            "name": "before",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "description": "Only return objects with modified_on before this time."
-          },
-          {
-            "name": "after",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "description": "Only return objects with modified_on after this time."
           }
         ],
         "responses": {
@@ -4563,10 +4754,10 @@
               "enum": [
                 "administrator",
                 "editor",
-                "agent"
+                "operator"
               ]
             },
-            "description": "Filter by role."
+            "description": "Filter by role; repeatable. An unknown role is answered 400."
           }
         ],
         "responses": {

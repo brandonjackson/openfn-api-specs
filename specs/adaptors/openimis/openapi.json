@@ -24,6 +24,10 @@
   ],
   "tags": [
     {
+      "name": "root",
+      "description": "The API root listing."
+    },
+    {
       "name": "login",
       "description": "Authentication."
     },
@@ -118,6 +122,29 @@
     }
   ],
   "paths": {
+    "/": {
+      "get": {
+        "operationId": "getApiRoot",
+        "summary": "List the API's endpoints",
+        "description": "The Django REST framework router root: a map of each registered route (login, the FHIR resource types, CodeSystem/* and ValueSet/*) to its URL. Which entries appear depends on the openIMIS modules installed. Answered without a token.",
+        "tags": [
+          "root"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Route name to URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRoot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/login/": {
       "post": {
         "operationId": "login",
@@ -5307,7 +5334,7 @@
       "get": {
         "operationId": "searchSubscription",
         "summary": "Search Subscription resources",
-        "description": "Search a webhook subscription for openIMIS FHIR resource changes and return the matches as a FHIR searchset Bundle.",
+        "description": "Search a webhook subscription for openIMIS FHIR resource changes and return the matches as a FHIR searchset Bundle. A user sees only the subscriptions they created unless they hold the right to read all of them (158005); update and delete are owner-only.",
         "tags": [
           "Subscription"
         ],
@@ -5367,7 +5394,7 @@
       "post": {
         "operationId": "createSubscription",
         "summary": "Create a Subscription",
-        "description": "Create a webhook subscription for openIMIS FHIR resource changes from a FHIR Subscription resource.",
+        "description": "Create a webhook subscription for openIMIS FHIR resource changes from a FHIR Subscription resource. Needs the read right of the subscribed resource. `channel.endpoint` is validated against the deployment's endpoint policy and rejected when not allowed.",
         "tags": [
           "Subscription"
         ],
@@ -5544,7 +5571,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Not served: SubscriptionViewSet limits its methods to GET, POST, PUT and DELETE (http_method_names), and the instance route's Allow header is GET, PUT, DELETE, so a PATCH is answered 405. Kept, marked deprecated, for callers of the earlier copy; use updateSubscription."
       },
       "delete": {
         "operationId": "deleteSubscription",
@@ -10288,6 +10317,18 @@
         "required": [
           "resourceType"
         ]
+      },
+      "ApiRoot": {
+        "type": "object",
+        "description": "Map of route name (e.g. `Patient`, `CodeSystem/diagnosis`) to the absolute URL of that collection.",
+        "additionalProperties": {
+          "type": "string",
+          "format": "uri"
+        },
+        "example": {
+          "login": "https://demo.openimis.org/api/api_fhir_r4/login/",
+          "Patient": "https://demo.openimis.org/api/api_fhir_r4/Patient/"
+        }
       }
     }
   }
