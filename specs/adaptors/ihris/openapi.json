@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "iHRIS API",
-    "version": "5.1.5",
+    "version": "5.1.6",
     "description": "iHRIS is an open-source health workforce information system (a Digital Public Good). An iHRIS v5 server is an Express application (`ihris-backend`) in front of a HAPI FHIR R4 store: FHIR resources are read and written through `/fhir`, with iHRIS applying the signed-in user's permissions, while the site configuration, Elasticsearch/SQL reporting, mHero messaging, translation and app-management routes sit alongside it. Authentication is a session: POST `/auth/login` and replay the returned cookie. The OpenFn `ihris` adaptor does exactly that, then calls `/fhir/...` (its `fhir` namespace, re-exported from language-fhir-4) or any path at all (its `http` namespace). Kibana is reverse-proxied under `/dashboards/**` and uploaded files are served from `/tmp/**` and `/ihrisapp/**`; those pass-through trees are not enumerated here.",
     "x-openfn-adaptor": "ihris",
     "license": {
@@ -12625,6 +12625,117 @@
         "type": "object",
         "description": "An iHRIS configuration payload assembled from FHIR Basic/Questionnaire resources for the requested page, report or parameter set. Site-specific, so not narrowed here.",
         "additionalProperties": true
+      },
+      "ReportIndex": {
+        "type": "object",
+        "description": "A report the caller may open: the Elasticsearch index (or SQL table) that holds it, its label, and the id of the iHRISRelationship Basic resource that defines it.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Index name (/es) or table name (/fhir2sql)."
+          },
+          "display": {
+            "type": "string",
+            "description": "Report label."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the report definition (a FHIR Basic resource)."
+          }
+        }
+      },
+      "ReportField": {
+        "type": "object",
+        "description": "One displayable field of a report.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Field name in the index, or column name in the SQL table."
+          },
+          "display": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "Elasticsearch mapping type, or the type declared on the report element (`string` when undeclared on /fhir2sql)."
+          },
+          "hasKeyword": {
+            "type": "boolean",
+            "description": "/es only: present and true when the field has a `.keyword` sub-field."
+          }
+        }
+      },
+      "ReportExportRequest": {
+        "type": "object",
+        "required": [
+          "headers"
+        ],
+        "description": "What to export from a report.",
+        "properties": {
+          "headers": {
+            "type": "array",
+            "description": "Columns to write, in order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "Column heading."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Field (or column) the cells are read from."
+                }
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Used for the file name (and the sheet name for xlsx)."
+          },
+          "selected": {
+            "type": "array",
+            "description": "Rows to export as given, instead of querying the report.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Report filter (an Elasticsearch query on /es; the same filter object as reportData on /fhir2sql)."
+          },
+          "sort": {
+            "type": "array",
+            "description": "/fhir2sql only: `[{ field: \"asc\" | \"desc\" }]`.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "scripts": {
+            "type": "array",
+            "description": "/es only: script fields to add.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "reportOptions": {
+            "type": "object",
+            "description": "/es only.",
+            "properties": {
+              "locationBasedConstraint": {
+                "type": "boolean",
+                "description": "Limit the rows to the caller's own area."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
       }
     }
   },
@@ -13113,7 +13224,7 @@
     "/config/getParameters": {
       "get": {
         "operationId": "getConfigParameters",
-        "summary": "Fetch the iHRIS Parameters resources.",
+        "summary": "Read one browser-readable configuration setting.",
         "tags": [
           "config"
         ],
@@ -13143,6 +13254,21 @@
               }
             }
           },
+          "403": {
+            "description": "The key is not on the allow-list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -13158,7 +13284,19 @@
               }
             }
           }
-        }
+        },
+        "description": "Answers the configuration value stored under `key`, but only for keys on the server's allow-list (`shortname:profile` and `defaults:fields:Location.partOf:initialValue` at ihris-backend f600d74); any other key, or no key, is refused with 403. An allowed key that is not set answers `{}`.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Configuration key, colon-separated (nconf path)."
+          }
+        ]
       }
     },
     "/config/getUserManual": {
@@ -13411,57 +13549,6 @@
         }
       }
     },
-    "/config/reload": {
-      "get": {
-        "operationId": "reloadConfig",
-        "summary": "Reload the configuration from the FHIR store.",
-        "tags": [
-          "config"
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConfigObject"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not logged in, or the user lacks permission for this resource.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              },
-              "application/fhir+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              },
-              "application/fhir+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/config/report/es/{report}": {
       "get": {
         "operationId": "getEsReportConfig",
@@ -13505,6 +13592,21 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -13520,7 +13622,8 @@
               }
             }
           }
-        }
+        },
+        "description": "A task controls who can open a report; a caller without one is refused with 403 (was 401 before ihris-backend f600d74)."
       }
     },
     "/config/report/{report}": {
@@ -13635,21 +13738,22 @@
         }
       }
     },
-    "/es/cache/{index}": {
+    "/es/cache/{report}": {
       "get": {
         "operationId": "cacheEsIndex",
-        "summary": "Rebuild the cache of a report index.",
+        "summary": "Rebuild the cache of a report.",
         "tags": [
           "reporting"
         ],
         "parameters": [
           {
-            "name": "index",
+            "name": "report",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Id of the report definition (not the name of its index)."
           }
         ],
         "responses": {
@@ -13678,6 +13782,36 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No report with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -13693,24 +13827,26 @@
               }
             }
           }
-        }
+        },
+        "description": "Re-runs the FHIR flattener (fhir2es or fhir2sql, per `fhir:flattener`) for one report. Needs the manage-reports permission. The 200 answer has an empty body."
       }
     },
-    "/es/cache/{index}/{cacheTime}": {
+    "/es/cache/{report}/{cacheTime}": {
       "get": {
         "operationId": "cacheEsIndexSince",
-        "summary": "Rebuild a report index cache from a point in time.",
+        "summary": "Rebuild the cache of a report from a point in time.",
         "tags": [
           "reporting"
         ],
         "parameters": [
           {
-            "name": "index",
+            "name": "report",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Id of the report definition (not the name of its index)."
           },
           {
             "name": "cacheTime",
@@ -13718,7 +13854,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Only re-cache resources changed since this time."
           }
         ],
         "responses": {
@@ -13747,6 +13884,36 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No report with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -13762,13 +13929,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Re-runs the FHIR flattener (fhir2es or fhir2sql, per `fhir:flattener`) for one report. Needs the manage-reports permission. The 200 answer has an empty body."
       }
     },
     "/es/export/{format}/{index}": {
       "post": {
         "operationId": "exportEsIndex",
-        "summary": "Export a report index as a file (csv, xlsx, ...).",
+        "summary": "Export a report index as a file (csv or xlsx).",
         "tags": [
           "reporting"
         ],
@@ -13778,7 +13946,11 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
             }
           },
           {
@@ -13796,8 +13968,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/ReportExportRequest"
               }
             }
           }
@@ -13814,8 +13985,38 @@
               }
             }
           },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13850,7 +14051,7 @@
     "/es/indices": {
       "get": {
         "operationId": "listEsIndices",
-        "summary": "List the report indices and their record counts.",
+        "summary": "List the reports (and their indices) the caller may open.",
         "tags": [
           "reporting"
         ],
@@ -13860,7 +14061,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportIndex"
+                  }
                 }
               }
             }
@@ -13913,6 +14117,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id of the report definition whose fields to list; must be a report on this index that the caller may open."
           }
         ],
         "responses": {
@@ -13921,13 +14134,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportField"
+                  }
                 }
               }
             }
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13981,9 +14212,102 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "A field of a report the caller may open."
+          },
+          {
+            "name": "dataType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Declared type of the field."
+          },
+          {
+            "name": "hasKeyword",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` to aggregate on the `.keyword` sub-field."
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers the composite-aggregation buckets (`[{ key: { value }, doc_count }]`), limited to the caller's own area where that applies. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
+      }
+    },
+    "/es/syncdata/_search": {
+      "get": {
+        "operationId": "getEsSyncData",
+        "summary": "When each report was last refreshed.",
+        "tags": [
+          "reporting"
+        ],
+        "description": "Searches the `syncdata` index (size 1000) for the \"Manage report\" page. Needs the manage-reports permission; it is a route of its own, so the generic `/es/{index}/{operation}` access rule does not apply.",
         "responses": {
           "200": {
             "description": "Success",
@@ -13997,6 +14321,21 @@
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14071,6 +14410,21 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -14086,7 +14440,9 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Still routed (`/:index/:operation?`), but since ihris-backend f600d74 an operation is required: without `_search` or `_count` the server answers 403. Use `/es/{index}/{operation}`."
       },
       "post": {
         "operationId": "postEsQuery",
@@ -14142,6 +14498,21 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -14157,13 +14528,15 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Still routed (`/:index/:operation?`), but since ihris-backend f600d74 an operation is required: without `_search` or `_count` the server answers 403. Use `/es/{index}/{operation}`."
       }
     },
     "/es/{index}/{operation}": {
       "get": {
         "operationId": "runEsOperation",
-        "summary": "Run an operation (search, aggregate, ...) on a report index.",
+        "summary": "Search or count the rows of a report index.",
         "tags": [
           "reporting"
         ],
@@ -14181,8 +14554,42 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "_search",
+                "_count"
+              ]
+            },
+            "description": "Any other operation is refused with 403."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Page size; `_search` only, digits only."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Offset; `_search` only, digits only."
+          },
+          {
+            "name": "filter_path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aggregations"
+              ]
+            },
+            "description": "Only the value `aggregations` is passed through to Elasticsearch."
           }
         ],
         "responses": {
@@ -14211,6 +14618,21 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -14226,11 +14648,12 @@
               }
             }
           }
-        }
+        },
+        "description": "The server builds the Elasticsearch request itself from the body (query, `aggs`, `scripts`, `reportOptions.locationBasedConstraint`) and the reports on this index the caller may open; for `_count` only the query is kept. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
       },
       "post": {
         "operationId": "postEsOperation",
-        "summary": "Run an operation on a report index with a body.",
+        "summary": "Search or count the rows of a report index with a query body.",
         "tags": [
           "reporting"
         ],
@@ -14248,8 +14671,42 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "_search",
+                "_count"
+              ]
+            },
+            "description": "Any other operation is refused with 403."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Page size; `_search` only, digits only."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Offset; `_search` only, digits only."
+          },
+          {
+            "name": "filter_path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aggregations"
+              ]
+            },
+            "description": "Only the value `aggregations` is passed through to Elasticsearch."
           }
         ],
         "requestBody": {
@@ -14290,6 +14747,21 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Server error.",
             "content": {
@@ -14305,7 +14777,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The server builds the Elasticsearch request itself from the body (query, `aggs`, `scripts`, `reportOptions.locationBasedConstraint`) and the reports on this index the caller may open; for `_count` only the query is kept. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
       }
     },
     "/fhir": {
@@ -24607,24 +25080,17 @@
         }
       }
     },
-    "/fhir2sql/export/{format}/{index}": {
+    "/fhir2sql/chart/{table}": {
       "post": {
-        "operationId": "exportSqlReport",
-        "summary": "Export a SQL report as a file.",
+        "operationId": "getSqlChartData",
+        "summary": "Count the rows of a SQL report per value of one or two fields.",
         "tags": [
           "reporting-sql"
         ],
+        "description": "The numbers of a chart, for the data visualizer. With one field: one row per value with its `count`. With two: one row per pair of values, with a 0 count for pairs that do not occur. Always limited to the caller's own area; more than 100000 result rows is a 400. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md).",
         "parameters": [
           {
-            "name": "format",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "index",
+            "name": "table",
             "in": "path",
             "required": true,
             "schema": {
@@ -24634,30 +25100,81 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "Export query and column selection.",
+          "description": "Chart fields and filter.",
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "required": [
+                  "fields"
+                ],
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One or two column names of the report."
+                  },
+                  "query": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Report filter (a `bool` wrapper is unwrapped)."
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The exported report file.",
+            "description": "Success",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
                 }
               }
             }
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -24689,7 +25206,119 @@
         }
       }
     },
-    "/fhir2sql/listFields/{index}": {
+    "/fhir2sql/export/{format}/{table}": {
+      "post": {
+        "operationId": "exportSqlReport",
+        "summary": "Export a SQL report as a CSV file.",
+        "tags": [
+          "reporting-sql"
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Export query and column selection.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The exported report file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        },
+        "description": "Writes CSV whatever `format` says (the handler does not read it). Exports `selected` when given, otherwise the rows matching `query`, ordered by `sort`. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
+      }
+    },
+    "/fhir2sql/listFields/{table}": {
       "get": {
         "operationId": "listSqlFields",
         "summary": "List the fields of a SQL report table.",
@@ -24698,12 +25327,21 @@
         ],
         "parameters": [
           {
-            "name": "index",
+            "name": "table",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id of the report definition whose fields to list; must be a report on this table that the caller may open."
           }
         ],
         "responses": {
@@ -24712,13 +25350,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportField"
+                  }
                 }
               }
             }
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -24781,13 +25437,291 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
                 }
               }
             }
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers `select distinct <field>` rows, limited to the caller's own area where that applies. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
+      }
+    },
+    "/fhir2sql/reportData/fhir2sqlsyncdata": {
+      "post": {
+        "operationId": "getSqlSyncData",
+        "summary": "When each SQL report was last refreshed.",
+        "tags": [
+          "reporting-sql"
+        ],
+        "description": "All rows of the `fhir2sqlsyncdata` table, for the \"Manage report\" page. Needs the manage-reports permission. No request body is read.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fhir2sql/reportData/{table}": {
+      "post": {
+        "operationId": "listSqlReportRows",
+        "summary": "Fetch rows from a SQL report table.",
+        "tags": [
+          "reporting-sql"
+        ],
+        "description": "`select *` over the report table with the filter in the body, ordered by `sort` and paged by `limit`/`offset`. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md).",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Report filter, paging and sorting.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Report filter, plus paging and sorting.",
+                "properties": {
+                  "must": {
+                    "type": "array",
+                    "description": "Each entry is `{ field: value }` (substring match; exact when `type` is `date`), `{ field: [values] }` or `{ terms: { field: [values] } }` (any of).",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "must_not": {
+                    "type": "array",
+                    "description": "`{ field: value-or-values }` entries to exclude.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "ranges": {
+                    "type": "array",
+                    "description": "`{ field: { gte|gt|lte|lt|=: limit } }` entries (also accepted as `{ range: {...} }`).",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "filter": {
+                    "type": "array",
+                    "description": "Same shape as `ranges`.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Only applied together with `limit`."
+                  },
+                  "sort": {
+                    "type": "array",
+                    "description": "`[{ field: \"asc\" | \"desc\" }]`.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "reportOptions": {
+                    "type": "object",
+                    "properties": {
+                      "locationBasedConstraint": {
+                        "type": "boolean",
+                        "description": "Limit the rows to the caller's own area."
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -24822,7 +25756,7 @@
     "/fhir2sql/reportData/{table}/{operation}": {
       "post": {
         "operationId": "getSqlReportData",
-        "summary": "Fetch rows (or an aggregate) from a SQL report table.",
+        "summary": "Count the rows of a SQL report table.",
         "tags": [
           "reporting-sql"
         ],
@@ -24840,18 +25774,85 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "count"
+              ]
             }
           }
         ],
         "requestBody": {
           "required": true,
-          "description": "Query body.",
+          "description": "Report filter.",
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "description": "Report filter, plus paging and sorting.",
+                "properties": {
+                  "must": {
+                    "type": "array",
+                    "description": "Each entry is `{ field: value }` (substring match; exact when `type` is `date`), `{ field: [values] }` or `{ terms: { field: [values] } }` (any of).",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "must_not": {
+                    "type": "array",
+                    "description": "`{ field: value-or-values }` entries to exclude.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "ranges": {
+                    "type": "array",
+                    "description": "`{ field: { gte|gt|lte|lt|=: limit } }` entries (also accepted as `{ range: {...} }`).",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "filter": {
+                    "type": "array",
+                    "description": "Same shape as `ranges`.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Only applied together with `limit`."
+                  },
+                  "sort": {
+                    "type": "array",
+                    "description": "`[{ field: \"asc\" | \"desc\" }]`.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "reportOptions": {
+                    "type": "object",
+                    "properties": {
+                      "locationBasedConstraint": {
+                        "type": "boolean",
+                        "description": "Limit the rows to the caller's own area."
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
               }
             }
           }
@@ -24862,13 +25863,47 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
                 }
               }
             }
           },
           "401": {
             "description": "Not logged in, or the user lacks permission for this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              },
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the signed-in user holds no task that lets them open this report (or manage reports).",
             "content": {
               "application/json": {
                 "schema": {
@@ -24897,13 +25932,14 @@
               }
             }
           }
-        }
+        },
+        "description": "`count` is the only operation; anything else is a 400. Answers `[{ count }]`. Access is decided per report by the caller's tasks (ihris-backend/modules/reportAccess.js, notes/report_access.md)."
       }
     },
     "/fhir2sql/reports-list": {
       "get": {
         "operationId": "listSqlReports",
-        "summary": "List the SQL report definitions.",
+        "summary": "List the SQL reports the caller may open.",
         "tags": [
           "reporting-sql"
         ],
@@ -24913,70 +25949,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EsResult"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not logged in, or the user lacks permission for this resource.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              },
-              "application/fhir+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              },
-              "application/fhir+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationOutcome"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/fhir2sql/run-sql": {
-      "post": {
-        "operationId": "runSql",
-        "summary": "Run a configured SQL report.",
-        "tags": [
-          "reporting-sql"
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "SQL request.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EsResult"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportIndex"
+                  }
                 }
               }
             }

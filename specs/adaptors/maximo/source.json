@@ -48,6 +48,18 @@
       "kind": "postman",
       "result": "not-found",
       "note": "No IBM-owned Postman workspace or SwaggerHub API for Maximo; community MCP/integration guides only restate the /oslc/oas route."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://developer.ibm.com/apis/catalog/maximo--maximo-manage-rest-api/Introduction",
+      "result": "not-found",
+      "note": "2026-12-15 re-check: the IBM API Hub page is still a JavaScript shell (1 KiB of HTML) whose catalog is loaded from developer.ibm.com/rest/api-hub-catalog; the previously tried products URL now answers HTTP 400 'Catalog apis is not valid for envType apihub'. No spec download link is reachable without driving the hub's backend with its own request headers, which was not attempted from this environment. GitHub code search finds no openapi file in ibm-maximo-dev; apis.guru has no entry. The per-instance /maximo/oslc/oas route remains the only vendor spec."
+    },
+    {
+      "kind": "docs",
+      "url": "https://ibm-maximo-dev.github.io/maximo-restapi-documentation/",
+      "result": "used",
+      "note": "2026-12-15 re-check: the guide's Last-Modified is still 2026-08-07. All 39 pages were fetched again and every /oslc, /api and /maxrest route they mention was extracted and compared with the spec: all are modelled. Reading the adaptor bundle (0.6.4) showed it sends the override header as `x-methodoverride`, while the guide documents `x-method-override`; the two descriptions that said the adaptor sends x-method-override were corrected. No operation, parameter or schema changed."
     }
   ],
   "verifiedAgainst": [
@@ -74,9 +86,10 @@
     "https://www.ibm.com/support/pages/resting-maximo",
     "https://bportaluri.com/2017/04/maximo-rest-apis-examples.html",
     "https://cdn.jsdelivr.net/npm/@openfn/language-maximo/ast.json",
-    "https://github.com/OpenFn/adaptors/blob/main/packages/maximo/src/Adaptor.js"
+    "https://github.com/OpenFn/adaptors/blob/main/packages/maximo/src/Adaptor.js",
+    "https://cdn.jsdelivr.net/npm/@openfn/language-maximo/dist/index.cjs"
   ],
-  "capturedAt": "2026-11-13",
-  "lastCheckedAt": "2026-12-07",
-  "notes": "IBM Maximo (Asset Management 7.6 / Maximo Manage in MAS 8-9) is self-hosted and its OpenAPI document is generated per instance at /maximo/oslc/oas from that installation's object structures, so there is no public machine spec; this document is authored from IBM's Maximo REST API guide. The adaptor is a thin passthrough: it resolves configuration.baseUrl + a caller-supplied endpoint and sends the maxauth header; fetch() GETs and re-POSTs the result to postUrl, update() POSTs JSON with x-method-override: PATCH + patchtype: MERGE and update75() POSTs a form body with the same headers. The previous spec described only the legacy /maxrest/rest family and invented per-MBO record schemas; but x-method-override/patchtype are the NextGen (/maximo/oslc, /maximo/api) update convention, so the whole NextGen API is now modelled alongside the legacy one. 'Full' = every route family the guide documents: API home/metadata (whoami, systeminfo, products, members, license, apimeta, oas, jsonschemas, glcomp, error messages), login/form login/logout and API-key create/revoke, the object-structure collection/record/child/lookup routes with all documented query parameters and headers (oslc.select/where/orderBy/pageSize, savedQuery, querytemplate, gbcols, distinct, count, action=wsmethod/workflow/importfile/genreport, x-method-override PATCH/DELETE/BULK/SYNC, properties, patchtype, transactionid, esigauth), attachments (doclinks), MBO services, automation-script APIs, logging and the Migration Manager /dm and /adminmode routes — 51 NextGen operations (most under /maximo/{apiRoot} with apiRoot = oslc|api) plus 9 legacy maxrest os/mbo/ss operations. Object structures are installation-specific, so records are a generic Resource (href, _rowstamp, attributes) inside a ResourceCollection {member, responseInfo}; nothing is invented per object. Gaps: legacy maxrest JSON envelopes and the full _-parameter list are only partly documented in reachable sources, the logout method is not stated, and native/basic auth do not apply on MAS Manage (API keys or SAML only)."
+  "capturedAt": "2026-12-15",
+  "lastCheckedAt": "2026-12-15",
+  "notes": "IBM Maximo (Asset Management 7.6 / Maximo Manage in MAS 8-9) is self-hosted and its OpenAPI document is generated per instance at /maximo/oslc/oas from that installation's object structures, so there is no public machine spec; this document is authored from IBM's Maximo REST API guide. The adaptor is a thin passthrough: it resolves configuration.baseUrl + a caller-supplied endpoint and sends the maxauth header; fetch() GETs and re-POSTs the result to postUrl, update() POSTs JSON with x-method-override: PATCH + patchtype: MERGE and update75() POSTs a form body with the same headers. The previous spec described only the legacy /maxrest/rest family and invented per-MBO record schemas; but x-method-override/patchtype are the NextGen (/maximo/oslc, /maximo/api) update convention, so the whole NextGen API is now modelled alongside the legacy one. 'Full' = every route family the guide documents: API home/metadata (whoami, systeminfo, products, members, license, apimeta, oas, jsonschemas, glcomp, error messages), login/form login/logout and API-key create/revoke, the object-structure collection/record/child/lookup routes with all documented query parameters and headers (oslc.select/where/orderBy/pageSize, savedQuery, querytemplate, gbcols, distinct, count, action=wsmethod/workflow/importfile/genreport, x-method-override PATCH/DELETE/BULK/SYNC, properties, patchtype, transactionid, esigauth), attachments (doclinks), MBO services, automation-script APIs, logging and the Migration Manager /dm and /adminmode routes — 51 NextGen operations (most under /maximo/{apiRoot} with apiRoot = oslc|api) plus 9 legacy maxrest os/mbo/ss operations. Object structures are installation-specific, so records are a generic Resource (href, _rowstamp, attributes) inside a ResourceCollection {member, responseInfo}; nothing is invented per object. Gaps: legacy maxrest JSON envelopes and the full _-parameter list are only partly documented in reachable sources, the logout method is not stated, and native/basic auth do not apply on MAS Manage (API keys or SAML only). Re-checked 2026-12-15: guide unchanged since 2026-08-07 and fully covered. Adaptor note: language-maximo 0.6.4 spells the override header x-methodoverride (no hyphen between method and override) in update() and update75(); IBM's guide documents x-method-override, which is what the spec models, so whether a given Maximo version honours the adaptor's spelling is not established here."
 }

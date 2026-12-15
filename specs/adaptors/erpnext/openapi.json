@@ -3,7 +3,7 @@
   "info": {
     "title": "ERPNext / Frappe Framework REST API",
     "version": "1.0.0",
-    "description": "The generic Frappe Framework REST API that ERPNext (built on Frappe) exposes for every DocType: document CRUD over /api/resource/{doctype}[/{name}], and a whitelisted RPC method call convention at /api/method/<dotted.path>. The @openfn/language-erpnext adaptor delegates every operation to the third-party frappe-js-sdk's FrappeDB class, which only implements six of that SDK's own methods as adaptor functions (getDoc, getDocList, createDoc, updateDoc, deleteDoc, getCount); the adaptor has no generic get/post/request builder, so no other endpoint (not even other FrappeDB methods the SDK itself has, like renameDoc, getValue, setValue, submit or cancel) is reachable through it. This full coverage is therefore the complete set of six endpoints, verified against the frappe-js-sdk source rather than assumed from the adaptor's own names.",
+    "description": "The generic Frappe Framework HTTP API that ERPNext (built on Frappe) exposes on every site: REST document CRUD for every DocType under /api/resource/{doctype}[/{name}], whitelisted RPC method calls at /api/method/<dotted.path> (login, logout, file upload and the OAuth 2 / OpenID Connect endpoints are such methods), and, from Frappe Framework v15, API v2 under /api/v2/ (document, doctype and method routes). All v1 endpoints are prefixed with /api/; from v15 the same routes also answer under /api/v1/. The @openfn/language-erpnext adaptor reaches this API through the third-party frappe-js-sdk FrappeDB class and exposes six functions (create, read, update, deleteRecord, getList, getCount); those keep their operationIds here, and the rest of the documented API is described alongside them.",
     "x-openfn-adaptor": "erpnext"
   },
   "servers": [
@@ -39,7 +39,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "JSON array of [field, operator, value] filters, ANDed together."
+            "description": "JSON array of filters, ANDed together. Each filter is [field, operator, value] or [doctype, field, operator, value]."
           },
           {
             "name": "or_filters",
@@ -89,6 +89,30 @@
               "default": true
             },
             "description": "Return each record as an object (true) or a positional array (false)."
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON array of link fields to expand into the linked document, e.g. [\"priority\"]."
+          },
+          {
+            "name": "limit_page_length",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page size; default 20. `limit` is an alias."
+          },
+          {
+            "name": "debug",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the executed query and execution time under `exc`."
           }
         ],
         "responses": {
@@ -98,6 +122,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DocumentList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -136,6 +170,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -160,6 +204,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "expand_links",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Expand all link fields into the linked documents."
           }
         ],
         "responses": {
@@ -175,6 +227,16 @@
           },
           "404": {
             "description": "Not found"
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -218,8 +280,19 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Acts like a PATCH: send only the fields you want to change."
       },
       "delete": {
         "operationId": "deleteRecord",
@@ -248,12 +321,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  }
+                  "$ref": "#/components/schemas/DeleteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -301,6 +379,1723 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/{method}": {
+      "get": {
+        "operationId": "callMethod",
+        "summary": "Call a whitelisted method (read)",
+        "description": "Runs the whitelisted python method at the dotted path. Use GET when the method returns values; arguments go in the query string.",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dotted module path of a whitelisted python method, for example 'frappe.auth.get_logged_user'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return value under `message`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "callMethodPost",
+        "summary": "Call a whitelisted method (write)",
+        "description": "Use POST when the method changes the state of the database; the framework commits after a successful POST.",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dotted module path of a whitelisted python method, for example 'frappe.auth.get_logged_user'."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Arguments of the method."
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return value under `message`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Log in with username and password",
+        "description": "Password based authentication. Sets the session cookie `sid` used to authenticate subsequent requests. Wrong credentials answer 401.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong password or username."
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/logout": {
+      "get": {
+        "operationId": "logout",
+        "summary": "Log out the current session",
+        "description": "As documented in the REST guide (GET). In current Frappe source (v16, develop) the logout method is whitelisted for POST only.",
+        "responses": {
+          "200": {
+            "description": "Logged out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "logoutPost",
+        "summary": "Log out the current session (POST)",
+        "description": "frappe.handler.logout is whitelisted with methods=[\"POST\"] in current Frappe source.",
+        "responses": {
+          "200": {
+            "description": "Logged out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.auth.get_logged_user": {
+      "get": {
+        "operationId": "getLoggedUser",
+        "summary": "Get the ID of the currently authenticated user",
+        "responses": {
+          "200": {
+            "description": "User ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoggedUserResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/upload_file": {
+      "post": {
+        "operationId": "uploadFile",
+        "summary": "Upload a file",
+        "description": "Dedicated method that accepts binary file data (multipart field `file`) and uploads it into the system.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved File document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadFileResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.integrations.oauth2.authorize": {
+      "get": {
+        "operationId": "oauthAuthorize",
+        "summary": "OAuth 2 authorization request",
+        "description": "Get an authorization code from the user to access the site on their behalf. Opens the authorize page (text/html), which redirects to redirect_uri with `code` and `state` (or `error=access_denied`).",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID of your OAuth2 application."
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Arbitrary value returned on the redirect; use it against CSRF."
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "\"code\"."
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Scope of access to grant, e.g. 'openid all'."
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Callback URI the user is redirected to after authorizing."
+          },
+          {
+            "name": "code_challenge_method",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "s256",
+                "plain"
+              ]
+            },
+            "description": "Optional PKCE method."
+          },
+          {
+            "name": "code_challenge",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional PKCE challenge: base64encode(sha256(random_string)) for s256, or the random string for plain."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The authorize page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.integrations.oauth2.get_token": {
+      "post": {
+        "operationId": "oauthGetToken",
+        "summary": "Exchange an authorization code (or refresh token) for an access token",
+        "description": "Token exchange for the authorization code grant, with optional PKCE code_verifier. Also returns a refreshed access token when sent a refresh_token.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthToken"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.integrations.oauth2.revoke_token": {
+      "post": {
+        "operationId": "oauthRevokeToken",
+        "summary": "Revoke an access token",
+        "description": "Always returns an empty response with HTTP status code 200.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "Access token to be revoked."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Empty object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.integrations.oauth2.openid_profile": {
+      "get": {
+        "operationId": "getOpenIdProfile",
+        "summary": "OpenID Connect user info",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User info.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenIdProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/method/frappe.integrations.oauth2.introspect_token": {
+      "post": {
+        "operationId": "oauthIntrospectToken",
+        "summary": "Introspect an access or refresh token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token_type_hint": {
+                    "type": "string",
+                    "enum": [
+                      "access_token",
+                      "refresh_token"
+                    ],
+                    "description": "Defaults to access_token."
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "Access token or refresh token to introspect."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Introspection result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenIntrospection"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/login": {
+      "post": {
+        "operationId": "loginV2",
+        "summary": "Log in (API v2)",
+        "description": "API v2, available from Frappe Framework v15. Handles user login; login happens implicitly from the usr/pwd sent with the request.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/logout": {
+      "post": {
+        "operationId": "logoutV2",
+        "summary": "Log out current user (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "responses": {
+          "200": {
+            "description": "Logged out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/ping": {
+      "get": {
+        "operationId": "pingV2",
+        "summary": "Check server status (API v2)",
+        "description": "API v2, available from Frappe Framework v15. Answers \"pong\".",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "pong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PingResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/upload_file": {
+      "post": {
+        "operationId": "uploadFileV2",
+        "summary": "Upload a file (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved File document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadFileResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/run_doc_method": {
+      "get": {
+        "operationId": "runDocMethodV2",
+        "summary": "Run a whitelisted method on a document (read)",
+        "description": "API v2, available from Frappe Framework v15. Runs a whitelisted controller method on the document sent with the request (it need not exist in the database).",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of the controller method."
+          },
+          {
+            "name": "document",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document, as a JSON object string."
+          },
+          {
+            "name": "kwargs",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON object of keyword arguments for the method."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Method result under `data`, the document under `docs`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "runDocMethodV2Post",
+        "summary": "Run a whitelisted method on a document (write)",
+        "description": "API v2, available from Frappe Framework v15. As the GET form, but checked for write (or create) permission and committed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "method",
+                  "document"
+                ],
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "document": {
+                    "$ref": "#/components/schemas/Document"
+                  },
+                  "kwargs": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Method result under `data`, the document under `docs`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/{method}": {
+      "get": {
+        "operationId": "callMethodV2",
+        "summary": "Call any whitelisted method (API v2, read)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dotted module path of a whitelisted python method, for example 'frappe.auth.get_logged_user'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return value under `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "callMethodV2Post",
+        "summary": "Call any whitelisted method (API v2, write)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dotted module path of a whitelisted python method, for example 'frappe.auth.get_logged_user'."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Arguments of the method."
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return value under `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/method/{doctype}/{method}": {
+      "get": {
+        "operationId": "callDoctypeMethodV2",
+        "summary": "Call a whitelisted method from a doctype controller (read)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of a whitelisted method in the DocType's controller module."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return value under `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "callDoctypeMethodV2Post",
+        "summary": "Call a whitelisted method from a doctype controller (write)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of a whitelisted method in the DocType's controller module."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Arguments of the method."
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return value under `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/document/{doctype}": {
+      "get": {
+        "operationId": "listDocumentsV2",
+        "summary": "List documents of a doctype (API v2)",
+        "description": "API v2, available from Frappe Framework v15. Supports pagination and field selection through query parameters.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON array of field names to fetch."
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON list or object of filters to apply."
+          },
+          {
+            "name": "or_filters",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON list or object of filters of which any one must match."
+          },
+          {
+            "name": "parent_doctype",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Parent DocType, when listing a child table."
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Order by field."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Starting offset for pagination."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            },
+            "description": "Maximum number of records to fetch; 0 for all."
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Group by field."
+          },
+          {
+            "name": "distinct",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Return unique rows only."
+          },
+          {
+            "name": "as_dict",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Return each row as an object (true) or a positional array (false)."
+          },
+          {
+            "name": "with_comment_count",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Add `_comment_count` to each row."
+          },
+          {
+            "name": "with_link_titles",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Send the titles of Link values as `_link_titles`."
+          },
+          {
+            "name": "with_user_info",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Send the name and image of users in `_assign` as `user_info`."
+          },
+          {
+            "name": "debug",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Debug the query."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentListV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDocumentV2",
+        "summary": "Create a document (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Document"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/document/{doctype}/{name}": {
+      "get": {
+        "operationId": "getDocumentV2",
+        "summary": "Get a document (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON array of field names to return; a table field as {\"<table field>\": [\"<child field>\", ...]}. Default: all."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceDocumentV2",
+        "summary": "Update a document with PUT (API v2)",
+        "description": "API v2, available from Frappe Framework v15. PUT and PATCH are handled identically: the fields sent are applied to the stored document.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Document"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateDocumentV2",
+        "summary": "Update a document with PATCH (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Document"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDocumentV2",
+        "summary": "Delete a document (API v2)",
+        "description": "API v2, available from Frappe Framework v15. The handler sets HTTP 202.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Delete confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/document/{doctype}/{name}/copy": {
+      "get": {
+        "operationId": "copyDocumentV2",
+        "summary": "Get a clean copy of a document (API v2)",
+        "description": "API v2, available from Frappe Framework v15. Returns a copy that can be modified and posted as a new document.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Copy of the document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/document/{doctype}/{name}/method/{method}": {
+      "get": {
+        "operationId": "executeDocumentMethodV2",
+        "summary": "Execute a method on a document (API v2, read)",
+        "description": "API v2, available from Frappe Framework v15. Arguments of the method go in the query string. Checked for read permission.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          },
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Whitelisted document method. Common values: add_comment (?text=hello), submit, cancel, rename (?name=newname)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Method result under `data`, the document under `docs`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "executeDocumentMethodV2Post",
+        "summary": "Execute a method on a document (API v2, write)",
+        "description": "API v2, available from Frappe Framework v15. Checked for write permission. Use for submit, cancel, rename, add_comment.",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The document name (ID), for example 'CUST-00001'."
+          },
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Whitelisted document method. Common values: add_comment (?text=hello), submit, cancel, rename (?name=newname)."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Arguments of the method."
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Method result under `data`, the document under `docs`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/doctype/{doctype}/meta": {
+      "get": {
+        "operationId": "getDoctypeMetaV2",
+        "summary": "Get doctype metadata (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DocType metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocTypeMetaResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/doctype/{doctype}/count": {
+      "get": {
+        "operationId": "countDocumentsV2",
+        "summary": "Get total count of records (API v2)",
+        "description": "API v2, available from Frappe Framework v15. ",
+        "parameters": [
+          {
+            "name": "doctype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The DocType, for example 'Customer'."
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON list or object of filters to apply."
+          },
+          {
+            "name": "distinct",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Count unique rows only."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Upper bound: when set, the count is not attempted beyond it and may be null on a statement timeout."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountResponseV2"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. An errored response carries the stack trace under `exc` and the exception class under `exc_type`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -328,6 +2123,16 @@
           "modified": {
             "type": "string",
             "description": "Frappe timestamp, e.g. '2019-06-03 14:19:00.281026' (space-separated, not RFC3339 - do not validate as date-time format)."
+          },
+          "modified_by": {
+            "type": "string"
+          },
+          "idx": {
+            "type": "integer"
+          },
+          "docstatus": {
+            "type": "integer",
+            "description": "0 draft, 1 submitted, 2 cancelled."
           }
         },
         "additionalProperties": true
@@ -348,6 +2153,10 @@
             "items": {
               "$ref": "#/components/schemas/Document"
             }
+          },
+          "exc": {
+            "type": "string",
+            "description": "Only with debug=True: the executed query and execution time, as a JSON-encoded string."
           }
         }
       },
@@ -439,7 +2248,454 @@
             "type": "number"
           }
         }
+      },
+      "Error": {
+        "type": "object",
+        "description": "Errored response of the Frappe API.",
+        "properties": {
+          "exc": {
+            "type": "string",
+            "description": "Stack trace."
+          },
+          "exc_type": {
+            "type": "string",
+            "description": "Name of the thrown Exception."
+          },
+          "_server_messages": {
+            "type": "string",
+            "description": "JSON-encoded list of messages raised by the server."
+          }
+        },
+        "additionalProperties": true
+      },
+      "MethodResponse": {
+        "type": "object",
+        "description": "Response of a v1 whitelisted method call: the method's return value, converted to JSON, under `message`.",
+        "properties": {
+          "message": {
+            "description": "Return value of the method; shape depends on the method."
+          }
+        },
+        "additionalProperties": true
+      },
+      "DeleteResponse": {
+        "type": "object",
+        "description": "Delete confirmation. The REST docs show {\"message\": \"ok\"}; the current route handler (frappe/api/v1.py delete_doc, v15+) returns \"ok\", which the API entry point sends under `data`.",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "description": "Result of a password login. The session cookie `sid` is set on the response.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Logged In"
+          },
+          "home_page": {
+            "type": "string",
+            "example": "/app"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "dashboard_route": {
+            "type": "string",
+            "example": "/sites"
+          }
+        }
+      },
+      "LoggedUserResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "ID of the currently authenticated user.",
+            "example": "Administrator"
+          }
+        }
+      },
+      "EmptyResponse": {
+        "type": "object",
+        "description": "Empty JSON object.",
+        "additionalProperties": true
+      },
+      "UploadFileResponse": {
+        "type": "object",
+        "description": "Result of a v1 file upload: the saved File document under `message` (frappe/handler.py upload_file returns the File document; the REST docs show no example response).",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/Document"
+          }
+        }
+      },
+      "OAuthToken": {
+        "type": "object",
+        "description": "OAuth 2 bearer token with OpenID Connect ID token.",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "example": 3600
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "example": "openid all"
+          },
+          "id_token": {
+            "type": "string",
+            "description": "JWT. aud = client_id, iss = Frappe server URL, sub = Frappe user id, roles = user roles, exp, iat."
+          }
+        }
+      },
+      "OpenIdProfile": {
+        "type": "object",
+        "description": "OpenID Connect user info.",
+        "properties": {
+          "sub": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "given_name": {
+            "type": "string"
+          },
+          "family_name": {
+            "type": "string"
+          },
+          "iss": {
+            "type": "string"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "iat": {
+            "type": "integer"
+          },
+          "exp": {
+            "type": "integer"
+          },
+          "aud": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TokenIntrospection": {
+        "type": "object",
+        "description": "Token introspection result. An invalid token answers { active: false, _server_messages }.",
+        "properties": {
+          "client_id": {
+            "type": "string"
+          },
+          "trusted_client": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "sub": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "given_name": {
+            "type": "string"
+          },
+          "family_name": {
+            "type": "string"
+          },
+          "iss": {
+            "type": "string"
+          },
+          "picture": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "iat": {
+            "type": "integer"
+          },
+          "exp": {
+            "type": "integer"
+          },
+          "aud": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "_server_messages": {
+            "type": "string",
+            "description": "Present with active=false."
+          }
+        }
+      },
+      "DocumentResponseV2": {
+        "type": "object",
+        "description": "API v2 document envelope.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Document"
+          }
+        }
+      },
+      "DocumentListV2": {
+        "type": "object",
+        "description": "API v2 document list.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "has_next_page": {
+            "type": "boolean",
+            "description": "Whether more pages are available."
+          },
+          "_link_titles": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "With with_link_titles: {\"<doctype>::<name>\": title}."
+          },
+          "user_info": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "With with_user_info: user details keyed by user."
+          }
+        }
+      },
+      "MethodResponseV2": {
+        "type": "object",
+        "description": "Response of an API v2 method call: the return value under `data`. Document methods also send the (modified) document under `docs`.",
+        "properties": {
+          "data": {
+            "description": "Return value of the method; shape depends on the method."
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "CountResponseV2": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Total count of records."
+          }
+        }
+      },
+      "DocTypeMeta": {
+        "type": "object",
+        "description": "DocType metadata (the DocType document with its fields and permissions). Shape not documented in the REST guide.",
+        "additionalProperties": true
+      },
+      "DocTypeMetaResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DocTypeMeta"
+          }
+        }
+      },
+      "DeleteResponseV2": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "example": "ok"
+          }
+        }
+      },
+      "PingResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "example": "pong"
+          }
+        }
+      },
+      "UploadFileResponseV2": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Document"
+          }
+        }
+      },
+      "UploadFileRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The binary file data."
+          },
+          "is_private": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 (default) stores the file as private."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Target folder; default 'Home'."
+          },
+          "doctype": {
+            "type": "string",
+            "description": "DocType to attach the file to."
+          },
+          "docname": {
+            "type": "string",
+            "description": "Name of the document to attach the file to."
+          },
+          "fieldname": {
+            "type": "string",
+            "description": "Attach field on the document."
+          },
+          "file_url": {
+            "type": "string",
+            "description": "URL of an existing file, instead of binary content."
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "optimize": {
+            "type": "boolean",
+            "description": "Optimize an uploaded image or PDF."
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "usr",
+          "pwd"
+        ],
+        "properties": {
+          "usr": {
+            "type": "string",
+            "description": "Username or email."
+          },
+          "pwd": {
+            "type": "string",
+            "description": "Password."
+          }
+        }
+      },
+      "OAuthTokenRequest": {
+        "type": "object",
+        "required": [
+          "grant_type"
+        ],
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "description": "\"authorization_code\"; send a refresh_token instead of a code to get a refreshed access token.",
+            "example": "authorization_code"
+          },
+          "code": {
+            "type": "string",
+            "description": "Authorization code received in the redirect URI."
+          },
+          "client_id": {
+            "type": "string",
+            "description": "ID of your OAuth2 application."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "description": "Registered redirect URI of the client app."
+          },
+          "code_verifier": {
+            "type": "string",
+            "description": "PKCE: the random string used for code_challenge in the authorization request."
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "Refresh token, to get a refreshed access token."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "tokenAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "API key and secret of a user: `Authorization: token <api_key>:<api_secret>`. This is what the adaptor sends."
+      },
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Basic base64encode(<api_key>:<api_secret>)."
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "OAuth 2 access token from /api/method/frappe.integrations.oauth2.get_token."
+      },
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sid",
+        "description": "Session cookie set by POST /api/method/login."
       }
     }
-  }
+  },
+  "security": [
+    {
+      "tokenAuth": []
+    },
+    {
+      "basicAuth": []
+    },
+    {
+      "bearerAuth": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ]
 }

@@ -5,7 +5,7 @@
   "x-openfn-adaptor": "claude",
   "x-source": {
     "openapi": "#/components/schemas/BetaExternalStorage",
-    "capturedAt": "2026-12-12"
+    "capturedAt": "2026-12-15"
   },
   "properties": {
     "created_at": {
@@ -143,6 +143,6 @@
   ],
   "description": "A storage bucket in the organization's own cloud account. Anthropic writes\ninference data to it from each Workspace it is attached to.",
   "x-stainless-description": {
-    "terraform": "A storage bucket in your organization's own cloud account. Anthropic writes inference data to it from each workspace it is attached to.\n\nIt needs an organization-level credential. The API returns a 404 if Anthropic has not enabled External Storage for your organization.\n\nNew storage is `pending_configuration`, and Terraform doesn't activate it. Once the bucket and Anthropic's access to it are set up, activate the storage with the API (`POST /v1/organizations/external_storage/{external_storage_id}/activate`, with the resource's `id`). The next refresh reads the new `status`.\n\nThe API refuses to delete storage that is in use. A destroy, or a change that replaces the storage, then fails with the API's message, and Terraform keeps the storage in its state. On `draining` storage a refused delete can start a removal that cannot be undone: `status.draining.removal_started` is then true, and another destroy finishes the removal."
+    "terraform": "A storage bucket in your organization's own cloud account. Anthropic writes inference data to it from each workspace it is attached to.\n\nIt needs an organization-level credential. The API returns a 404 if Anthropic has not enabled External Storage for your organization.\n\nA create also activates the storage, which is when Anthropic checks the bucket, so set up the bucket and Anthropic's access to it first. If a check fails, the apply fails and shows the failed checks, and the next apply replaces the storage. Access to a Google Cloud Storage bucket takes 10 minutes to work after it is granted. Terraform doesn't activate storage that it imports. To use the storage, attach it to a workspace with `inference_data_privacy` on `anthropic_beta_workspace`.\n\nThe API refuses to delete storage that is in use. A destroy, or a change that replaces the storage, then fails with the API's message, and Terraform keeps the storage in its state. On `draining` storage a refused delete can start a removal that cannot be undone: `status.draining.removal_started` is then true, and another destroy finishes the removal."
   }
 }

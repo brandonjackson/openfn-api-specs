@@ -9,19 +9,24 @@
     "https://github.com/OpenFn/adaptors/blob/main/packages/odoo/src/Adaptor.js",
     "https://github.com/vettloffah/odoo-await/blob/master/lib/index.js",
     "https://www.odoo.com/documentation/16.0/developer/reference/external_api.html",
-    "https://cdn.jsdelivr.net/npm/@openfn/language-odoo/ast.json"
+    "https://cdn.jsdelivr.net/npm/@openfn/language-odoo/ast.json",
+    "https://www.odoo.com/documentation/20.0/developer/reference/external_api.html",
+    "https://www.odoo.com/documentation/20.0/developer/reference/external_rpc_api.html",
+    "https://github.com/odoo/odoo/blob/19.0/addons/rpc/controllers/xmlrpc.py",
+    "https://github.com/odoo/odoo/blob/19.0/addons/web/controllers/database.py"
   ],
-  "capturedAt": "2026-11-14",
-  "notes": "Odoo's external API is RPC method dispatch over three documented transports, all modelled here: XML-RPC (POST /xmlrpc/2/common, /xmlrpc/2/object; text/xml bodies described as strings), JSON-RPC (POST /jsonrpc, /web/session/authenticate) and the 19.0 JSON-2 API (POST /json/2/{model}/{method}). The adaptor uses odoo-await, which speaks XML-RPC: it authenticates on /xmlrpc/2/common and sends all six operations (create, read, update, deleteRecord, searchRecord, searchReadRecord) as execute_kw on /xmlrpc/2/object. Until 2026-11-14 this spec held only the JSON-RPC pair, on the mistaken premise that OpenAPI cannot describe XML-RPC, so openfn-mocker's XML-RPC traffic matched no operation. BEST-EFFORT rather than complete because the callable models and methods are defined per database (each instance's /doc page) and cannot be enumerated in a public document; the transports themselves are fully covered.",
+  "capturedAt": "2026-12-15",
+  "notes": "Odoo's external API is RPC method dispatch over three documented transports, all modelled here: XML-RPC (POST /xmlrpc/2/common, /xmlrpc/2/object, /xmlrpc/2/db and the legacy /xmlrpc/{service}; text/xml bodies described as strings), JSON-RPC (POST /jsonrpc, /web/session/authenticate) and the JSON-2 API (POST /json/2/{model}/{method}). The adaptor (2.2.4) uses odoo-await 3.4.1, which speaks XML-RPC: it authenticates on /xmlrpc/2/common and sends all six operations (create, read, update, deleteRecord, searchRecord, searchReadRecord) as execute_kw on /xmlrpc/2/object. Re-checked 2026-12-15: Odoo 20.0 is out and its docs keep the JSON-2 contract unchanged but state that the db service was removed in Odoo 20 / Online 19.1 (common and object stay until Odoo 22), so info.version is now 20.0. Added the endpoints the JSON-2 page's migration section documents and the spec lacked: GET /web/version, the seven /web/database controllers (create, duplicate, drop, backup, change_password, restore, list), the db service and the legacy /xmlrpc entry point; 5 -> 15 operations. The database controllers' inputs come from the docs, and their responses (303 redirect, HTML page on error, binary backup), required flags and the country_code/filestore inputs from the 19.0 controller source, since the docs do not describe them; the docs name restore's flag neutralize while the controller reads neutralize_database. BEST-EFFORT rather than complete because the callable models and methods are defined per database (each instance's /doc page) and cannot be enumerated in a public document; the transports themselves are covered.",
   "coverage": "full",
   "completeness": "best-effort",
   "completenessReason": "rpc-transport",
   "verifiedAgainst": [
     "ast.json",
     "adaptor-source",
-    "odoo-await"
+    "odoo-await",
+    "odoo-source"
   ],
-  "lastCheckedAt": "2026-11-14",
+  "lastCheckedAt": "2026-12-15",
   "attempts": [
     {
       "kind": "openapi",
@@ -40,6 +45,12 @@
       "url": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html",
       "result": "used",
       "note": "External JSON-2 API: POST /json/2/<model>/<method>, bearer API key, error object."
+    },
+    {
+      "kind": "docs",
+      "url": "https://www.odoo.com/documentation/20.0/developer/reference/external_api.html",
+      "result": "used",
+      "note": "20.0 (identical to master on 2026-12-15): same JSON-2 contract as 19.0; the migration section now says the db service was removed in Odoo 20 / Online 19.1. Source of GET /web/version and the /web/database controllers."
     }
   ]
 }
