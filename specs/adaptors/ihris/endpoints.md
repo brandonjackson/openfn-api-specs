@@ -149,27 +149,27 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /mhero/workflows — listMheroWorkflows: List the RapidPro workflows available to mHero.
 
 ## reporting
+- GET /es/cache/{report} — cacheEsIndex: Rebuild the cache of a report.
+- GET /es/cache/{report}/{cacheTime} — cacheEsIndexSince: Rebuild the cache of a report from a point in time.
 - POST /es/export/{format}/{index} — exportEsIndex: Export a report index as a file (csv or xlsx).
 - GET /es/indices — listEsIndices: List the reports (and their indices) the caller may open.
 - GET /es/listFields/{index} — listEsFields: List the fields of a report index.
 - GET /es/populateFilter/{index}/{field} — listEsFilterValues: List the distinct values of a report field.
+- GET /es/syncdata/_search — getEsSyncData: When each report was last refreshed.
 - GET /es/{index} — runEsQuery: Query a report index. (deprecated)
 - POST /es/{index} — postEsQuery: Query a report index with a body. (deprecated)
 - GET /es/{index}/{operation} — runEsOperation: Search or count the rows of a report index.
 - POST /es/{index}/{operation} — postEsOperation: Search or count the rows of a report index with a query body.
-- GET /es/cache/{report} — cacheEsIndex: Rebuild the cache of a report.
-- GET /es/cache/{report}/{cacheTime} — cacheEsIndexSince: Rebuild the cache of a report from a point in time.
-- GET /es/syncdata/_search — getEsSyncData: When each report was last refreshed.
 
 ## reporting-sql
-- GET /fhir2sql/populateFilter/{table}/{field} — listSqlFilterValues: List the distinct values of a SQL report field.
 - POST /fhir2sql/chart/{table} — getSqlChartData: Count the rows of a SQL report per value of one or two fields.
+- POST /fhir2sql/export/{format}/{table} — exportSqlReport: Export a SQL report as a CSV file.
+- GET /fhir2sql/listFields/{table} — listSqlFields: List the fields of a SQL report table.
+- GET /fhir2sql/populateFilter/{table}/{field} — listSqlFilterValues: List the distinct values of a SQL report field.
 - POST /fhir2sql/reportData/fhir2sqlsyncdata — getSqlSyncData: When each SQL report was last refreshed.
 - POST /fhir2sql/reportData/{table} — listSqlReportRows: Fetch rows from a SQL report table.
 - POST /fhir2sql/reportData/{table}/{operation} — getSqlReportData: Count the rows of a SQL report table.
 - GET /fhir2sql/reports-list — listSqlReports: List the SQL reports the caller may open.
-- GET /fhir2sql/listFields/{table} — listSqlFields: List the fields of a SQL report table.
-- POST /fhir2sql/export/{format}/{table} — exportSqlReport: Export a SQL report as a CSV file.
 
 ## tasks-and-roles
 - POST /taskAndRole/saveRole — saveRole: Create a role (a FHIR Basic ihris-role resource).

@@ -37,9 +37,27 @@
       "url": "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/api/v1.py",
       "result": "used",
       "note": "the actual server-side route handlers, read after openfn-mocker's conformance run flagged the old spec's date-time format and create status as suspect. Confirms delete_doc explicitly sets HTTP 202 (not 200/204), and that create_doc/update_doc/read_doc never set an explicit status so they fall through to the framework default (200, not 201)"
+    },
+    {
+      "kind": "openapi",
+      "url": "https://docs.frappe.io/openapi.json",
+      "result": "not-found",
+      "note": "2026-12-15 hunt: /openapi.json 404 on docs.frappe.io, docs.frappe.io/framework, frappeframework.com and docs.erpnext.com; apis.guru (2529 APIs) has no Frappe/ERPNext entry; GitHub code search of the frappe org finds an OpenAPI only in frappe/central (a different product), none in frappe/frappe or frappe/erpnext, and no Postman collection. Frappe v16/develop adds per-site discovery documents at /api/v2/discovery (frappe/api/discovery.py), which are Frappe's own JSON format built from each site's whitelisted methods, need a System User session, and are not OpenAPI."
+    },
+    {
+      "kind": "docs",
+      "url": "https://docs.frappe.io/framework/user/en/guides/integration/rest_api",
+      "result": "used",
+      "note": "2026-12-15: the REST API guide (introduction, simple authentication, token based authentication, OAuth 2, listing documents, manipulating documents) plus the API > REST page (docs.frappe.io/framework/user/en/api/rest, same content as frappeframework.com/docs/user/en/api/rest). Together they document, beyond the six operations already here: the generic /api/method/{dotted.path} RPC, login, logout, frappe.auth.get_logged_user, upload_file, the five frappe.integrations.oauth2 endpoints (authorize, get_token, revoke_token, openid_profile, introspect_token), the expand / expand_links / limit_page_length / debug parameters, and API v2 (Frappe v15+): /api/v2/method/{login,logout,ping,upload_file,run_doc_method,<method>,<doctype>/<method>}, /api/v2/document/{doctype}[/{name}[/copy|/method/{method}]] and /api/v2/doctype/{doctype}/{meta,count}. All added."
+    },
+    {
+      "kind": "source",
+      "url": "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/api/v2.py",
+      "result": "used",
+      "note": "2026-12-15: the v2 route table and handlers (also read on the version-15 and version-16 branches), frappe/api/__init__.py (the /api, /api/v1 and /api/v2 mounts; every v2 return value is sent under `data`), frappe/handler.py (upload_file form fields; logout whitelisted for POST only) and frappe/desk/reportview.py (count). Used for parameter names and response envelopes of the documented v2 endpoints, which the guide lists without detail."
     }
   ],
-  "verifiedAgainst": ["ast.json", "adaptor-source"],
+  "verifiedAgainst": ["ast.json", "adaptor-source", "vendor-docs", "vendor-source"],
   "sources": [
     "https://frappeframework.com/docs/user/en/api/rest",
     "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/client.py",
@@ -48,9 +66,20 @@
     "https://registry.npmjs.org/frappe-js-sdk/-/frappe-js-sdk-1.14.1.tgz",
     "https://cdn.jsdelivr.net/npm/@openfn/language-erpnext/ast.json",
     "https://cdn.jsdelivr.net/npm/@openfn/language-erpnext/dist/index.cjs",
-    "https://github.com/OpenFn/adaptors/tree/main/packages/erpnext"
+    "https://github.com/OpenFn/adaptors/tree/main/packages/erpnext",
+    "https://docs.frappe.io/framework/user/en/api/rest",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api/simple_authentication",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api/token_based_authentication",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api/oauth-2",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api/listing_documents",
+    "https://docs.frappe.io/framework/user/en/guides/integration/rest_api/manipulating_documents",
+    "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/api/v2.py",
+    "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/api/__init__.py",
+    "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/handler.py",
+    "https://raw.githubusercontent.com/frappe/frappe/develop/frappe/desk/reportview.py"
   ],
-  "capturedAt": "2026-09-14",
-  "lastCheckedAt": "2026-12-05",
-  "notes": "ERPNext runs on the Frappe Framework, whose generic REST API (documented once, applied to every DocType) is the source of truth here. Unlike most adaptors in this registry, @openfn/language-erpnext has no generic get/post/request builder: every one of its six public functions (create, read, update, deleteRecord, getList, getCount) delegates straight to a fixed method on the third-party frappe-js-sdk's FrappeDB class, confirmed by reading that SDK's source. That SDK itself exposes more methods (getLastDoc, renameDoc, getValue, setValue, getSingleValue, submit, cancel, all thin wrappers around frappe.client.* whitelisted RPC methods) but the adaptor never calls them, so they are not reachable through it and stay out of scope: coverage:full here means the complete set of six endpoints this adaptor can actually issue, not the whole Frappe REST surface. Cross-checking against the SDK source also fixed two real bugs in the old spec's getList: the query param is `limit`, not `limit_page_length` (the SDK sends `limit`; Frappe's REST layer treats them as aliases, but the adaptor only ever sends the former), and `or_filters`/`group_by`/`as_dict` were missing entirely. getCount's `filters` param and optional `debug` flag are now modelled from the SDK call too. Two more fixes came from running openfn-mocker's conformance check against this spec and then reading Frappe's actual route handlers (frappe/api/v1.py) to settle what looked wrong: `creation`/`modified` are Frappe-formatted timestamps ('2019-06-03 14:19:00.281026', space-separated, not RFC3339), so they no longer carry an incorrect `format: date-time`; and DELETE genuinely responds 202 Accepted (delete_doc sets frappe.response.http_status_code = 202 explicitly), not 200. Documents are schemaless per doctype (Frappe lets any app define arbitrary DocTypes with arbitrary fields); Customer/Item/SalesOrder are kept as representative reusable shapes for common ERPNext doctypes, not an exhaustive list. Server URL is a placeholder site host, since the adaptor is configured with an arbitrary per-tenant baseUrl."
+  "capturedAt": "2026-12-15",
+  "lastCheckedAt": "2026-12-15",
+  "notes": "ERPNext runs on the Frappe Framework, whose generic HTTP API (documented once, applied to every DocType) is the source of truth here. No machine spec is published, so this is authored from the Frappe REST docs, with the framework's route handlers read for parameter and envelope detail. 'Full' now means the whole documented Frappe API, 39 operations over 26 paths: v1 document CRUD under /api/resource (5), the generic /api/method/{method} RPC (GET and POST), login, logout, get_logged_user, upload_file, frappe.client.get_count, the five OAuth 2 / OpenID Connect methods, and API v2 from Frappe v15 (method, document and doctype routes: 20 operations). Until 2026-12-15 the spec held only the six operations the adaptor can issue; they keep their operationIds (create, read, update, deleteRecord, getList, getCount) and paths. Adaptor reach is unchanged and narrower than the spec: @openfn/language-erpnext 1.1.4 has no generic get/post/request builder, and each of its six functions delegates to a fixed method of the third-party frappe-js-sdk FrappeDB class (1.14.1), so the other 33 operations are not callable through the adaptor today; they are described because the registry tracks the vendor's whole API. Modelled as documented, with these judgement calls: v1 routes are written with the /api/ prefix only (from v15 the same routes also answer under /api/v1/, stated in info.description rather than duplicated); logout appears as GET (what the guide documents) and POST (what current source whitelists); the v2 login/logout verbs come from source because the guide does not state them; v1 delete documents {\"message\": \"ok\"} in the guide but the current handler sends \"ok\" under `data`, so DeleteResponse carries both keys, and the status is 202 (delete_doc sets it explicitly); create and update answer 200, not 201; `creation`/`modified` are Frappe timestamps ('2019-06-03 14:19:00.281026'), not RFC 3339. getList sends `limit` (the frappe-js-sdk name; Frappe treats it as an alias of limit_page_length, now also listed). Not added because the docs do not document them, though the source has the routes: the v1 document-method form (POST /api/resource/{doctype}/{name} with run_method), the individual frappe.client.* RPC methods other than get_count (reachable through /api/method/{method}), and the v16/develop-only /api/v2/discovery/*, /api/v2/mcp, /api/v2/method/bulk_delete, /api/v2/method/bulk_update and /api/v2/document/{doctype}/bulk_delete|bulk_update routes, plus the QUERY verb v16 accepts on read routes. Documents are schemaless per doctype; Customer/Item/SalesOrder remain as representative shapes, and DocTypeMeta is left open because the guide does not show it. Four auth schemes are declared (token api_key:api_secret, which the adaptor sends; Basic; OAuth bearer; sid session cookie). Server URL is a placeholder site host, since each site has its own baseUrl."
 }

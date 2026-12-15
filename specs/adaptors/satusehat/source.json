@@ -74,12 +74,25 @@
       "url": "https://api-satusehat.kemkes.go.id/openapi.json",
       "result": "not-found",
       "note": "2026-12-05 re-probe: still 404; /platform/swagger.json 404; /platform/docs/openapi.json still the HTML redirect stub; /fhir-r4/v1/metadata still 401 without a credential."
+    },
+    {
+      "kind": "docs",
+      "url": "https://satusehat.kemkes.go.id/platform/docs/id/dicom-system/docker-dicom/",
+      "result": "used",
+      "note": "2026-12-15 cross-reference found four documented endpoints the spec lacked: GET /dicom-router (docker-compose.zip) and GET /dicom-router-installer (dicom-system/installer-dicom/, dicom-router.zip), both on the SATUSEHAT API host with the bearer token; and, in interoperability/kefarmasian/ ('Dokumentasi Perhitungan Sisa Obat'), POST /eresep/v2/sign/in and GET /eresep/v2/prescriptions/:nrn on api.kemkes.go.id (sandbox api-stg.dto.kemkes.go.id). All four added. Every other 'HTTP Verb/Method' + URL pair on the portal (152) already matched the spec."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://api-satusehat.kemkes.go.id/openapi.json",
+      "result": "not-found",
+      "note": "2026-12-15 re-probe: still 404; GitHub code search for a SatuSehat OpenAPI returns only third-party repositories (community SDKs and hospital-system projects), none published by Kementerian Kesehatan; apis.guru still has no entry. The Postman workshop workspace was not re-tested this pass."
     }
   ],
   "verifiedAgainst": [
     "ast.json",
     "vendor-docs",
-    "openfn-mocker-exchanges"
+    "openfn-mocker-exchanges",
+    "adaptor-source"
   ],
   "modifications": [],
   "sources": [
@@ -105,9 +118,13 @@
     "https://satusehat.kemkes.go.id/platform/docs/id/kyc/kyc-doc/rest-api-kyc/",
     "https://cdn.jsdelivr.net/npm/@openfn/language-satusehat/ast.json",
     "https://github.com/OpenFn/adaptors/tree/main/packages/satusehat",
-    "https://satusehat.kemkes.go.id/platform/docs/id/whats-new/7/"
+    "https://satusehat.kemkes.go.id/platform/docs/id/whats-new/7/",
+    "https://satusehat.kemkes.go.id/platform/docs/id/dicom-system/docker-dicom/",
+    "https://satusehat.kemkes.go.id/platform/docs/id/dicom-system/installer-dicom/",
+    "https://satusehat.kemkes.go.id/platform/docs/id/interoperability/kefarmasian/",
+    "https://cdn.jsdelivr.net/npm/@openfn/language-satusehat/dist/index.cjs"
   ],
-  "capturedAt": "2026-09-13",
-  "lastCheckedAt": "2026-12-05",
-  "notes": "SATUSEHAT is Indonesia's national health-data exchange (Kementerian Kesehatan). No machine spec is published: the FHIR CapabilityStatement at /fhir-r4/v1/metadata needs a production credential (401), and the developer portal is prose. This spec is therefore authored from the portal's own reference pages, whose navigation doubles as the endpoint inventory. 'Full' here means every endpoint that inventory lists, not just the ones the adaptor names: 29 FHIR R4 resources under /fhir-r4/v1 (4 onboarding — Patient, Practitioner, Organization, Location — and 25 integration resources), the OAuth2 client-credentials token endpoint, the KFA drug/device catalogue (v1 JKN prices, v2 products, v3 alkes), the Master Sarana Index, master wilayah v1 and v2, and the two KYC endpoints: 152 operations over 75 paths. Interactions are modelled exactly as each page documents them rather than assuming the full FHIR verb set, which is why the set differs per resource (Patient has search, read, create and patch but no update; Practitioner is read-only; ImagingStudy and QuestionnaireResponse have no patch; Medication and Slot have no search). BEST-EFFORT, reason docs-only: the resource schemas carry the FHIR R4 elements the SatuSehat examples and field tables show plus the standard R4 element names for that resource, extending a shared DomainResource base — they are documented subsets, not the full R4 StructureDefinitions or the SatuSehat FHIR IG profiles on Simplifier, and servers may return more. Searches return a per-resource searchset Bundle; errors return OperationOutcome; PATCH takes an RFC 6902 JSON Patch document. KNOWN GAP: openfn-mocker drives PUT /fhir-r4/v1/Patient/{id}, which the SatuSehat Patient and MPI pages do not document (they document PATCH for partial updates and no full replace), so it is deliberately absent here rather than invented; that single exchange stays unknown-operation. Everything else the mocker drives now conforms. Re-checked 2026-12-05 against portal release 7.25: no new or changed REST endpoints."
+  "capturedAt": "2026-12-15",
+  "lastCheckedAt": "2026-12-15",
+  "notes": "SATUSEHAT is Indonesia's national health-data exchange (Kementerian Kesehatan). No machine spec is published: the FHIR CapabilityStatement at /fhir-r4/v1/metadata needs a production credential (401), and the developer portal is prose. This spec is therefore authored from the portal's own reference pages, whose navigation doubles as the endpoint inventory. 'Full' here means every endpoint that inventory lists, not just the ones the adaptor names: 29 FHIR R4 resources under /fhir-r4/v1 (4 onboarding — Patient, Practitioner, Organization, Location — and 25 integration resources), the OAuth2 client-credentials token endpoint, the KFA drug/device catalogue (v1 JKN prices, v2 products, v3 alkes), the Master Sarana Index, master wilayah v1 and v2, the two KYC endpoints, the two DICOM Router download endpoints (GET /dicom-router, GET /dicom-router-installer) and the two e-Resep endpoints: 156 operations over 79 paths. Interactions are modelled exactly as each page documents them rather than assuming the full FHIR verb set, which is why the set differs per resource (Patient has search, read, create and patch but no update; Practitioner is read-only; ImagingStudy and QuestionnaireResponse have no patch; Medication and Slot have no search). BEST-EFFORT, reason docs-only: the resource schemas carry the FHIR R4 elements the SatuSehat examples and field tables show plus the standard R4 element names for that resource, extending a shared DomainResource base — they are documented subsets, not the full R4 StructureDefinitions or the SatuSehat FHIR IG profiles on Simplifier, and servers may return more. Searches return a per-resource searchset Bundle; errors return OperationOutcome; PATCH takes an RFC 6902 JSON Patch document. KNOWN GAP: openfn-mocker drives PUT /fhir-r4/v1/Patient/{id}, which the SatuSehat Patient and MPI pages do not document (they document PATCH for partial updates and no full replace), so it is deliberately absent here rather than invented; that single exchange stays unknown-operation. Everything else the mocker drives now conforms. Re-checked 2026-12-15 against portal release 7.25 (still the latest): all 176 current API-relevant pages were fetched (api-catalogue, fhir, master-data, kyc, dicom-system, interoperability, postman-workshop, api-code, whats-new/7) and every 'HTTP Verb/Method' + URL pair was diffed mechanically against the spec: 152 of 152 match. Four documented endpoints sit outside that page pattern and were missing, now added: the DICOM Router pages state the docker-compose.zip and installer zip are downloaded with GET on the API host using the SATUSEHAT bearer token (binary zip bodies, modelled as application/zip), and the Kefarmasian (pharmacy) module documents the e-Resep API used to compute the remaining redeemable quantity (POST /eresep/v2/sign/in, GET /eresep/v2/prescriptions/{nrn}). e-Resep lives on a different host (api.kemkes.go.id; sandbox api-stg.dto.kemkes.go.id) with its own sign-in token, so both paths carry path-level servers and their own security scheme; schemas come from the page's field tables and example response. Adaptor reach: @openfn/language-satusehat 3.1.4 joins every path onto fhir-r4/v1 under configuration.baseUrl and accepts only relative paths, so its get/post/put/patch address the FHIR resources; the non-FHIR services (token, KFA, master data, KYC, DICOM, e-Resep) sit outside that prefix and are described because the portal documents them (the adaptor calls the token endpoint itself when it authenticates). Not present in the docs and so not added: a consent REST service (the Consent page is a FHIR profile/value-mapping page with no URL or verb) and any DICOMweb/WADO route (the DICOM Router pages describe the router's own flow, not a callable SATUSEHAT endpoint)."
 }
