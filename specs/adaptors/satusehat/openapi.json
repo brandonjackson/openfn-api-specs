@@ -3,7 +3,7 @@
   "info": {
     "title": "SatuSehat Platform API",
     "version": "1.0",
-    "description": "SATUSEHAT is Indonesia's national health-data exchange, run by the Ministry of Health (Kementerian Kesehatan). Its platform API has four parts, all on one host and all behind the same OAuth 2.0 client-credentials bearer token: the HL7 FHIR R4 API under `/fhir-r4/v1` (onboarding resources Patient, Practitioner, Organization and Location, plus the clinical integration resources), the token endpoint `/oauth2/v1/accesstoken`, the master-data APIs (KFA drug and device catalogue, Master Sarana Index, master wilayah) and the KYC endpoints. The OpenFn satusehat adaptor exposes only generic get/post/put/patch verbs, so a workflow can call any of these; every documented endpoint is described here.",
+    "description": "SATUSEHAT is Indonesia's national health-data exchange, run by the Ministry of Health (Kementerian Kesehatan). Its platform API has four parts, all on one host and all behind the same OAuth 2.0 client-credentials bearer token: the HL7 FHIR R4 API under `/fhir-r4/v1` (onboarding resources Patient, Practitioner, Organization and Location, plus the clinical integration resources), the token endpoint `/oauth2/v1/accesstoken`, the master-data APIs (KFA drug and device catalogue, Master Sarana Index, master wilayah) the KYC endpoints and the two DICOM Router download endpoints. The portal's pharmacy (Kefarmasian) guide also documents the e-Resep API (`/eresep/v2`), which lives on a different host (api.kemkes.go.id) and has its own sign-in token; it is described here with path-level servers. The OpenFn satusehat adaptor exposes only generic get/post/put/patch verbs, so a workflow can call any of these; every documented endpoint is described here.",
     "x-openfn-adaptor": "satusehat"
   },
   "servers": [
@@ -153,6 +153,14 @@
     {
       "name": "KYC",
       "description": "Patient identity verification (Know Your Customer)."
+    },
+    {
+      "name": "DICOM",
+      "description": "DICOM Router distribution files (docker-compose.zip and the installer zip)."
+    },
+    {
+      "name": "eResep",
+      "description": "e-Resep (national e-prescription) API for pharmacies: sign in and look up a prescription by NRN to compute the remaining redeemable quantity. Separate host and token from the SATUSEHAT API."
     }
   ],
   "paths": {
@@ -9785,6 +9793,183 @@
           }
         }
       }
+    },
+    "/dicom-router": {
+      "get": {
+        "tags": [
+          "DICOM"
+        ],
+        "operationId": "downloadDicomRouterCompose",
+        "summary": "Download the DICOM Router docker-compose.zip",
+        "description": "Download `docker-compose.zip` through the SATUSEHAT API. Authenticated with the SATUSEHAT bearer token. The file is restricted (TERBATAS): it must not be redistributed without written permission from the Ministry of Health.",
+        "responses": {
+          "200": {
+            "description": "The zip file as the response body (binary). The docs say to save the API response and rename it to the file name.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error — FHIR OperationOutcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dicom-router-installer": {
+      "get": {
+        "tags": [
+          "DICOM"
+        ],
+        "operationId": "downloadDicomRouterInstaller",
+        "summary": "Download the DICOM Router installer zip",
+        "description": "Download `dicom-router.zip` through the SATUSEHAT API. Authenticated with the SATUSEHAT bearer token. The file is restricted (TERBATAS): it must not be redistributed without written permission from the Ministry of Health.",
+        "responses": {
+          "200": {
+            "description": "The zip file as the response body (binary). The docs say to save the API response and rename it to the file name.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error — FHIR OperationOutcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/eresep/v2/sign/in": {
+      "servers": [
+        {
+          "url": "https://api.kemkes.go.id",
+          "description": "e-Resep production"
+        },
+        {
+          "url": "https://api-stg.dto.kemkes.go.id",
+          "description": "e-Resep sandbox"
+        }
+      ],
+      "post": {
+        "tags": [
+          "eResep"
+        ],
+        "operationId": "signInEresep",
+        "summary": "Sign in to the e-Resep API",
+        "description": "Authenticate an e-Resep client; the returned data.token is the Bearer token for GET /eresep/v2/prescriptions/{nrn}. No request headers are required.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EresepSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token and its expiry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EresepSignInResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong user or password (message \"Unauthorized\").",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EresepSignInResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/eresep/v2/prescriptions/{nrn}": {
+      "servers": [
+        {
+          "url": "https://api.kemkes.go.id",
+          "description": "e-Resep production"
+        },
+        {
+          "url": "https://api-stg.dto.kemkes.go.id",
+          "description": "e-Resep sandbox"
+        }
+      ],
+      "get": {
+        "tags": [
+          "eResep"
+        ],
+        "operationId": "getEresepPrescription",
+        "summary": "Get a prescription by NRN",
+        "description": "Look up a prescription by its Nomor Resep Nasional, with each medicine's remaining redeemable quantity (package_remain, has_redeemed).",
+        "security": [
+          {
+            "eresepBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nrn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "NRN (Nomor Resep Nasional) to look up, e.g. 240925-SRBBTPY."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The prescription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EresepPrescriptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EresepPrescriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9793,6 +9978,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Bearer token from POST /oauth2/v1/accesstoken."
+      },
+      "eresepBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "e-Resep token: data.token from POST /eresep/v2/sign/in. Not the SATUSEHAT OAuth token."
       }
     },
     "schemas": {
@@ -15176,6 +15366,318 @@
           },
           "data": {
             "$ref": "#/components/schemas/KycChallenge"
+          }
+        }
+      },
+      "EresepSignInRequest": {
+        "type": "object",
+        "required": [
+          "user",
+          "password"
+        ],
+        "properties": {
+          "user": {
+            "type": "string",
+            "description": "User registered as an e-Resep client."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password of that e-Resep client user."
+          }
+        }
+      },
+      "EresepToken": {
+        "type": "object",
+        "description": "e-Resep authentication result.",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token to send as Bearer on subsequent e-Resep requests."
+          },
+          "expired": {
+            "type": "integer",
+            "description": "Unix timestamp at which the token expires."
+          }
+        }
+      },
+      "EresepSignInResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "HTTP status of the response (200: success, 401: wrong user/password)."
+          },
+          "error": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "description": "\"Success\" or \"Unauthorized\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/EresepToken"
+          }
+        }
+      },
+      "EresepMedicine": {
+        "type": "object",
+        "description": "One prescribed medicine of an e-Resep prescription.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "KFA product code; empty for compounded (racikan) items."
+          },
+          "name": {
+            "type": "string"
+          },
+          "iteration": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "description": "Examples in the docs: EP, SD, NC."
+          },
+          "route": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "integer"
+          },
+          "period": {
+            "type": "integer"
+          },
+          "period_unit": {
+            "type": "string"
+          },
+          "package_unit": {
+            "type": "string"
+          },
+          "package_amount": {
+            "type": "number"
+          },
+          "package_remain": {
+            "type": "number"
+          },
+          "package_total": {
+            "type": "number"
+          },
+          "info": {
+            "type": "string"
+          },
+          "has_redeemed": {
+            "type": "boolean",
+            "description": "true: can no longer be redeemed; false: can still be redeemed."
+          },
+          "validity_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validity_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dosage_value": {
+            "type": "number"
+          },
+          "dosage_unit": {
+            "type": "string"
+          },
+          "dosage_code": {
+            "type": "string"
+          },
+          "authored_on": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ingredient": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "strength": {
+                  "type": "object",
+                  "properties": {
+                    "numerator": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "denominator": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "EresepPrescription": {
+        "type": "object",
+        "description": "An e-Resep prescription looked up by NRN (Nomor Resep Nasional).",
+        "properties": {
+          "sep": {
+            "type": "string",
+            "description": "Shown in the docs example only (BPJS SEP number)."
+          },
+          "healthcare": {
+            "type": "object",
+            "description": "Facility where the prescription was written.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Examples in the docs: practitioner, healthcare."
+                },
+                "display": {
+                  "type": "string"
+                },
+                "contact": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "patient": {
+            "type": "object",
+            "description": "The patient the prescription was given to.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "full_name": {
+                "type": "string"
+              },
+              "gender": {
+                "type": "string"
+              },
+              "birth_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "birth_age": {
+                "type": "object",
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  },
+                  "month": {
+                    "type": "integer"
+                  },
+                  "day": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "weight": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                }
+              },
+              "height": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "medicines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EresepMedicine"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "medicine": {
+                "type": "object",
+                "properties": {
+                  "item_count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "EresepPrescriptionResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "HTTP status of the response (200: success, 401: wrong user/password)."
+          },
+          "error": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "description": "\"Success\" or \"Unauthorized\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/EresepPrescription"
           }
         }
       }

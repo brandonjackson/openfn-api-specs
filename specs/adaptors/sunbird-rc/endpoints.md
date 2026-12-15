@@ -2,9 +2,15 @@
 
 <!-- derived from openapi.json by `pnpm specs index sunbird-rc` — do not edit by hand -->
 
-base: https://sunbirdrc.dev/api/v1, https://{registryHost} | auth: apiKey (header Token) | 101 operations in 16 resources
+base: https://sunbirdrc.dev/api/v1, https://{registryHost} | auth: apiKey (header Token) | 105 operations in 17 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
+
+## Claim service
+- POST /api/v1/getClaims — claimServiceListClaims: List the claims an attestor may attest
+- POST /api/v1/getClaims/{claimId} — claimServiceGetClaim: Read a claim with its notes
+- POST /api/v1/claims — claimServiceCreateClaim: Raise a claim
+- POST /api/v1/claims/{claimId} — claimServiceAttestClaim: Close a claim as its attestor
 
 ## Credential Schemas
 - GET /credential-schema — getCredentialSchemas: Get credential schema by tags

@@ -69,6 +69,10 @@
       "description": "Sunbird RC registry service (authored from the registry's Spring controllers)"
     },
     {
+      "name": "Claim service",
+      "description": "Sunbird RC claim service (claim-ms), authored from its Spring controller"
+    },
+    {
       "name": "Registry attestation policies",
       "description": "Sunbird RC registry service (authored from the registry's Spring controllers)"
     },
@@ -2447,13 +2451,16 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
+                  "description": "One page of claims, as assembled by the claim service.",
                   "properties": {
                     "content": {
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/RegistryClaim"
                       }
+                    },
+                    "totalPages": {
+                      "type": "integer"
                     },
                     "totalElements": {
                       "type": "integer"
@@ -2514,11 +2521,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Claim",
+            "description": "The claim and its notes, as answered by the claim service",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RegistryClaim"
+                  "$ref": "#/components/schemas/RegistryClaimWithNotes"
                 }
               }
             }
@@ -2596,11 +2603,11 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The response params only (no envelope): status SUCCESSFUL",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RegistryResponse"
+                  "$ref": "#/components/schemas/RegistryResponseParams"
                 }
               }
             }
@@ -2621,6 +2628,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegistryResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "status UNSUCCESSFUL with errmsg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryResponseParams"
                 }
               }
             }
@@ -2848,14 +2865,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Policies",
+            "description": "Envelope whose result is the list of policies",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RegistryAttestationPolicy"
-                  }
+                  "$ref": "#/components/schemas/RegistryAttestationPolicyList"
                 }
               }
             }
@@ -3138,7 +3152,9 @@
             "description": "Uploaded file references",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryDocumentsResponse"
+                }
               }
             }
           },
@@ -3161,6 +3177,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Not authorised for this record (empty body)"
           }
         }
       },
@@ -3215,7 +3234,9 @@
             "description": "Result",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryDocumentsResponse"
+                }
               }
             }
           },
@@ -3238,6 +3259,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Not authorised for this record (empty body)"
           }
         }
       }
@@ -3380,7 +3404,9 @@
             "description": "Result",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryDocumentsResponse"
+                }
               }
             }
           },
@@ -3403,6 +3429,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Not authorised for this record (empty body)"
           }
         }
       },
@@ -3541,7 +3570,17 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": {}
+              "schema": {
+                "type": "object",
+                "required": [
+                  "signedCredentials"
+                ],
+                "properties": {
+                  "signedCredentials": {
+                    "description": "The signed credential to verify (JSON object, or its string form)."
+                  }
+                }
+              }
             }
           }
         },
@@ -3570,6 +3609,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegistryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The credential is revoked ({ verified: false, results }), or verification failed (empty body)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -5947,6 +6004,286 @@
           }
         }
       }
+    },
+    "/api/v1/getClaims": {
+      "post": {
+        "operationId": "claimServiceListClaims",
+        "summary": "List the claims an attestor may attest",
+        "tags": [
+          "Claim service"
+        ],
+        "description": "Claims whose attestorEntity is `entity` and whose conditions the attestor meets. (Authored from java/claim ClaimsController at Sunbird-RC/sunbird-rc-core@6bac77b. This is the claim service (claim-ms, port 8082), which the registry calls and the reference nginx gateway also exposes under /claim-ms/; it takes no token and trusts the attestorInfo it is given.)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Zero-based page (Spring Pageable)."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page size (Spring Pageable)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "entity",
+                  "attestorInfo"
+                ],
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "description": "Attestor entity type."
+                  },
+                  "attestorInfo": {
+                    "description": "The attestor's own registry record, used to decide whether they may see or attest the claim.",
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claims",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "One page of claims, as assembled by the claim service.",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegistryClaim"
+                      }
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    },
+                    "totalElements": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error (plain or empty body)"
+          }
+        }
+      }
+    },
+    "/api/v1/getClaims/{claimId}": {
+      "post": {
+        "operationId": "claimServiceGetClaim",
+        "summary": "Read a claim with its notes",
+        "tags": [
+          "Claim service"
+        ],
+        "description": "Answers only when attestorInfo is the requestor or an authorised attestor of the claim. (Authored from java/claim ClaimsController at Sunbird-RC/sunbird-rc-core@6bac77b. This is the claim service (claim-ms, port 8082), which the registry calls and the reference nginx gateway also exposes under /claim-ms/; it takes no token and trusts the attestorInfo it is given.)",
+        "parameters": [
+          {
+            "name": "claimId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "attestorInfo"
+                ],
+                "properties": {
+                  "attestorInfo": {
+                    "description": "The attestor's own registry record, used to decide whether they may see or attest the claim.",
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The claim and its notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryClaimWithNotes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Neither the requestor nor an authorised attestor (empty body)"
+          },
+          "404": {
+            "description": "No such claim (empty body)"
+          }
+        }
+      }
+    },
+    "/api/v1/claims": {
+      "post": {
+        "operationId": "claimServiceCreateClaim",
+        "summary": "Raise a claim",
+        "tags": [
+          "Claim service"
+        ],
+        "description": "Stores a claim and its first note. (Authored from java/claim ClaimsController at Sunbird-RC/sunbird-rc-core@6bac77b. This is the claim service (claim-ms, port 8082), which the registry calls and the reference nginx gateway also exposes under /claim-ms/; it takes no token and trusts the attestorInfo it is given.)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "dev.sunbirdrc.pojos.dto.ClaimDTO",
+                "properties": {
+                  "entity": {
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "type": "string"
+                  },
+                  "propertyURI": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "conditions": {
+                    "type": "string"
+                  },
+                  "attestorEntity": {
+                    "type": "string"
+                  },
+                  "requestorName": {
+                    "type": "string"
+                  },
+                  "propertyData": {
+                    "type": "string"
+                  },
+                  "attestationId": {
+                    "type": "string"
+                  },
+                  "attestationName": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryClaim"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error (plain or empty body)"
+          }
+        }
+      }
+    },
+    "/api/v1/claims/{claimId}": {
+      "post": {
+        "operationId": "claimServiceAttestClaim",
+        "summary": "Close a claim as its attestor",
+        "tags": [
+          "Claim service"
+        ],
+        "description": "Marks the claim CLOSED, stamps attestedOn and attestorUserId, and adds `notes` when given. (Authored from java/claim ClaimsController at Sunbird-RC/sunbird-rc-core@6bac77b. This is the claim service (claim-ms, port 8082), which the registry calls and the reference nginx gateway also exposes under /claim-ms/; it takes no token and trusts the attestorInfo it is given.)",
+        "parameters": [
+          {
+            "name": "claimId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "attestorInfo",
+                  "userId"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "attestorInfo": {
+                    "description": "The attestor's own registry record, used to decide whether they may see or attest the claim.",
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "userId": {
+                    "type": "string",
+                    "description": "Recorded as attestorUserId."
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "Sent by the registry (GRANT_CLAIM or REJECT_CLAIM); this handler does not read it."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated claim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryClaim"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Claim not found, already processed, or attestor not authorised (plain or empty body)"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6704,12 +7041,50 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ]
           },
           "attestationProperties": {
-            "type": "object"
+            "description": "The properties to attest (declared as Object: a map of name to JSON path in the reference schemas)."
           },
           "attestorPlugin": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "AttestationType (manual or automated)."
+          },
+          "conditions": {
+            "type": "string",
+            "description": "Expression that identifies the attestor."
+          },
+          "attestorSignin": {
+            "type": "string"
+          },
+          "credentialTemplate": {
+            "description": "Credential template for the attestation (object or URL)."
+          },
+          "updatedAt": {
+            "description": "Timestamp (java.util.Date; whether it is written as an ISO string or epoch milliseconds depends on the service's Jackson configuration)."
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "additionalInput": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "attestationSteps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "onComplete": {
             "type": "string"
           }
         }
@@ -6719,7 +7094,8 @@
         "additionalProperties": true,
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "UUID."
           },
           "entity": {
             "type": "string"
@@ -6731,12 +7107,46 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ]
           },
           "attestationName": {
             "type": "string"
+          },
+          "createdAt": {
+            "description": "Timestamp (java.util.Date; whether it is written as an ISO string or epoch milliseconds depends on the service's Jackson configuration)."
+          },
+          "updatedAt": {
+            "description": "Timestamp (java.util.Date; whether it is written as an ISO string or epoch milliseconds depends on the service's Jackson configuration)."
+          },
+          "attestedOn": {
+            "description": "Timestamp (java.util.Date; whether it is written as an ISO string or epoch milliseconds depends on the service's Jackson configuration)."
+          },
+          "conditions": {
+            "type": "string",
+            "description": "Expression that identifies who may attest."
+          },
+          "attestorEntity": {
+            "type": "string"
+          },
+          "requestorName": {
+            "type": "string"
+          },
+          "propertyData": {
+            "type": "string",
+            "description": "The claimed property data, JSON-encoded as a string."
+          },
+          "attestationId": {
+            "type": "string"
+          },
+          "attestorUserId": {
+            "type": "string"
           }
-        }
+        },
+        "description": "A claim (attestation request) as stored by the claim service (dev.sunbirdrc.claim.entity.Claim)."
       },
       "credentialSchemaItem": {
         "description": "One stored credential-schema version as the credential-schema service formats it (SchemaService.formatResponse): the W3C schema document plus its tags, lifecycle status and audit fields.",
@@ -6973,6 +7383,87 @@
           }
         },
         "additionalProperties": true
+      },
+      "RegistryClaimNote": {
+        "type": "object",
+        "description": "A note on a claim (dev.sunbirdrc.claim.entity.ClaimNote).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "propertyURI": {
+            "type": "string"
+          },
+          "addedBy": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Timestamp (java.util.Date; whether it is written as an ISO string or epoch milliseconds depends on the service's Jackson configuration)."
+          },
+          "claimId": {
+            "type": "string"
+          }
+        }
+      },
+      "RegistryClaimWithNotes": {
+        "type": "object",
+        "description": "A claim with its notes (dev.sunbirdrc.claim.dto.ClaimWithNotesDTO).",
+        "properties": {
+          "claim": {
+            "$ref": "#/components/schemas/RegistryClaim"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegistryClaimNote"
+            }
+          }
+        }
+      },
+      "RegistryDocumentsResponse": {
+        "type": "object",
+        "description": "Result of a document upload or delete (dev.sunbirdrc.registry.model.dto.DocumentsResponse).",
+        "properties": {
+          "documentLocations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Object paths of the files stored (or deleted)."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the files that failed."
+          }
+        }
+      },
+      "RegistryAttestationPolicyList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RegistryResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RegistryAttestationPolicy"
+                }
+              }
+            }
+          }
+        ],
+        "description": "The registry envelope with the attestation policies in `result`."
       }
     },
     "securitySchemes": {

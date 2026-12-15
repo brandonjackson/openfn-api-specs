@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Odoo External API",
-    "version": "19.0",
-    "description": "The externally reachable Odoo API, as documented in Odoo 19.0's External RPC API and External JSON-2 API references. Three transports reach the same Models API: XML-RPC (POST /xmlrpc/2/common for version/login/authenticate, POST /xmlrpc/2/object for execute_kw), which is what the OpenFn odoo adaptor uses through the odoo-await client; JSON-RPC (POST /jsonrpc, plus the web client's POST /web/session/authenticate); and, new in 19.0, the JSON-2 API (POST /json/2/{model}/{method}, bearer API key). XML-RPC and JSON-RPC are deprecated since 19.0 and scheduled for removal in Odoo 22 / Online 21.1. The set of callable models and methods is specific to each database (see its /doc page), so model and method are parameters, not enumerated paths. XML-RPC bodies are text/xml methodCall/methodResponse documents and are described as strings.",
+    "version": "20.0",
+    "description": "The externally reachable Odoo API, as documented in the External RPC API and External JSON-2 API references of Odoo 19.0 and 20.0. Three transports reach the same Models API: XML-RPC (POST /xmlrpc/2/common for version/login/authenticate, POST /xmlrpc/2/object for execute_kw), which is what the OpenFn odoo adaptor uses through the odoo-await client; JSON-RPC (POST /jsonrpc, plus the web client's POST /web/session/authenticate); and, since 19.0, the JSON-2 API (POST /json/2/{model}/{method}, bearer API key). XML-RPC and JSON-RPC are deprecated since 19.0: the db service was removed in Odoo 20 / Online 19.1, and the common and object services are scheduled for removal in Odoo 22 / Online 21.1. The JSON-2 migration guide names the HTTP replacements for the common and db services, GET /web/version and the /web/database controllers, which are modelled here too. The set of callable models and methods is specific to each database (see its /doc page), so model and method are parameters, not enumerated paths. XML-RPC bodies are text/xml methodCall/methodResponse documents and are described as strings.",
     "x-openfn-adaptor": "odoo"
   },
   "servers": [
@@ -218,6 +218,497 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Json2Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xmlrpc/2/db": {
+      "post": {
+        "operationId": "xmlrpcDb",
+        "summary": "Database service (removed in Odoo 20)",
+        "description": "The db service: create_database, duplicate_database, drop, dump, restore, change_admin_password, rename, migrate_databases, db_exist, list, list_lang, list_countries and server_version. Removed in Odoo 20 (fall 2026) and Odoo Online 19.1; present through 19.0. Replaced by the /web/database controllers and GET /web/version. The adaptor never calls it.",
+        "tags": [
+          "XML-RPC"
+        ],
+        "deprecated": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/XmlRpcMethodCall"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "methodResponse (a fault is also returned with 200)",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/XmlRpcMethodResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xmlrpc/{service}": {
+      "post": {
+        "operationId": "xmlrpcLegacy",
+        "summary": "Legacy XML-RPC entry point",
+        "description": "The historical /xmlrpc endpoint: the same common, db and object services as /xmlrpc/2/{service}, but faults carry faultCode as a string. Deprecated with the rest of XML-RPC; the adaptor uses /xmlrpc/2.",
+        "tags": [
+          "XML-RPC"
+        ],
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "common",
+                "db",
+                "object"
+              ]
+            },
+            "description": "RPC service name (db is gone from Odoo 20)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/XmlRpcMethodCall"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "methodResponse (a fault is also returned with 200)",
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/XmlRpcMethodResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/web/version": {
+      "get": {
+        "operationId": "getVersion",
+        "summary": "Get the server version",
+        "description": "Replaces the common service's version() function and the db service's server_version().",
+        "tags": [
+          "Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "Server version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/web/database/create": {
+      "post": {
+        "operationId": "createDatabase",
+        "summary": "Create a database",
+        "description": "Database manager controller that replaces the db service's create_database. On success the new session is logged in as the created user.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "name",
+                  "login",
+                  "password",
+                  "lang",
+                  "phone"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Database name (letters, numbers, underscores, hyphens or dots)."
+                  },
+                  "login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "demo": {
+                    "type": "string",
+                    "description": "Any non-empty value loads demonstration data."
+                  },
+                  "lang": {
+                    "type": "string",
+                    "example": "en_US"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "country_code": {
+                    "type": "string",
+                    "description": "Read by the controller; not listed in the migration guide."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The database manager HTML page, re-rendered with an error message when the operation failed.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Success: redirect to /odoo."
+          }
+        }
+      }
+    },
+    "/web/database/duplicate": {
+      "post": {
+        "operationId": "duplicateDatabase",
+        "summary": "Duplicate a database",
+        "description": "Replaces the db service's duplicate_database.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "name",
+                  "new_name"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "new_name": {
+                    "type": "string"
+                  },
+                  "neutralize_database": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Not neutralized by default."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The database manager HTML page, re-rendered with an error message when the operation failed.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Success: redirect to /web/database/manager."
+          }
+        }
+      }
+    },
+    "/web/database/drop": {
+      "post": {
+        "operationId": "dropDatabase",
+        "summary": "Drop a database",
+        "description": "Replaces the db service's drop.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "name"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The database manager HTML page, re-rendered with an error message when the operation failed.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Success: redirect to /web/database/manager."
+          }
+        }
+      }
+    },
+    "/web/database/backup": {
+      "post": {
+        "operationId": "backupDatabase",
+        "summary": "Back up a database",
+        "description": "Replaces the db service's dump. The backup is returned in the HTTP response as a binary download (Content-Type application/octet-stream, Content-Disposition <name>_<timestamp>.<backup_format>); on failure the database manager HTML page is returned with an error message instead.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "name"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "backup_format": {
+                    "type": "string",
+                    "default": "zip"
+                  },
+                  "filestore": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Read by the controller; not listed in the migration guide."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The backup file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/web/database/change_password": {
+      "post": {
+        "operationId": "changeMasterPassword",
+        "summary": "Change the master password",
+        "description": "Replaces the db service's change_admin_password.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "master_pwd_new"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "master_pwd_new": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The database manager HTML page, re-rendered with an error message when the operation failed.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Success: redirect to /web/database/manager."
+          }
+        }
+      }
+    },
+    "/web/database/restore": {
+      "post": {
+        "operationId": "restoreDatabase",
+        "summary": "Restore a database from a backup",
+        "description": "Replaces the db service's restore.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "master_pwd",
+                  "name",
+                  "backup_file"
+                ],
+                "properties": {
+                  "master_pwd": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "The server's master password."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "backup_file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The backup file."
+                  },
+                  "copy": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Not copied by default."
+                  },
+                  "neutralize_database": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Not neutralized by default. The migration guide calls this input neutralize; the 19.0 controller reads neutralize_database."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The database manager HTML page, re-rendered with an error message when the operation failed.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Success: redirect to /web/database/manager."
+          }
+        }
+      }
+    },
+    "/web/database/list": {
+      "post": {
+        "operationId": "listDatabases",
+        "summary": "List databases",
+        "description": "Replaces the db service's list. A JSON-RPC controller: post an empty JSON object; the database names come back under result.",
+        "tags": [
+          "Database manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json-rpc": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseList"
                 }
               }
             }
@@ -516,7 +1007,7 @@
       },
       "XmlRpcMethodCall": {
         "type": "string",
-        "description": "An XML-RPC <methodCall> document (text/xml). On /xmlrpc/2/common the methodName is version, login(db, login, password) or authenticate(db, login, password, user_agent_env); on /xmlrpc/2/object it is execute_kw(db, uid, password, model, method, args, kwargs) (or the older execute).",
+        "description": "An XML-RPC <methodCall> document (text/xml). On /xmlrpc/2/common the methodName is version, login(db, login, password) or authenticate(db, login, password, user_agent_env); on /xmlrpc/2/object it is execute_kw(db, uid, password, model, method, args, kwargs) (or the older execute); on the db service (through Odoo 19) it is one of the 13 database functions.",
         "example": "<?xml version=\"1.0\"?><methodCall><methodName>execute_kw</methodName><params><param><value><string>mydb</string></value></param><param><value><int>2</int></value></param><param><value><string>secret</string></value></param><param><value><string>res.partner</string></value></param><param><value><string>search_read</string></value></param><param><value><array><data/></array></value></param></params></methodCall>"
       },
       "XmlRpcMethodResponse": {
@@ -567,6 +1058,52 @@
           "name",
           "message"
         ]
+      },
+      "ServerVersion": {
+        "type": "object",
+        "properties": {
+          "version_info": {
+            "type": "array",
+            "items": {},
+            "description": "Version tuple: major, minor, micro, release level, serial, and an edition marker."
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "version_info": [
+            19,
+            0,
+            0,
+            "final",
+            0,
+            ""
+          ],
+          "version": "19.0"
+        }
+      },
+      "DatabaseList": {
+        "type": "object",
+        "properties": {
+          "jsonrpc": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Database names."
+          },
+          "error": {
+            "$ref": "#/components/schemas/JsonRpcError"
+          }
+        }
       }
     },
     "securitySchemes": {

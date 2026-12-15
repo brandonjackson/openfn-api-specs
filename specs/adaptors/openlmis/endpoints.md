@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openlmis` — do not edit by hand -->
 
-base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 484 operations in 91 resources
+base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 485 operations in 92 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -134,6 +134,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /forecastingSettings/{id} — updateForecastingSettingsById: Updates an existing forecasting setting, with the same commodity type rules as creation.
 - DELETE /forecastingSettings/{id} — deleteForecastingSettingsById: Removes a forecasting setting. Forecasts keep the values they were computed from.
 - GET /forecastingSettings/{id}/auditLog — getForecastingSettingsAuditLog: Returns all or part of the forecasting setting's audit log.
+
+## forecasts
+- POST /forecasts/prepare — createForecastsPrepare: Prepares a DRAFT forecast for a facility, program and target year, with one vaccine line item per product of the progra…
 
 ## geographicLevels
 - GET /geographicLevels — getGeographicLevels: Get all geographicLevels.

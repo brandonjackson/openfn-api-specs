@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index satusehat` — do not edit by hand -->
 
-base: https://api-satusehat.kemkes.go.id, https://api-satusehat-stg.dto.kemkes.go.id | auth: http/bearer | 152 operations in 33 resources
+base: https://api-satusehat.kemkes.go.id, https://api-satusehat-stg.dto.kemkes.go.id | auth: http/bearer | 156 operations in 35 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -57,6 +57,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /fhir-r4/v1/Condition/{id} — readCondition: Read one Condition by id
 - PUT /fhir-r4/v1/Condition/{id} — updateCondition: Update a Condition
 - PATCH /fhir-r4/v1/Condition/{id} — patchCondition: Patch a Condition
+
+## DICOM
+- GET /dicom-router — downloadDicomRouterCompose: Download the DICOM Router docker-compose.zip
+- GET /dicom-router-installer — downloadDicomRouterInstaller: Download the DICOM Router installer zip
 
 ## DiagnosticReport
 - GET /fhir-r4/v1/DiagnosticReport — searchDiagnosticReport: Search DiagnosticReport resources
@@ -223,3 +227,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /fhir-r4/v1/Specimen/{id} — readSpecimen: Read one Specimen by id
 - PUT /fhir-r4/v1/Specimen/{id} — updateSpecimen: Update a Specimen
 - PATCH /fhir-r4/v1/Specimen/{id} — patchSpecimen: Patch a Specimen
+
+## eResep
+- POST /eresep/v2/sign/in — signInEresep: Sign in to the e-Resep API
+- GET /eresep/v2/prescriptions/{nrn} — getEresepPrescription: Get a prescription by NRN

@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 471 operations in 16 resources
+base: https://api.anthropic.com | auth: not declared | 491 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -180,6 +180,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/workspaces/{workspace_id}/members?beta=true — beta_create_workspace_member_v1_organizations_workspaces__workspace_id__members_post: Create Workspace Member
 - GET /v1/organizations/api_keys/{api_key_id}?beta=true — beta_get_api_key_v1_organizations_api_keys__api_key_id__get: Get API Key
 - POST /v1/organizations/api_keys/{api_key_id}?beta=true — beta_update_api_key_v1_organizations_api_keys__api_key_id__post: Update API Key
+- DELETE /v1/organizations/api_keys/{api_key_id}?beta=true — beta_delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete: Delete Admin API Key
 - GET /v1/organizations/api_keys?beta=true — beta_list_api_keys_v1_organizations_api_keys_get: List API Keys
 - GET /v1/organizations/usage_report/messages?beta=true — beta_get_messages_usage_report_v1_organizations_usage_report_messages_get: Get Messages Usage Report
 - GET /v1/organizations/usage_report/claude_code?beta=true — beta_get_claude_code_usage_report_v1_organizations_usage_report_claude_code_get: Get Claude Code Usage Report
@@ -345,6 +346,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/workspaces/{workspace_id}/members — create_workspace_member_v1_organizations_workspaces__workspace_id__members_post: Create Workspace Member
 - GET /v1/organizations/api_keys/{api_key_id} — get_api_key_v1_organizations_api_keys__api_key_id__get: Get API Key
 - POST /v1/organizations/api_keys/{api_key_id} — update_api_key_v1_organizations_api_keys__api_key_id__post: Update API Key
+- DELETE /v1/organizations/api_keys/{api_key_id} — delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete: Delete Admin API Key
 - GET /v1/organizations/api_keys — list_api_keys_v1_organizations_api_keys_get: List API Keys
 - GET /v1/organizations/me — get_current_organization_v1_organizations_me_get: Get Current Organization
 - GET /v1/organizations/external_keys — list_external_keys_v1_organizations_external_keys_get: List External Keys
@@ -400,6 +402,24 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/rbac_roles — list_rbac_roles_v1_organizations_rbac_roles_get: List RBAC Roles
 - GET /v1/organizations/rbac_roles/{rbac_role_id} — get_rbac_role_v1_organizations_rbac_roles__role_id__get: Get RBAC Role
 - GET /v1/organizations/rbac_roles/{rbac_role_id}/permissions — list_rbac_role_permissions_v1_organizations_rbac_roles__role_id__permissions_get: List RBAC Role Permissions
+- GET /v1/organizations/plugins — list_plugins_v1_organizations_plugins_get: List Plugins
+- POST /v1/organizations/plugins — create_plugin_v1_organizations_plugins_post: Create Plugin
+- GET /v1/organizations/plugins/{plugin_id} — get_plugin_v1_organizations_plugins__plugin_id__get: Get Plugin
+- POST /v1/organizations/plugins/{plugin_id} — update_plugin_v1_organizations_plugins__plugin_id__post: Update Plugin
+- DELETE /v1/organizations/plugins/{plugin_id} — delete_plugin_v1_organizations_plugins__plugin_id__delete: Delete Plugin
+- GET /v1/organizations/plugins/{plugin_id}/installation_settings — list_plugin_installation_settings_v1_organizations_plugins__plugin_id__installation_settings_get: List Plugin Installation Settings
+- GET /v1/organizations/plugins/{plugin_id}/shares — list_plugin_shares_v1_organizations_plugins__plugin_id__shares_get: List Plugin Shares
+- GET /v1/organizations/plugins/{plugin_id}/versions — list_plugin_versions_v1_organizations_plugins__plugin_id__versions_get: List Plugin Versions
+- POST /v1/organizations/plugins/{plugin_id}/versions — create_plugin_version_v1_organizations_plugins__plugin_id__versions_post: Create Plugin Version
+- GET /v1/organizations/plugins/{plugin_id}/versions/{version} — get_plugin_version_v1_organizations_plugins__plugin_id__versions__version__get: Get Plugin Version
+- GET /v1/organizations/plugins/{plugin_id}/versions/{version}/content — get_plugin_version_content_v1_organizations_plugins__plugin_id__versions__version__content_get: Download Plugin Version Archive
+- POST /v1/organizations/plugin_marketplaces/validate_repository — validate_plugin_marketplace_repository_v1_organizations_plugin_marketplaces_validate_repository_post: Validate Plugin Marketplace Repository
+- POST /v1/organizations/plugin_marketplaces/validate_archive — validate_plugin_marketplace_archive_v1_organizations_plugin_marketplaces_validate_archive_post: Validate Plugin Marketplace Archive
+- POST /v1/organizations/plugins/{plugin_id}/installation_settings/{target} — set_plugin_installation_setting_v1_organizations_plugins__plugin_id__installation_settings__target__post: Set Plugin Installation Setting
+- DELETE /v1/organizations/plugins/{plugin_id}/installation_settings/{target} — remove_plugin_installation_setting_v1_organizations_plugins__plugin_id__installation_settings__target__delete: Remove Plugin Installation Setting
+- GET /v1/organizations/plugin_marketplaces — list_plugin_marketplaces_v1_organizations_plugin_marketplaces_get: List Plugin Marketplaces
+- GET /v1/organizations/plugin_marketplaces/{marketplace_id} — get_plugin_marketplace_v1_organizations_plugin_marketplaces__marketplace_id__get: Get Plugin Marketplace
+- POST /v1/organizations/plugin_marketplaces/{marketplace_id} — update_plugin_marketplace_v1_organizations_plugin_marketplaces__marketplace_id__post: Update Plugin Marketplace
 - GET /v1/organizations/analytics/summaries — get_summaries_v1_organizations_analytics_summaries_get: Get Activity Summaries
 - GET /v1/organizations/analytics/users — get_users_v1_organizations_analytics_users_get: List User Activity
 - GET /v1/organizations/analytics/apps/chat/projects — get_projects_v1_organizations_analytics_apps_chat_projects_get: Get Chat Project Usage

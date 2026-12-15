@@ -1,8 +1,8 @@
-# OCL API (ocl) v2.3.296-51e687d5
+# OCL API (ocl) v2.3.300-dc00bb15
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
-base: https://api.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1525 operations in 25 resources
+base: https://api.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1524 operations in 25 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -1570,7 +1570,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /users/{user}/sources/{source}/{version}/resources-checksums/ — users_sources_resources-checksums_list
 - GET /users/{user}/sources/{source}/{version}/summary/ — getUsersUserSourcesSourceVersionSummary
 - PUT /users/{user}/sources/{source}/{version}/summary/ — putUsersUserSourcesSourceVersionSummary
-- POST /users/{user}/sso-migrate/ — users_sso-migrate_create
 - GET /users/{user}/tasks/ — users_tasks_list
 - GET /users/{user}/url-registry/ — users_url-registry_list
 - POST /users/{user}/url-registry/ — users_url-registry_create

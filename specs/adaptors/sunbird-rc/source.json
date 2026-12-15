@@ -62,12 +62,36 @@
       "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/notification-service/notification-service.yaml",
       "result": "rejected",
       "note": "vendor Swagger 2.0 for the internal notification service (GET/POST /notification, /health); not routed by the reference gateway, so not reachable from an adaptor's baseUrl in the reference deployment. Same for encryption-service/enc-service.yaml (eGov /crypto/v1/_encrypt|_decrypt) and id-gen-service."
+    },
+    {
+      "kind": "openapi",
+      "url": "https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/api-documentation/registry-api.yaml",
+      "result": "not-found",
+      "note": "2026-12-15 re-check: main is still 6bac77b (2026-09-30; latest tag v2.1.0.1). api-documentation/ still holds only issue-api.yaml, schema-api.yaml and identity-api.yaml, and all three re-fetched with the committed sha256. No registry spec; the registry's baseSwagger.json is only the template its per-deployment generator fills in."
+    },
+    {
+      "kind": "source",
+      "url": "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/java/claim/src/main/java/dev/sunbirdrc/claim",
+      "result": "used",
+      "note": "2026-12-15: the claim service (claim-ms, port 8082), routed by the reference nginx gateway at /claim-ms/. ClaimsController declares POST /api/v1/getClaims, POST /api/v1/getClaims/{claimId}, POST /api/v1/claims, POST /api/v1/claims/{claimId} and GET /health; the four POSTs were authored from the controller, ClaimService, the Claim and ClaimNote entities, ClaimWithNotesDTO and pojos ClaimDTO (its /health shares the existing /health path). The same pass re-read every mapping in the nine registry controllers (50 operations, all present) and corrected the response shapes listed in notes."
+    },
+    {
+      "kind": "postman",
+      "url": "https://www.postman.com/samagrax/samagra-public/collection/7043186-2e6efef2-53ce-4e86-a6e5-4fc851f1098f",
+      "result": "rejected",
+      "note": "'Sunbird Registry and Credential' in samagraX's public workspace (2022-02-02, 28 requests): a third-party collection, not published by the Sunbird-RC organisation, that walks the registry API for two sample entities (Teacher, Student). It predates the current controllers (it still posts attestation requests to /api/v1/{entity}/{entityId}/{property}/{propertyId}/send, which is /api/v1/send today), so it is neither a vendor spec nor current."
+    },
+    {
+      "kind": "swagger",
+      "url": "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/metrics/interfaces/metrics-api.yaml",
+      "result": "rejected",
+      "note": "vendor Swagger 2.0 for the internal metrics service (GET /health, /v1/metrics, /v1/aggregates); like the notification, encryption and id-gen services it is not routed by the reference gateway, so it stays out. apis.guru has no Sunbird RC entry and SwaggerHub returns only Sunbird ED (learning platform) APIs by individual users."
     }
   ],
   "verifiedAgainst": [
     "ast.json",
     "adaptor-source",
-    "sunbird-rc-core@6bac77b73007 (registry + services)"
+    "sunbird-rc-core@6bac77b73007 (registry + claim service + services)"
   ],
   "sources": [
     "https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/api-documentation/issue-api.yaml",
@@ -79,9 +103,10 @@
     "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/credentials-service/src",
     "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/identity-service/src",
     "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/services/oid4vc-service/src",
-    "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/nginx/nginx.conf"
+    "https://github.com/Sunbird-RC/sunbird-rc-core/blob/6bac77b73007e2334fe3cf001b7fb8b23d678d74/nginx/nginx.conf",
+    "https://github.com/Sunbird-RC/sunbird-rc-core/tree/6bac77b73007e2334fe3cf001b7fb8b23d678d74/java/claim/src/main/java/dev/sunbirdrc/claim"
   ],
-  "capturedAt": "2026-12-06",
-  "lastCheckedAt": "2026-12-06",
-  "notes": "Sunbird RC is multi-component, and the adaptor reaches more than one component: issueCredential/getCredential/downloadCredential call the credential service (/credentials/...), its put() example targets the credential-schema service's /template/{id}, and its generic get/post/put/del/request reach whatever baseUrl points at, including the registry's /api/v1/<entity> routes. Since 2026-12-06 it also carries 31 operations authored from the services' own controllers at the same commit: 17 routes the three published YAMLs omit (schema versioning and lifecycle, credential listing/verification/status lists, JWT/SD-JWT/mdoc signing, JWKS, did:web) and the OID4VC service the reference gateway exposes (OID4VCI issuance + OID4VP verification, 14). Until 2026-11-14 this spec was only the credential-issuance OpenAPI (5 operations, coverage: subset). It now covers the whole surface: the three vendor-published service specs (issue, schema, identity; 20 operations) merged verbatim, plus the registry (50 operations: entity CRUD, search, invite, sign/revoke, property items, claims and attestation, attestation policies, documents, templates, verify, docs, utils, audit and the legacy envelope API) authored from its Spring controllers at sunbird-rc-core@6bac77b. Registry entity types are defined per deployment, so they are the {entityName} parameter and records are an open RegistryEntity with the os* system fields. BEST-EFFORT because the registry part is derived from vendor source, not a vendor spec; the merged service specs are the vendor's own. Known imprecision in the upstream issue spec: credentialResponse types the VC's `type` as a string, where real credentials carry an array, and getCredential's response is declared as appliation/json (sic)."
+  "capturedAt": "2026-12-15",
+  "lastCheckedAt": "2026-12-15",
+  "notes": "Sunbird RC is multi-component, and the adaptor reaches more than one component: issueCredential/getCredential/downloadCredential call the credential service (/credentials/...), its put() example targets the credential-schema service's /template/{id}, and its generic get/post/put/del/request reach whatever baseUrl points at, including the registry's /api/v1/<entity> routes. Since 2026-12-06 it also carries 31 operations authored from the services' own controllers at the same commit: 17 routes the three published YAMLs omit (schema versioning and lifecycle, credential listing/verification/status lists, JWT/SD-JWT/mdoc signing, JWKS, did:web) and the OID4VC service the reference gateway exposes (OID4VCI issuance + OID4VP verification, 14). Until 2026-11-14 this spec was only the credential-issuance OpenAPI (5 operations, coverage: subset). It now covers the whole surface: the three vendor-published service specs (issue, schema, identity; 20 operations) merged verbatim, plus the registry (50 operations: entity CRUD, search, invite, sign/revoke, property items, claims and attestation, attestation policies, documents, templates, verify, docs, utils, audit and the legacy envelope API) authored from its Spring controllers at sunbird-rc-core@6bac77b. Registry entity types are defined per deployment, so they are the {entityName} parameter and records are an open RegistryEntity with the os* system fields. BEST-EFFORT because the registry part is derived from vendor source, not a vendor spec; the merged service specs are the vendor's own. Known imprecision in the upstream issue spec: credentialResponse types the VC's `type` as a string, where real credentials carry an array, and getCredential's response is declared as appliation/json (sic). Refreshed 2026-12-15 at the same commit (main is still 6bac77b; the three published YAMLs still hash the same): the claim service (java/claim, claim-ms), which the reference gateway also routes at /claim-ms/, was missing and its four POST routes are now authored (105 operations, 17 resource groups). Sampling the registry operations against their controllers found four wrong response shapes, now fixed: GET /api/v1/{entityName}/claims/{claimId} answers { claim, notes } (the claim service's ClaimWithNotesDTO), not a bare claim; POST .../claims/{claimId}/attest answers the response params alone, not the envelope; GET /api/v1/{entityName}/attestationPolicies answers the envelope with the policies in result, not a bare array; and the document upload/replace/bulk-delete routes answer { documentLocations, errors }. RegistryClaim and RegistryAttestationPolicy now carry all the fields of the vendor's Claim entity and AttestationPolicy class, and POST /api/v1/verify takes { signedCredentials }. Not modelled on purpose: the registry's GET /swagger-ui (an HTML page) and the services the gateway does not route (notification, encryption, id-gen, metrics)."
 }

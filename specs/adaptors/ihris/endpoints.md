@@ -1,8 +1,8 @@
-# iHRIS API (ihris) v5.1.5
+# iHRIS API (ihris) v5.1.6
 
 <!-- derived from openapi.json by `pnpm specs index ihris` — do not edit by hand -->
 
-base: https://{host}, http://localhost:3000 | auth: apiKey (cookie connect.sid) | 168 operations in 9 resources
+base: https://{host}, http://localhost:3000 | auth: apiKey (cookie connect.sid) | 170 operations in 9 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -27,12 +27,11 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## config
 - GET /config/app — getAppConfig: Fetch the app-level configuration.
-- GET /config/getParameters — getConfigParameters: Fetch the iHRIS Parameters resources.
+- GET /config/getParameters — getConfigParameters: Read one browser-readable configuration setting.
 - GET /config/getUserManual — getUserManual: Fetch the configured user-manual link.
 - GET /config/page/{page} — getPageConfig: Fetch the configuration of a page.
 - GET /config/page/{page}/{type} — getPageConfigByType: Fetch the configuration of a page for one resource type.
 - GET /config/questionnaire/{questionnaire}/{page} — getQuestionnaireConfig: Fetch a questionnaire rendered for a page.
-- GET /config/reload — reloadConfig: Reload the configuration from the FHIR store.
 - GET /config/report/es/{report} — getEsReportConfig: Fetch an Elasticsearch-backed report definition.
 - GET /config/report/{report} — getReportConfig: Fetch a report definition.
 - GET /config/site — getSiteConfig: Fetch the site configuration (menus, branding, locales).
@@ -150,24 +149,27 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /mhero/workflows — listMheroWorkflows: List the RapidPro workflows available to mHero.
 
 ## reporting
-- GET /es/cache/{index} — cacheEsIndex: Rebuild the cache of a report index.
-- GET /es/cache/{index}/{cacheTime} — cacheEsIndexSince: Rebuild a report index cache from a point in time.
-- POST /es/export/{format}/{index} — exportEsIndex: Export a report index as a file (csv, xlsx, ...).
-- GET /es/indices — listEsIndices: List the report indices and their record counts.
+- POST /es/export/{format}/{index} — exportEsIndex: Export a report index as a file (csv or xlsx).
+- GET /es/indices — listEsIndices: List the reports (and their indices) the caller may open.
 - GET /es/listFields/{index} — listEsFields: List the fields of a report index.
 - GET /es/populateFilter/{index}/{field} — listEsFilterValues: List the distinct values of a report field.
-- GET /es/{index} — runEsQuery: Query a report index.
-- POST /es/{index} — postEsQuery: Query a report index with a body.
-- GET /es/{index}/{operation} — runEsOperation: Run an operation (search, aggregate, ...) on a report index.
-- POST /es/{index}/{operation} — postEsOperation: Run an operation on a report index with a body.
+- GET /es/{index} — runEsQuery: Query a report index. (deprecated)
+- POST /es/{index} — postEsQuery: Query a report index with a body. (deprecated)
+- GET /es/{index}/{operation} — runEsOperation: Search or count the rows of a report index.
+- POST /es/{index}/{operation} — postEsOperation: Search or count the rows of a report index with a query body.
+- GET /es/cache/{report} — cacheEsIndex: Rebuild the cache of a report.
+- GET /es/cache/{report}/{cacheTime} — cacheEsIndexSince: Rebuild the cache of a report from a point in time.
+- GET /es/syncdata/_search — getEsSyncData: When each report was last refreshed.
 
 ## reporting-sql
-- POST /fhir2sql/export/{format}/{index} — exportSqlReport: Export a SQL report as a file.
-- GET /fhir2sql/listFields/{index} — listSqlFields: List the fields of a SQL report table.
 - GET /fhir2sql/populateFilter/{table}/{field} — listSqlFilterValues: List the distinct values of a SQL report field.
-- POST /fhir2sql/reportData/{table}/{operation} — getSqlReportData: Fetch rows (or an aggregate) from a SQL report table.
-- GET /fhir2sql/reports-list — listSqlReports: List the SQL report definitions.
-- POST /fhir2sql/run-sql — runSql: Run a configured SQL report.
+- POST /fhir2sql/chart/{table} — getSqlChartData: Count the rows of a SQL report per value of one or two fields.
+- POST /fhir2sql/reportData/fhir2sqlsyncdata — getSqlSyncData: When each SQL report was last refreshed.
+- POST /fhir2sql/reportData/{table} — listSqlReportRows: Fetch rows from a SQL report table.
+- POST /fhir2sql/reportData/{table}/{operation} — getSqlReportData: Count the rows of a SQL report table.
+- GET /fhir2sql/reports-list — listSqlReports: List the SQL reports the caller may open.
+- GET /fhir2sql/listFields/{table} — listSqlFields: List the fields of a SQL report table.
+- POST /fhir2sql/export/{format}/{table} — exportSqlReport: Export a SQL report as a CSV file.
 
 ## tasks-and-roles
 - POST /taskAndRole/saveRole — saveRole: Create a role (a FHIR Basic ihris-role resource).
