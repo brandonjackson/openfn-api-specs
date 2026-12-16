@@ -1714,8 +1714,8 @@
     "/tradeItems": {
       "get": {
         "operationId": "getTradeItems",
-        "summary": "Retrieve trade items. Optionally filter by GTIN, by trade item IDs, or by the classification ID using either a full or…",
-        "description": "Retrieve trade items. Optionally filter by GTIN, by trade item IDs, or by the classification ID using either a full or partial match. The gtin filter takes precedence.",
+        "summary": "Retrieve trade items. Optionally filter by GTIN, by trade item IDs, by the classification ID using either a full or pa…",
+        "description": "Retrieve trade items. Optionally filter by GTIN, by trade item IDs, by the classification ID using either a full or partial match, or by manufacturer IDs. The classification ID and manufacturer filters combine with AND; gtin, then id, take precedence over them.",
         "tags": [
           "tradeItems"
         ],
@@ -1769,7 +1769,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "classificaitonID"
+            "description": "classificationId"
           },
           {
             "name": "fullMatch",
@@ -1778,6 +1778,17 @@
               "type": "boolean"
             },
             "description": "fullMatch"
+          },
+          {
+            "name": "manufacturerId",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "ID of the manufacturer the trade items are linked to. Repeat it to match any of several."
           }
         ],
         "responses": {
@@ -1799,8 +1810,8 @@
       },
       "put": {
         "operationId": "updateTradeItems",
-        "summary": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. manufacturerOfTrade…",
-        "description": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. manufacturerOfTradeItem and gtin are taken from the request, so an omitted gtin clears it. Classifications are matched by classificationSystem; a matching one is updated, a new system is added and a system missing from the list is removed. Omitting classifications leaves them unchanged. A duplicate or blank classificationSystem, or a blank classificationId, is rejected.",
+        "summary": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. The manufacturer ob…",
+        "description": "Create or update a Trade Item. When the id is that of a stored Trade Item, it is updated in place. The manufacturer object links a registered Manufacturer by id, else by code; it needs one of them, and a null manufacturer removes the link. When the request has no manufacturer key, manufacturerOfTradeItem is resolved to a registered Manufacturer by name, and a blank or missing name removes the link. manufacturerOfTradeItem is always stored as the linked Manufacturer's name. An unknown or unregistered manufacturer, or an inactive one other than the current, is rejected. gtin is taken from the request, so an omitted gtin clears it. Classifications are matched by classificationSystem; a matching one is updated, a new system is added and a system missing from the list is removed. Omitting classifications leaves them unchanged. A duplicate or blank classificationSystem, or a blank classificationId, is rejected.",
         "tags": [
           "tradeItems"
         ],
@@ -33259,7 +33270,32 @@
           },
           "manufacturerOfTradeItem": {
             "type": "string",
-            "title": "manufacturerOfTradeItem"
+            "nullable": true,
+            "title": "manufacturerOfTradeItem",
+            "description": "Name of the linked manufacturer. Always derived from the link on write; read only when the request has no manufacturer key, and then resolved to a registered manufacturer by name."
+          },
+          "manufacturer": {
+            "type": "object",
+            "nullable": true,
+            "title": "manufacturer",
+            "description": "The linked manufacturer. On write it is found by id, else by code; null removes the link.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "title": "id"
+              },
+              "code": {
+                "type": "string",
+                "nullable": true,
+                "title": "code"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "title": "name"
+              }
+            }
           },
           "gtin": {
             "type": "string",
@@ -33273,10 +33309,7 @@
               "$ref": "#/components/schemas/TradeItemClassification"
             }
           }
-        },
-        "required": [
-          "manufacturerOfTradeItem"
-        ]
+        }
       },
       "TradeItemClassification": {
         "type": "object",

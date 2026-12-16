@@ -5,28 +5,63 @@
   "x-openfn-adaptor": "googledrive",
   "x-source": {
     "openapi": "#/components/schemas/Permission",
-    "capturedAt": "2026-12-10"
+    "capturedAt": "2026-12-16"
   },
   "type": "object",
   "description": "A permission for a file. A permission grants a user, group, domain, or the world access to a file or a folder hierarchy. For more information, see [Share files, folders, and drives](https://developers.google.com/workspace/drive/api/guides/manage-sharing). By default, permission requests only return a subset of fields. Permission `kind`, `ID`, `type`, and `role` are always returned. To retrieve specific fields, see [Return specific fields](https://developers.google.com/workspace/drive/api/guides/fields-parameter). Some resource methods (such as `permissions.update`) require a `permissionId`. Use the `permissions.list` method to retrieve the ID for a file, folder, or shared drive.",
   "properties": {
-    "id": {
-      "type": "string",
-      "description": "Output only. The ID of this permission. This is a unique identifier for the grantee, and is published in the [User resource](https://developers.google.com/workspace/drive/api/reference/rest/v3/User) as `permissionId`. IDs should be treated as opaque values."
-    },
-    "expirationTime": {
-      "type": "string",
-      "format": "date-time",
-      "description": "The time at which this permission will expire (RFC 3339 date-time). Expiration times have the following restrictions: - They can only be set on user and group permissions - The time must be in the future - The time cannot be more than a year in the future"
-    },
-    "type": {
-      "type": "string",
-      "description": "The type of the grantee. Supported values include: * `user` * `group` * `domain` * `anyone` When creating a permission, if `type` is `user` or `group`, you must provide an `emailAddress` for the user or group. If `type` is `domain`, you must provide a `domain`. If `type` is `anyone`, no extra information is required."
-    },
     "domain": {
       "type": "string",
       "description": "Output only. The domain to which this permission refers.",
       "readOnly": true
+    },
+    "deleted": {
+      "type": "boolean",
+      "description": "Output only. Whether the account associated with this permission has been deleted. This field only pertains to permissions of type `user` or `group`."
+    },
+    "teamDrivePermissionDetails": {
+      "type": "array",
+      "description": "Output only. Deprecated: Output only. Use `permissionDetails` instead.",
+      "readOnly": true,
+      "deprecated": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "inherited": {
+            "type": "boolean",
+            "description": "Deprecated: Output only. Use `permissionDetails/inherited` instead.",
+            "deprecated": true
+          },
+          "role": {
+            "type": "string",
+            "description": "Deprecated: Output only. Use `permissionDetails/role` instead.",
+            "deprecated": true
+          },
+          "teamDrivePermissionType": {
+            "type": "string",
+            "description": "Deprecated: Output only. Use `permissionDetails/permissionType` instead.",
+            "deprecated": true
+          },
+          "inheritedFrom": {
+            "type": "string",
+            "description": "Deprecated: Output only. Use `permissionDetails/inheritedFrom` instead.",
+            "deprecated": true
+          }
+        }
+      }
+    },
+    "emailAddress": {
+      "type": "string",
+      "description": "Output only. The email address of the user or group to which this permission refers.",
+      "readOnly": true
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Output only. The \"pretty\" name of the value of the permission. The following is a list of examples for each type of permission: * `user` - User's full name, as defined for their Google Account, such as \"Dana A.\" * `group` - Name of the Google Group, such as \"The Company Administrators.\" * `domain` - String domain name, such as \"cymbalgroup.com.\" * `anyone` - No `displayName` is present."
+    },
+    "id": {
+      "type": "string",
+      "description": "Output only. The ID of this permission. This is a unique identifier for the grantee, and is published in the [User resource](https://developers.google.com/workspace/drive/api/reference/rest/v3/User) as `permissionId`. IDs should be treated as opaque values."
     },
     "permissionDetails": {
       "type": "array",
@@ -35,41 +70,25 @@
       "items": {
         "type": "object",
         "properties": {
-          "inherited": {
-            "type": "boolean",
-            "description": "Output only. Whether this permission is inherited. This field is always populated. This is an output-only field."
-          },
           "inheritedFrom": {
             "type": "string",
             "description": "Output only. The ID of the item from which this permission is inherited. This is only populated for items in shared drives.",
             "readOnly": true
           },
-          "role": {
-            "type": "string",
-            "description": "Output only. The primary role for this user. Supported values include: * `owner` * `organizer` * `fileOrganizer` * `writer` * `commenter` * `reader` For more information, see [Roles and permissions](https://developers.google.com/workspace/drive/api/guides/ref-roles)."
-          },
           "permissionType": {
             "type": "string",
             "description": "Output only. The permission type for this user. Supported values include: * `file` * `member`"
+          },
+          "inherited": {
+            "type": "boolean",
+            "description": "Output only. Whether this permission is inherited. This field is always populated. This is an output-only field."
+          },
+          "role": {
+            "type": "string",
+            "description": "Output only. The primary role for this user. Supported values include: * `owner` * `organizer` * `fileOrganizer` * `writer` * `commenter` * `reader` For more information, see [Roles and permissions](https://developers.google.com/workspace/drive/api/guides/ref-roles)."
           }
         }
       }
-    },
-    "allowFileDiscovery": {
-      "type": "boolean",
-      "description": "Whether the permission allows the file to be discovered through search. This is only applicable for permissions of type `domain` or `anyone`."
-    },
-    "photoLink": {
-      "type": "string",
-      "description": "Output only. A link to the user's profile photo, if available."
-    },
-    "deleted": {
-      "type": "boolean",
-      "description": "Output only. Whether the account associated with this permission has been deleted. This field only pertains to permissions of type `user` or `group`."
-    },
-    "inheritedPermissionsDisabled": {
-      "type": "boolean",
-      "description": "When `true`, only organizers, owners, and users with permissions added directly on the item can access it."
     },
     "pendingOwner": {
       "type": "boolean",
@@ -88,45 +107,26 @@
       "type": "string",
       "description": "The role granted by this permission. Supported values include: * `owner` * `organizer` * `fileOrganizer` * `writer` * `commenter` * `reader` For more information, see [Roles and permissions](https://developers.google.com/workspace/drive/api/guides/ref-roles)."
     },
-    "displayName": {
-      "type": "string",
-      "description": "Output only. The \"pretty\" name of the value of the permission. The following is a list of examples for each type of permission: * `user` - User's full name, as defined for their Google Account, such as \"Dana A.\" * `group` - Name of the Google Group, such as \"The Company Administrators.\" * `domain` - String domain name, such as \"cymbalgroup.com.\" * `anyone` - No `displayName` is present."
+    "allowFileDiscovery": {
+      "type": "boolean",
+      "description": "Whether the permission allows the file to be discovered through search. This is only applicable for permissions of type `domain` or `anyone`."
     },
-    "emailAddress": {
-      "type": "string",
-      "description": "Output only. The email address of the user or group to which this permission refers.",
-      "readOnly": true
+    "inheritedPermissionsDisabled": {
+      "type": "boolean",
+      "description": "When `true`, only organizers, owners, and users with permissions added directly on the item can access it."
     },
-    "teamDrivePermissionDetails": {
-      "type": "array",
-      "description": "Output only. Deprecated: Output only. Use `permissionDetails` instead.",
-      "readOnly": true,
-      "deprecated": true,
-      "items": {
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": "string",
-            "description": "Deprecated: Output only. Use `permissionDetails/role` instead.",
-            "deprecated": true
-          },
-          "inheritedFrom": {
-            "type": "string",
-            "description": "Deprecated: Output only. Use `permissionDetails/inheritedFrom` instead.",
-            "deprecated": true
-          },
-          "teamDrivePermissionType": {
-            "type": "string",
-            "description": "Deprecated: Output only. Use `permissionDetails/permissionType` instead.",
-            "deprecated": true
-          },
-          "inherited": {
-            "type": "boolean",
-            "description": "Deprecated: Output only. Use `permissionDetails/inherited` instead.",
-            "deprecated": true
-          }
-        }
-      }
+    "type": {
+      "type": "string",
+      "description": "The type of the grantee. Supported values include: * `user` * `group` * `domain` * `anyone` When creating a permission, if `type` is `user` or `group`, you must provide an `emailAddress` for the user or group. If `type` is `domain`, you must provide a `domain`. If `type` is `anyone`, no extra information is required."
+    },
+    "expirationTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time at which this permission will expire (RFC 3339 date-time). Expiration times have the following restrictions: - They can only be set on user and group permissions - The time must be in the future - The time cannot be more than a year in the future"
+    },
+    "photoLink": {
+      "type": "string",
+      "description": "Output only. A link to the user's profile photo, if available."
     }
   }
 }

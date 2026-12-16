@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index chatgpt` — do not edit by hand -->
 
-base: https://api.openai.com/v1 | auth: http/bearer | 425 operations in 47 resources
+base: https://api.openai.com/v1 | auth: http/bearer | 435 operations in 47 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -493,6 +493,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /organization/projects/{project_id}/spend_limit — Getprojectspendlimit: Get project spend limit
 - POST /organization/projects/{project_id}/spend_limit — Updateprojectspendlimit: Update project spend limit
 - DELETE /organization/projects/{project_id}/spend_limit — Deleteprojectspendlimit: Delete project spend limit
+- GET /organization/api_key_expiry_policy — GetOrganizationApiKeyExpiryPolicy: Retrieve organization API key expiry policy
+- GET /organization/projects/{project_id}/api_key_expiry_policy — GetProjectApiKeyExpiryPolicy: Retrieve project API key expiry policy
 - GET /organization/projects/{project_id}/service_tier_settings — Retrieveprojectservicetiersettings: Retrieve project service tier settings
 - POST /organization/projects/{project_id}/service_tier_settings — Updateprojectservicetiersettings: Update project service tier settings
 - POST /organization/projects/{project_id}/service_accounts/{service_account_id}/api_keys — CreateanAPIkeyforaserviceaccount: Create an API key for a service account
@@ -508,6 +510,14 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Retrieveaprojecthealthalertrule: Retrieve a project health alert rule
 - POST /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Updateaprojecthealthalertrule: Update a project health alert rule
 - DELETE /organization/projects/{project_id}/health/alert_rules/{alert_rule_id} — Deleteaprojecthealthalertrule: Delete a project health alert rule
+- GET /organization/webhook_endpoints — ListOrganizationWebhookEndpoints: List Organization Webhook Endpoints
+- POST /organization/webhook_endpoints — CreateOrganizationWebhookEndpoint: Create Organization Webhook Endpoint
+- GET /organization/webhook_endpoints/{webhook_endpoint_id} — RetrieveOrganizationWebhookEndpoint: Retrieve Organization Webhook Endpoint
+- POST /organization/webhook_endpoints/{webhook_endpoint_id} — UpdateOrganizationWebhookEndpoint: Update Organization Webhook Endpoint
+- DELETE /organization/webhook_endpoints/{webhook_endpoint_id} — DeleteOrganizationWebhookEndpoint: Delete Organization Webhook Endpoint
+- POST /organization/webhook_endpoints/{webhook_endpoint_id}/rotate_secret — RotateOrganizationWebhookEndpointSigningSecret: Rotate Organization Webhook Endpoint Signing Secret
+- POST /organization/webhook_endpoints/{webhook_endpoint_id}/test — TestOrganizationWebhookEndpoint: Test Organization Webhook Endpoint
+- GET /organization/webhook_event_types — ListOrganizationWebhookEventTypes: List Organization Webhook Event Types
 
 ## safety
 - GET /safety/cases/{id} — Getsafetycase: Get safety case
