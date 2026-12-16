@@ -1,4 +1,4 @@
-# OCL API (ocl) v2.3.300-dc00bb15
+# OCL API (ocl) v2.3.303-356c1cf3
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
