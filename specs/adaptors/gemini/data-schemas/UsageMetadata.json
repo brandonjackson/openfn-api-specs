@@ -5,15 +5,21 @@
   "x-openfn-adaptor": "gemini",
   "x-source": {
     "openapi": "#/components/schemas/UsageMetadata",
-    "capturedAt": "2026-12-12"
+    "capturedAt": "2026-12-17"
   },
   "type": "object",
   "description": "Metadata on the generation request's token usage.",
   "properties": {
-    "cachedContentTokenCount": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Number of tokens in the cached part of the prompt (the cached content)"
+    "serviceTier": {
+      "type": "string",
+      "description": "Output only. Service tier of the request.",
+      "enum": [
+        "unspecified",
+        "standard",
+        "flex",
+        "priority"
+      ],
+      "readOnly": true
     },
     "toolUsePromptTokensDetails": {
       "type": "array",
@@ -23,10 +29,13 @@
         "$ref": "ModalityTokenCount.json"
       }
     },
-    "totalTokenCount": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Total token count for the generation request (prompt + tool-use prompt + thoughts + response candidates)."
+    "candidatesTokensDetails": {
+      "type": "array",
+      "description": "Output only. List of modalities that were returned in the response.",
+      "readOnly": true,
+      "items": {
+        "$ref": "ModalityTokenCount.json"
+      }
     },
     "cacheTokensDetails": {
       "type": "array",
@@ -44,21 +53,20 @@
         "$ref": "ModalityTokenCount.json"
       }
     },
+    "promptTokenCount": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of tokens in the prompt. When `cached_content` is set, this is still the total effective prompt size meaning this includes the number of tokens in the cached content."
+    },
+    "totalTokenCount": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Total token count for the generation request (prompt + tool-use prompt + thoughts + response candidates)."
+    },
     "thoughtsTokenCount": {
       "type": "integer",
       "format": "int32",
       "description": "Output only. Number of tokens of thoughts for thinking models.",
-      "readOnly": true
-    },
-    "serviceTier": {
-      "type": "string",
-      "description": "Output only. Service tier of the request.",
-      "enum": [
-        "unspecified",
-        "standard",
-        "flex",
-        "priority"
-      ],
       "readOnly": true
     },
     "toolUsePromptTokenCount": {
@@ -67,23 +75,15 @@
       "description": "Output only. Number of tokens present in tool-use prompt(s).",
       "readOnly": true
     },
-    "candidatesTokensDetails": {
-      "type": "array",
-      "description": "Output only. List of modalities that were returned in the response.",
-      "readOnly": true,
-      "items": {
-        "$ref": "ModalityTokenCount.json"
-      }
-    },
-    "promptTokenCount": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Number of tokens in the prompt. When `cached_content` is set, this is still the total effective prompt size meaning this includes the number of tokens in the cached content."
-    },
     "candidatesTokenCount": {
       "type": "integer",
       "format": "int32",
       "description": "Total number of tokens across all the generated response candidates."
+    },
+    "cachedContentTokenCount": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of tokens in the cached part of the prompt (the cached content)"
     }
   }
 }

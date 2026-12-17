@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 491 operations in 16 resources
+base: https://api.anthropic.com | auth: not declared | 500 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -131,6 +131,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/models/{model_id}?beta=true — beta_models_get: Get a Model
 
 ## organizations
+- GET /v1/organizations/telemetry_destinations — ListTelemetryDestinations: List Telemetry Destinations
+- POST /v1/organizations/telemetry_destinations — CreateTelemetryDestination: Create a Telemetry Destination
+- GET /v1/organizations/telemetry_destinations/{destination_id} — GetTelemetryDestination: Retrieve a Telemetry Destination
+- POST /v1/organizations/telemetry_destinations/{destination_id} — UpdateTelemetryDestination: Update a Telemetry Destination
+- DELETE /v1/organizations/telemetry_destinations/{destination_id} — DeleteTelemetryDestination: Delete a Telemetry Destination
+- GET /v1/organizations/telemetry_destinations/{destination_id}/workspaces — ListTelemetryDestinationWorkspaces: List Telemetry Destination Workspaces
+- POST /v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id} — AddTelemetryDestinationWorkspace: Add a Telemetry Destination Workspace
+- DELETE /v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id} — RemoveTelemetryDestinationWorkspace: Remove a Telemetry Destination Workspace
+- POST /v1/organizations/telemetry_destinations/{destination_id}/test — TestTelemetryDestination: Test a Telemetry Destination
 - GET /v1/organizations/telemetry_destinations?beta=true — BetaListTelemetryDestinations: List Telemetry Destinations
 - POST /v1/organizations/telemetry_destinations?beta=true — BetaCreateTelemetryDestination: Create a Telemetry Destination
 - GET /v1/organizations/telemetry_destinations/{destination_id}?beta=true — BetaGetTelemetryDestination: Retrieve a Telemetry Destination
