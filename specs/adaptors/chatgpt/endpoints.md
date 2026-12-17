@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index chatgpt` — do not edit by hand -->
 
-base: https://api.openai.com/v1 | auth: http/bearer | 435 operations in 47 resources
+base: https://api.openai.com/v1 | auth: http/bearer | 437 operations in 47 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -65,6 +65,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /agents/sessions/{session_id}/events — listAgentSessionEvents: Stream agent session events
 - POST /agents/sessions/{session_id}/events — createAgentSessionEvents: Create agent session input events
 - GET /agents/sessions/{session_id}/items — listAgentSessionItems: List agent session items
+- GET /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations — listAgentSessionOutcomeEvaluations: List evaluations
+- GET /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations/{evaluation_id} — getAgentSessionOutcomeEvaluation: Get an evaluation
 - GET /agents/sessions/{session_id}/traces — listAgentSessionTraces: List agent session traces
 - GET /agents/sessions/{session_id}/turns — listAgentSessionTurns: List agent session turns
 - GET /agents/sessions/{session_id}/turns/{turn_id} — retrieveAgentSessionTurn: Retrieve an agent session turn
