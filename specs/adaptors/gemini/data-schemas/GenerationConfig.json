@@ -5,41 +5,67 @@
   "x-openfn-adaptor": "gemini",
   "x-source": {
     "openapi": "#/components/schemas/GenerationConfig",
-    "capturedAt": "2026-12-17"
+    "capturedAt": "2026-12-18"
   },
   "type": "object",
   "description": "Configuration options for model generation and outputs. Not all parameters are configurable for every model.",
   "properties": {
+    "logprobs": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Optional. Only valid if response_logprobs=True. This sets the number of top logprobs, including the chosen candidate, to return at each decoding step in the Candidate.logprobs_result. The number must be in the range of [0, 20]."
+    },
+    "presencePenalty": {
+      "type": "number",
+      "format": "float",
+      "description": "Optional. Presence penalty applied to the next token's logprobs if the token has already been seen in the response. This penalty is binary on/off and not dependant on the number of times the token is used (after the first). Use frequency_penalty for a penalty that increases with each use. A positive penalty will discourage the use of tokens that have already been used in the response, increasing the vocabulary. A negative penalty will encourage the use of tokens that have already been used in the response, decreasing the vocabulary."
+    },
+    "translationConfig": {
+      "$ref": "TranslationConfig.json"
+    },
+    "seed": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Optional. Seed used in decoding. If not set, the request uses a randomly generated seed."
+    },
+    "mediaResolution": {
+      "type": "string",
+      "description": "Optional. If specified, the media resolution specified will be used.",
+      "enum": [
+        "MEDIA_RESOLUTION_UNSPECIFIED",
+        "MEDIA_RESOLUTION_LOW",
+        "MEDIA_RESOLUTION_MEDIUM",
+        "MEDIA_RESOLUTION_HIGH"
+      ]
+    },
+    "imageConfig": {
+      "$ref": "ImageConfig.json"
+    },
     "topK": {
       "type": "integer",
       "format": "int32",
       "description": "Optional. The maximum number of tokens to consider when sampling. Gemini models use Top-p (nucleus) sampling or a combination of Top-k and nucleus sampling. Top-k sampling considers the set of `top_k` most probable tokens. Models running with nucleus sampling don't allow top_k setting. Note: The default value varies by `Model` and is specified by the`Model.top_p` attribute returned from the `getModel` function. An empty `top_k` attribute indicates that the model doesn't apply top-k sampling and doesn't allow setting `top_k` on requests. This field is no longer supported and is silently ignored on Gemini 3.6 Flash and newer models."
     },
+    "_responseJsonSchema": {
+      "description": "Optional. Output schema of the generated response. This is an alternative to `response_schema` that accepts [JSON Schema](https://json-schema.org/). If set, `response_schema` must be omitted, but `response_mime_type` is required. While the full JSON Schema may be sent, not all features are supported. Specifically, only the following properties are supported: - `$id` - `$defs` - `$ref` - `$anchor` - `type` - `format` - `title` - `description` - `enum` (for strings and numbers) - `items` - `prefixItems` - `minItems` - `maxItems` - `minimum` - `maximum` - `anyOf` - `oneOf` (interpreted the same as `anyOf`) - `properties` - `additionalProperties` - `required` The non-standard `propertyOrdering` property may also be set. Cyclic references are unrolled to a limited degree and, as such, may only be used within non-required properties. (Nullable properties are not sufficient.) If `$ref` is set on a sub-schema, no other properties, except for than those starting as a `$`, may be set. Deprecated. Use `response_format` instead.",
+      "deprecated": true
+    },
+    "candidateCount": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Optional. Number of generated responses to return. If unset, this will default to 1. Please note that this doesn't work for previous generation models (Gemini 1.0 family)"
+    },
+    "temperature": {
+      "type": "number",
+      "format": "float",
+      "description": "Optional. Controls the randomness of the output. Note: The default value varies by model, see the `Model.temperature` attribute of the `Model` returned from the `getModel` function. Values can range from [0.0, 2.0]. This field is no longer supported and is silently ignored on Gemini 3.6 Flash and newer models."
+    },
     "responseLogprobs": {
       "type": "boolean",
       "description": "Optional. If true, export the logprobs results in response."
     },
-    "enableEnhancedCivicAnswers": {
-      "type": "boolean",
-      "description": "Optional. Enables enhanced civic answers. It may not be available for all models."
-    },
-    "responseMimeType": {
-      "type": "string",
-      "description": "Optional. MIME type of the generated candidate text. Supported MIME types are: `text/plain`: (default) Text output. `application/json`: JSON response in the response candidates. `text/x.enum`: ENUM as a string response in the response candidates. Refer to the [docs](https://aistudio.google.com/docs/file-input-methods#text-file-types) for a list of all supported text MIME types."
-    },
-    "speechConfig": {
-      "$ref": "SpeechConfig.json"
-    },
-    "enableAffectiveDialog": {
-      "type": "boolean",
-      "description": "Optional. If enabled, the model will detect emotions and adapt its responses accordingly."
-    },
-    "stopSequences": {
-      "type": "array",
-      "description": "Optional. The set of character sequences (up to 5) that will stop output generation. If specified, the API will stop at the first appearance of a `stop_sequence`. The stop sequence will not be included as part of the response.",
-      "items": {
-        "type": "string"
-      }
+    "responseJsonSchema": {
+      "description": "Optional. An internal detail. Use `responseJsonSchema` rather than this field."
     },
     "responseModalities": {
       "type": "array",
@@ -54,49 +80,6 @@
         ]
       }
     },
-    "seed": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Optional. Seed used in decoding. If not set, the request uses a randomly generated seed."
-    },
-    "audioTranscriptionConfig": {
-      "$ref": "AudioTranscriptionConfig.json"
-    },
-    "candidateCount": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Optional. Number of generated responses to return. If unset, this will default to 1. Please note that this doesn't work for previous generation models (Gemini 1.0 family)"
-    },
-    "thinkingConfig": {
-      "$ref": "ThinkingConfig.json"
-    },
-    "temperature": {
-      "type": "number",
-      "format": "float",
-      "description": "Optional. Controls the randomness of the output. Note: The default value varies by model, see the `Model.temperature` attribute of the `Model` returned from the `getModel` function. Values can range from [0.0, 2.0]. This field is no longer supported and is silently ignored on Gemini 3.6 Flash and newer models."
-    },
-    "maxOutputTokens": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Optional. The maximum number of tokens to include in a response candidate. Note: The default value varies by model, see the `Model.output_token_limit` attribute of the `Model` returned from the `getModel` function."
-    },
-    "imageConfig": {
-      "$ref": "ImageConfig.json"
-    },
-    "logprobs": {
-      "type": "integer",
-      "format": "int32",
-      "description": "Optional. Only valid if response_logprobs=True. This sets the number of top logprobs, including the chosen candidate, to return at each decoding step in the Candidate.logprobs_result. The number must be in the range of [0, 20]."
-    },
-    "translationConfig": {
-      "$ref": "TranslationConfig.json"
-    },
-    "responseJsonSchema": {
-      "description": "Optional. An internal detail. Use `responseJsonSchema` rather than this field."
-    },
-    "responseFormat": {
-      "$ref": "ResponseFormatConfig.json"
-    },
     "topP": {
       "type": "number",
       "format": "float",
@@ -105,29 +88,46 @@
     "responseSchema": {
       "$ref": "Schema.json"
     },
-    "_responseJsonSchema": {
-      "description": "Optional. Output schema of the generated response. This is an alternative to `response_schema` that accepts [JSON Schema](https://json-schema.org/). If set, `response_schema` must be omitted, but `response_mime_type` is required. While the full JSON Schema may be sent, not all features are supported. Specifically, only the following properties are supported: - `$id` - `$defs` - `$ref` - `$anchor` - `type` - `format` - `title` - `description` - `enum` (for strings and numbers) - `items` - `prefixItems` - `minItems` - `maxItems` - `minimum` - `maximum` - `anyOf` - `oneOf` (interpreted the same as `anyOf`) - `properties` - `additionalProperties` - `required` The non-standard `propertyOrdering` property may also be set. Cyclic references are unrolled to a limited degree and, as such, may only be used within non-required properties. (Nullable properties are not sufficient.) If `$ref` is set on a sub-schema, no other properties, except for than those starting as a `$`, may be set. Deprecated. Use `response_format` instead.",
-      "deprecated": true
+    "responseFormat": {
+      "$ref": "ResponseFormatConfig.json"
     },
-    "presencePenalty": {
-      "type": "number",
-      "format": "float",
-      "description": "Optional. Presence penalty applied to the next token's logprobs if the token has already been seen in the response. This penalty is binary on/off and not dependant on the number of times the token is used (after the first). Use frequency_penalty for a penalty that increases with each use. A positive penalty will discourage the use of tokens that have already been used in the response, increasing the vocabulary. A negative penalty will encourage the use of tokens that have already been used in the response, decreasing the vocabulary."
+    "maxOutputTokens": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Optional. The maximum number of tokens to include in a response candidate. Note: The default value varies by model, see the `Model.output_token_limit` attribute of the `Model` returned from the `getModel` function."
     },
-    "mediaResolution": {
-      "type": "string",
-      "description": "Optional. If specified, the media resolution specified will be used.",
-      "enum": [
-        "MEDIA_RESOLUTION_UNSPECIFIED",
-        "MEDIA_RESOLUTION_LOW",
-        "MEDIA_RESOLUTION_MEDIUM",
-        "MEDIA_RESOLUTION_HIGH"
-      ]
+    "enableEnhancedCivicAnswers": {
+      "type": "boolean",
+      "description": "Optional. Enables enhanced civic answers. It may not be available for all models."
+    },
+    "speechConfig": {
+      "$ref": "SpeechConfig.json"
+    },
+    "stopSequences": {
+      "type": "array",
+      "description": "Optional. The set of character sequences (up to 5) that will stop output generation. If specified, the API will stop at the first appearance of a `stop_sequence`. The stop sequence will not be included as part of the response.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "audioTranscriptionConfig": {
+      "$ref": "AudioTranscriptionConfig.json"
+    },
+    "thinkingConfig": {
+      "$ref": "ThinkingConfig.json"
+    },
+    "enableAffectiveDialog": {
+      "type": "boolean",
+      "description": "Optional. If enabled, the model will detect emotions and adapt its responses accordingly."
     },
     "frequencyPenalty": {
       "type": "number",
       "format": "float",
       "description": "Optional. Frequency penalty applied to the next token's logprobs, multiplied by the number of times each token has been seen in the respponse so far. A positive penalty will discourage the use of tokens that have already been used, proportional to the number of times the token has been used: The more a token is used, the more difficult it is for the model to use that token again increasing the vocabulary of responses. Caution: A _negative_ penalty will encourage the model to reuse tokens proportional to the number of times the token has been used. Small negative values will reduce the vocabulary of a response. Larger negative values will cause the model to start repeating a common token until it hits the max_output_tokens limit."
+    },
+    "responseMimeType": {
+      "type": "string",
+      "description": "Optional. MIME type of the generated candidate text. Supported MIME types are: `text/plain`: (default) Text output. `application/json`: JSON response in the response candidates. `text/x.enum`: ENUM as a string response in the response candidates. Refer to the [docs](https://aistudio.google.com/docs/file-input-methods#text-file-types) for a list of all supported text MIME types."
     }
   }
 }

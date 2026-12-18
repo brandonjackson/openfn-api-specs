@@ -78,24 +78,24 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /assistants/{assistant_id} — getAssistant: Retrieve assistant (deprecated)
 - POST /assistants/{assistant_id} — modifyAssistant: Modify assistant (deprecated)
 - DELETE /assistants/{assistant_id} — deleteAssistant: Delete assistant (deprecated)
-- POST /threads — createThread: Create thread
-- POST /threads/runs — createThreadAndRun: Create thread and run
-- GET /threads/{thread_id} — getThread: Retrieve thread
-- POST /threads/{thread_id} — modifyThread: Modify thread
-- DELETE /threads/{thread_id} — deleteThread: Delete thread
-- GET /threads/{thread_id}/messages — listMessages: List messages
-- POST /threads/{thread_id}/messages — createMessage: Create message
-- GET /threads/{thread_id}/messages/{message_id} — getMessage: Retrieve message
-- POST /threads/{thread_id}/messages/{message_id} — modifyMessage: Modify message
-- DELETE /threads/{thread_id}/messages/{message_id} — deleteMessage: Delete message
-- GET /threads/{thread_id}/runs — listRuns: List runs
-- POST /threads/{thread_id}/runs — createRun: Create run
-- GET /threads/{thread_id}/runs/{run_id} — getRun: Retrieve run
-- POST /threads/{thread_id}/runs/{run_id} — modifyRun: Modify run
-- POST /threads/{thread_id}/runs/{run_id}/cancel — cancelRun: Cancel a run
-- GET /threads/{thread_id}/runs/{run_id}/steps — listRunSteps: List run steps
-- GET /threads/{thread_id}/runs/{run_id}/steps/{step_id} — getRunStep: Retrieve run step
-- POST /threads/{thread_id}/runs/{run_id}/submit_tool_outputs — submitToolOuputsToRun: Submit tool outputs to run
+- POST /threads — createThread: Create thread (deprecated)
+- POST /threads/runs — createThreadAndRun: Create thread and run (deprecated)
+- GET /threads/{thread_id} — getThread: Retrieve thread (deprecated)
+- POST /threads/{thread_id} — modifyThread: Modify thread (deprecated)
+- DELETE /threads/{thread_id} — deleteThread: Delete thread (deprecated)
+- GET /threads/{thread_id}/messages — listMessages: List messages (deprecated)
+- POST /threads/{thread_id}/messages — createMessage: Create message (deprecated)
+- GET /threads/{thread_id}/messages/{message_id} — getMessage: Retrieve message (deprecated)
+- POST /threads/{thread_id}/messages/{message_id} — modifyMessage: Modify message (deprecated)
+- DELETE /threads/{thread_id}/messages/{message_id} — deleteMessage: Delete message (deprecated)
+- GET /threads/{thread_id}/runs — listRuns: List runs (deprecated)
+- POST /threads/{thread_id}/runs — createRun: Create run (deprecated)
+- GET /threads/{thread_id}/runs/{run_id} — getRun: Retrieve run (deprecated)
+- POST /threads/{thread_id}/runs/{run_id} — modifyRun: Modify run (deprecated)
+- POST /threads/{thread_id}/runs/{run_id}/cancel — cancelRun: Cancel a run (deprecated)
+- GET /threads/{thread_id}/runs/{run_id}/steps — listRunSteps: List run steps (deprecated)
+- GET /threads/{thread_id}/runs/{run_id}/steps/{step_id} — getRunStep: Retrieve run step (deprecated)
+- POST /threads/{thread_id}/runs/{run_id}/submit_tool_outputs — submitToolOuputsToRun: Submit tool outputs to run (deprecated)
 
 ## Audio
 - POST /audio/speech — createSpeech: Create speech
@@ -139,7 +139,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /chat/completions/{completion_id}/messages — getChatCompletionMessages: Get chat messages
 
 ## Completions
-- POST /completions — createCompletion: Create completion
+- POST /completions — createCompletion: Create completion (deprecated)
 
 ## Conversations
 - GET /conversations/{conversation_id}/items — listConversationItems: List items
@@ -185,19 +185,19 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /files/{file_id}/content — downloadFile: Retrieve file content
 
 ## Fine-tuning
-- POST /fine_tuning/alpha/graders/run — runGrader: Run grader
-- POST /fine_tuning/alpha/graders/validate — validateGrader: Validate grader
-- GET /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions — listFineTuningCheckpointPermissions: List checkpoint permissions
-- POST /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions — createFineTuningCheckpointPermission: Create checkpoint permissions
-- DELETE /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id} — deleteFineTuningCheckpointPermission: Delete checkpoint permission
-- GET /fine_tuning/jobs — listPaginatedFineTuningJobs: List fine-tuning jobs
-- POST /fine_tuning/jobs — createFineTuningJob: Create fine-tuning job
-- GET /fine_tuning/jobs/{fine_tuning_job_id} — retrieveFineTuningJob: Retrieve fine-tuning job
-- POST /fine_tuning/jobs/{fine_tuning_job_id}/cancel — cancelFineTuningJob: Cancel fine-tuning
-- GET /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints — listFineTuningJobCheckpoints: List fine-tuning checkpoints
-- GET /fine_tuning/jobs/{fine_tuning_job_id}/events — listFineTuningEvents: List fine-tuning events
-- POST /fine_tuning/jobs/{fine_tuning_job_id}/pause — pauseFineTuningJob: Pause fine-tuning
-- POST /fine_tuning/jobs/{fine_tuning_job_id}/resume — resumeFineTuningJob: Resume fine-tuning
+- POST /fine_tuning/alpha/graders/run — runGrader: Run grader (deprecated)
+- POST /fine_tuning/alpha/graders/validate — validateGrader: Validate grader (deprecated)
+- GET /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions — listFineTuningCheckpointPermissions: List checkpoint permissions (deprecated)
+- POST /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions — createFineTuningCheckpointPermission: Create checkpoint permissions (deprecated)
+- DELETE /fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id} — deleteFineTuningCheckpointPermission: Delete checkpoint permission (deprecated)
+- GET /fine_tuning/jobs — listPaginatedFineTuningJobs: List fine-tuning jobs (deprecated)
+- POST /fine_tuning/jobs — createFineTuningJob: Create fine-tuning job (deprecated)
+- GET /fine_tuning/jobs/{fine_tuning_job_id} — retrieveFineTuningJob: Retrieve fine-tuning job (deprecated)
+- POST /fine_tuning/jobs/{fine_tuning_job_id}/cancel — cancelFineTuningJob: Cancel fine-tuning (deprecated)
+- GET /fine_tuning/jobs/{fine_tuning_job_id}/checkpoints — listFineTuningJobCheckpoints: List fine-tuning checkpoints (deprecated)
+- GET /fine_tuning/jobs/{fine_tuning_job_id}/events — listFineTuningEvents: List fine-tuning events (deprecated)
+- POST /fine_tuning/jobs/{fine_tuning_job_id}/pause — pauseFineTuningJob: Pause fine-tuning (deprecated)
+- POST /fine_tuning/jobs/{fine_tuning_job_id}/resume — resumeFineTuningJob: Resume fine-tuning (deprecated)
 
 ## Group organization role assignments
 - GET /organization/groups/{group_id}/roles — list-group-role-assignments: List group organization role assignments
