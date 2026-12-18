@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openlmis` — do not edit by hand -->
 
-base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 485 operations in 92 resources
+base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 486 operations in 92 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -60,8 +60,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /clients/search/findOneByClientId — getClientsSearchFindOneByClientId: Find Client by ID.
 
 ## commodityTypes
-- GET /commodityTypes — getCommodityTypes: Retrieve commodity types.
+- GET /commodityTypes — getCommodityTypes: Finds commodity types matching every given parameter.
 - PUT /commodityTypes — updateCommodityTypes: Create or update a Commodity Type.
+- GET /commodityTypes/{id} — getCommodityType: Gets a commodity type.
 - GET /commodityTypes/{id}/tradeItems — getCommodityTypesTradeItems: Get a list of Trade Item UUIDs that may fulfill for the given Commodity Type.
 - PUT /commodityTypes/{id}/tradeItems — updateCommodityTypesTradeItems: Update the list of Trade Item UUIDs that may fulfill for the given Commodity Type.
 - GET /commodityTypes/{id}/auditLog — getCommodityTypesAuditLog: Returns all or part of the resource's audit log

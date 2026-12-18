@@ -1966,8 +1966,8 @@
     "/commodityTypes": {
       "get": {
         "operationId": "getCommodityTypes",
-        "summary": "Retrieve commodity types.",
-        "description": "Retrieve commodity types.",
+        "summary": "Finds commodity types matching every given parameter.",
+        "description": "Finds commodity types matching every given parameter, ordered by name ignoring case unless sort is given. Can be sorted by name, classificationSystem, classificationId and parent.name.",
         "tags": [
           "commodityTypes"
         ],
@@ -1995,6 +1995,49 @@
               "type": "integer"
             },
             "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any part of the name, ignoring case."
+          },
+          {
+            "name": "classificationSystem",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The whole classification system, ignoring case."
+          },
+          {
+            "name": "classificationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any part of the classification ID, ignoring case."
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The UUID of the parent; matches its direct children only."
           }
         ],
         "responses": {
@@ -2007,6 +2050,19 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
           }
         },
         "x-openlmis-service": "referencedata"
@@ -2061,6 +2117,61 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "referencedata"
+      }
+    },
+    "/commodityTypes/{id}": {
+      "get": {
+        "operationId": "getCommodityType",
+        "summary": "Gets a commodity type.",
+        "description": "Gets a commodity type.",
+        "tags": [
+          "commodityTypes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommodityType"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
