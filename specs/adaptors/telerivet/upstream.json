@@ -8383,7 +8383,7 @@
             "post": {
                 "summary": "Upload a file",
                 "operationId": "Project_uploadFile",
-                "description": "Uploads a file to be stored by Telerivet.\n\n After uploading a file, it can be attached to an outgoing message by passing its ID as a `file_id` item in the `media` parameter of project.sendMessage, project.sendBroadcast, or project.sendMulti. This makes it possible to upload a media file once and attach it to many messages, instead of including the file content in every API request.\n\n The file content is provided inline via the `data` parameter, encoded via Base64, with a maximum decoded file size of 5 MB. Image, video, audio, PDF, and vCard files are supported.\n\n Files are deduplicated by content: if a file previously uploaded via the API in the same project has the same content and MIME type, the existing stored file is returned instead of creating a duplicate.",
+                "description": "Uploads a file to be stored by Telerivet.\n\n After uploading a file, it can be attached to an outgoing message by passing its ID as a `file_id` item in the `media` parameter of project.sendMessage, project.sendBroadcast, or project.sendMulti. This makes it possible to upload a media file once and attach it to many messages, instead of including the file content in every API request.\n\n The file content is provided inline via the `data` parameter, encoded via Base64, with a maximum decoded file size of 5 MB. Text files may instead be provided as plain text via the `content` parameter. Image, video, audio, PDF, and vCard files are supported.\n\n Files are deduplicated by content: if a file previously uploaded via the API in the same project has the same content and MIME type, the existing stored file is returned instead of creating a duplicate.\n\n To save a CSV file that the user can download from the project's Data Exports page (for example, data exported from a Cloud Script), set `category` to `export` and `type` to `text/csv`, e.g. `project.uploadFile({content: csv, type: 'text/csv', category: 'export', filename: 'contacts.csv'})`. Saving an export requires permission to export project data. Export files are not deduplicated, can only be downloaded by the user who saved them or by a project administrator, are not returned by other API methods, and expire after 24 hours. For export files, `url` is a link to download the file in the Telerivet web app (requires login).",
                 "tags": [
                     "StoredFile"
                 ],
@@ -8399,7 +8399,7 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -8407,7 +8407,12 @@
                                 "properties": {
                                     "data": {
                                         "type": "string",
-                                        "description": "Base64-encoded file content (max 5 MB decoded). Alternatively, a Base64 data URI such as `data:image/jpeg;base64,...`, in which case the `type` parameter may be omitted."
+                                        "description": "Base64-encoded file content (max 5 MB decoded). Alternatively, a Base64 data URI such as `data:image/jpeg;base64,...`, in which case the `type` parameter may be omitted.",
+                                        "example": "/9j/4AAQSkZJRgABAQAAAQABAAD..."
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "description": "File content as plain text, for text files (`type` beginning with `text/`, such as `text/csv`), as an alternative to Base64-encoding the content in the `data` parameter (max 5 MB, UTF-8). Provide either `data` or `content`, not both."
                                     },
                                     "filename": {
                                         "type": "string",
@@ -8427,11 +8432,16 @@
                                         "type": "object",
                                         "additionalProperties": true,
                                         "description": "Custom variables to store with the file"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "description": "Category of the stored file: `outgoing_media` (default) for media attachments for outgoing messages, or `export` for a CSV file the user can download from the project's Data Exports page (requires `type` to be `text/csv`)",
+                                        "enum": [
+                                            "outgoing_media",
+                                            "export"
+                                        ]
                                     }
-                                },
-                                "required": [
-                                    "data"
-                                ]
+                                }
                             }
                         }
                     }
@@ -23378,7 +23388,11 @@
                     },
                     "voice": {
                         "type": "string",
-                        "description": "Voice for text-to-speech (e.g., \"man\", \"woman\"). Used when mode is \"tts\"."
+                        "description": "Voice for text-to-speech. Used when mode is \"tts\".",
+                        "enum": [
+                            "female",
+                            "male"
+                        ]
                     },
                     "repeat": {
                         "type": "boolean",
@@ -25225,7 +25239,11 @@
                     },
                     "voice": {
                         "type": "string",
-                        "description": "Voice for text-to-speech (e.g., \"man\", \"woman\"). Used when mode is \"tts\"."
+                        "description": "Voice for text-to-speech. Used when mode is \"tts\".",
+                        "enum": [
+                            "female",
+                            "male"
+                        ]
                     },
                     "repeat": {
                         "type": "boolean",
@@ -31344,7 +31362,8 @@
                             "call_audio",
                             "test_recording",
                             "script_module",
-                            "icon"
+                            "icon",
+                            "export"
                         ],
                         "example": "outgoing_media"
                     },
