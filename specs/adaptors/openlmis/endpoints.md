@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openlmis` — do not edit by hand -->
 
-base: https://demo.openlmis.org/api, {host}/api | auth: http/bearer, apiKey (query access_token) | 486 operations in 92 resources
+base: https://demo.openlmis.org/api, {host}/api | 10 operations at https://demo.openlmis.org | auth: http/bearer, apiKey (query access_token) | 486 operations in 92 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

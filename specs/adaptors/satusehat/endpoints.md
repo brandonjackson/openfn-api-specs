@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index satusehat` — do not edit by hand -->
 
-base: https://api-satusehat.kemkes.go.id, https://api-satusehat-stg.dto.kemkes.go.id | auth: http/bearer | 156 operations in 35 resources
+base: https://api-satusehat.kemkes.go.id, https://api-satusehat-stg.dto.kemkes.go.id | 2 operations at https://api.kemkes.go.id | 2 operations at https://api-stg.dto.kemkes.go.id | auth: http/bearer | 156 operations in 35 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

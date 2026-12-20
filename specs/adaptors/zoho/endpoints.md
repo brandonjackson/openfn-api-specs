@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index zoho` — do not edit by hand -->
 
-base: https://{host}, https://reportsapi.zoho.com | auth: apiKey (header Authorization), apiKey (query authtoken) | 77 operations in 12 resources
+base: https://{host}, https://reportsapi.zoho.com | 3 operations at https://{accountsHost} | 2 operations at https://{customDomain} | auth: apiKey (header Authorization), apiKey (query authtoken) | 77 operations in 12 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

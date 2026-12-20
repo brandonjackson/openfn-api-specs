@@ -217,7 +217,11 @@ conformer-matched operation to its group. The storybook shows all three.
      with `pnpm specs convert <adaptor> --add-part=<specUrl> --part=<name>`. Each
      part is committed verbatim as `upstream-<name>.<ext>`, hash-locked under
      `upstream.parts[]`, and merged into `openapi.json` on every derivation; a
-     part that redefines a path or component differently fails the merge.
+     part that redefines a path or component differently fails the merge. A part
+     may be OpenAPI 3.x or Swagger 2.0 (converted as a primary would be), and may
+     live on its own host: its paths then carry the part's `servers` at path-item
+     level (OCL's FHIR R4 document on fhir.openconceptlab.org), and
+     `endpoints.md` names that base beside the document's.
    - Vendor spec structurally can't describe part of the API (OpenMRS's Swagger
      generator walks only resource handlers, so its plain Spring controllers are
      absent from every generated document)? Author just those operations, from

@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index magpi` — do not edit by hand -->
 
-base: https://www.magpi.com, https://app.magpi.com, https://api.magpi.com | auth: apiKey (header Authorization) | 11 operations in 5 resources
+base: https://www.magpi.com, https://app.magpi.com, https://api.magpi.com | 3 operations at {server_root} | auth: apiKey (header Authorization) | 11 operations in 5 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

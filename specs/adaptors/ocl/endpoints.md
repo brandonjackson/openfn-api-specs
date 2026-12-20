@@ -1,8 +1,8 @@
-# OCL API (ocl) v2.3.309-7d504f6c
+# OCL API (ocl) v2.3.310-9f45c7fa
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
-base: https://api.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1524 operations in 25 resources
+base: https://api.openconceptlab.org | 78 operations at https://fhir.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1602 operations in 29 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -15,6 +15,92 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## (root)
 - GET / — _list
+
+## Capabilities
+- GET /fhir/metadata — fhir_fhir_metadata_get: Read service capabilities
+- GET /fhir/$versions — fhir_fhir_versions_get: List supported FHIR versions
+- GET /orgs/{org}/metadata — fhir_orgs_org_metadata_get: Read service capabilities
+- GET /orgs/{org}/$versions — fhir_orgs_org_versions_get: List supported FHIR versions
+- GET /users/{user}/metadata — fhir_users_user_metadata_get: Read service capabilities
+- GET /users/{user}/$versions — fhir_users_user_versions_get: List supported FHIR versions
+
+## CodeSystem
+- GET /fhir/CodeSystem — fhir_fhir_CodeSystem_get: Search CodeSystem resources
+- GET /fhir/CodeSystem/{id} — fhir_fhir_CodeSystem_id_get: Read a CodeSystem
+- GET /fhir/CodeSystem/$lookup — fhir_fhir_CodeSystem_lookup_get: Look up a code
+- POST /fhir/CodeSystem/$lookup — fhir_fhir_CodeSystem_lookup_post: Look up a code
+- GET /fhir/CodeSystem/{id}/$lookup — fhir_fhir_CodeSystem_id_lookup_get: Look up a code
+- POST /fhir/CodeSystem/{id}/$lookup — fhir_fhir_CodeSystem_id_lookup_post: Look up a code
+- GET /fhir/CodeSystem/$validate-code — fhir_fhir_CodeSystem_validate_code_get: Validate a code in a code system
+- POST /fhir/CodeSystem/$validate-code — fhir_fhir_CodeSystem_validate_code_post: Validate a code in a code system
+- GET /fhir/CodeSystem/{id}/$validate-code — fhir_fhir_CodeSystem_id_validate_code_get: Validate a code in a code system
+- POST /fhir/CodeSystem/{id}/$validate-code — fhir_fhir_CodeSystem_id_validate_code_post: Validate a code in a code system
+- GET /orgs/{org}/CodeSystem — fhir_orgs_org_CodeSystem_get: Search CodeSystem resources
+- GET /orgs/{org}/CodeSystem/{id} — fhir_orgs_org_CodeSystem_id_get: Read a CodeSystem
+- GET /orgs/{org}/CodeSystem/$lookup — fhir_orgs_org_CodeSystem_lookup_get: Look up a code
+- POST /orgs/{org}/CodeSystem/$lookup — fhir_orgs_org_CodeSystem_lookup_post: Look up a code
+- GET /orgs/{org}/CodeSystem/{id}/$lookup — fhir_orgs_org_CodeSystem_id_lookup_get: Look up a code
+- POST /orgs/{org}/CodeSystem/{id}/$lookup — fhir_orgs_org_CodeSystem_id_lookup_post: Look up a code
+- GET /orgs/{org}/CodeSystem/$validate-code — fhir_orgs_org_CodeSystem_validate_code_get: Validate a code in a code system
+- POST /orgs/{org}/CodeSystem/$validate-code — fhir_orgs_org_CodeSystem_validate_code_post: Validate a code in a code system
+- GET /orgs/{org}/CodeSystem/{id}/$validate-code — fhir_orgs_org_CodeSystem_id_validate_code_get: Validate a code in a code system
+- POST /orgs/{org}/CodeSystem/{id}/$validate-code — fhir_orgs_org_CodeSystem_id_validate_code_post: Validate a code in a code system
+- GET /users/{user}/CodeSystem — fhir_users_user_CodeSystem_get: Search CodeSystem resources
+- GET /users/{user}/CodeSystem/{id} — fhir_users_user_CodeSystem_id_get: Read a CodeSystem
+- GET /users/{user}/CodeSystem/$lookup — fhir_users_user_CodeSystem_lookup_get: Look up a code
+- POST /users/{user}/CodeSystem/$lookup — fhir_users_user_CodeSystem_lookup_post: Look up a code
+- GET /users/{user}/CodeSystem/{id}/$lookup — fhir_users_user_CodeSystem_id_lookup_get: Look up a code
+- POST /users/{user}/CodeSystem/{id}/$lookup — fhir_users_user_CodeSystem_id_lookup_post: Look up a code
+- GET /users/{user}/CodeSystem/$validate-code — fhir_users_user_CodeSystem_validate_code_get: Validate a code in a code system
+- POST /users/{user}/CodeSystem/$validate-code — fhir_users_user_CodeSystem_validate_code_post: Validate a code in a code system
+- GET /users/{user}/CodeSystem/{id}/$validate-code — fhir_users_user_CodeSystem_id_validate_code_get: Validate a code in a code system
+- POST /users/{user}/CodeSystem/{id}/$validate-code — fhir_users_user_CodeSystem_id_validate_code_post: Validate a code in a code system
+
+## ConceptMap
+- GET /fhir/ConceptMap — fhir_fhir_ConceptMap_get: Search ConceptMap resources
+- GET /fhir/ConceptMap/{id} — fhir_fhir_ConceptMap_id_get: Read a ConceptMap
+- GET /fhir/ConceptMap/$translate — fhir_fhir_ConceptMap_translate_get: Translate a code
+- POST /fhir/ConceptMap/$translate — fhir_fhir_ConceptMap_translate_post: Translate a code
+- GET /orgs/{org}/ConceptMap — fhir_orgs_org_ConceptMap_get: Search ConceptMap resources
+- GET /orgs/{org}/ConceptMap/{id} — fhir_orgs_org_ConceptMap_id_get: Read a ConceptMap
+- GET /orgs/{org}/ConceptMap/$translate — fhir_orgs_org_ConceptMap_translate_get: Translate a code
+- POST /orgs/{org}/ConceptMap/$translate — fhir_orgs_org_ConceptMap_translate_post: Translate a code
+- GET /users/{user}/ConceptMap — fhir_users_user_ConceptMap_get: Search ConceptMap resources
+- GET /users/{user}/ConceptMap/{id} — fhir_users_user_ConceptMap_id_get: Read a ConceptMap
+- GET /users/{user}/ConceptMap/$translate — fhir_users_user_ConceptMap_translate_get: Translate a code
+- POST /users/{user}/ConceptMap/$translate — fhir_users_user_ConceptMap_translate_post: Translate a code
+
+## ValueSet
+- GET /fhir/ValueSet — fhir_fhir_ValueSet_get: Search ValueSet resources
+- GET /fhir/ValueSet/{id} — fhir_fhir_ValueSet_id_get: Read a ValueSet
+- GET /fhir/ValueSet/$validate-code — fhir_fhir_ValueSet_validate_code_get: Validate a code in a value set
+- POST /fhir/ValueSet/$validate-code — fhir_fhir_ValueSet_validate_code_post: Validate a code in a value set
+- GET /fhir/ValueSet/{id}/$validate-code — fhir_fhir_ValueSet_id_validate_code_get: Validate a code in a value set
+- POST /fhir/ValueSet/{id}/$validate-code — fhir_fhir_ValueSet_id_validate_code_post: Validate a code in a value set
+- GET /fhir/ValueSet/$expand — fhir_fhir_ValueSet_expand_get: Read a stored value set expansion
+- POST /fhir/ValueSet/$expand — fhir_fhir_ValueSet_expand_post: Read a stored value set expansion
+- GET /fhir/ValueSet/{id}/$expand — fhir_fhir_ValueSet_id_expand_get: Read a stored value set expansion
+- POST /fhir/ValueSet/{id}/$expand — fhir_fhir_ValueSet_id_expand_post: Read a stored value set expansion
+- GET /orgs/{org}/ValueSet — fhir_orgs_org_ValueSet_get: Search ValueSet resources
+- GET /orgs/{org}/ValueSet/{id} — fhir_orgs_org_ValueSet_id_get: Read a ValueSet
+- GET /orgs/{org}/ValueSet/$validate-code — fhir_orgs_org_ValueSet_validate_code_get: Validate a code in a value set
+- POST /orgs/{org}/ValueSet/$validate-code — fhir_orgs_org_ValueSet_validate_code_post: Validate a code in a value set
+- GET /orgs/{org}/ValueSet/{id}/$validate-code — fhir_orgs_org_ValueSet_id_validate_code_get: Validate a code in a value set
+- POST /orgs/{org}/ValueSet/{id}/$validate-code — fhir_orgs_org_ValueSet_id_validate_code_post: Validate a code in a value set
+- GET /orgs/{org}/ValueSet/$expand — fhir_orgs_org_ValueSet_expand_get: Read a stored value set expansion
+- POST /orgs/{org}/ValueSet/$expand — fhir_orgs_org_ValueSet_expand_post: Read a stored value set expansion
+- GET /orgs/{org}/ValueSet/{id}/$expand — fhir_orgs_org_ValueSet_id_expand_get: Read a stored value set expansion
+- POST /orgs/{org}/ValueSet/{id}/$expand — fhir_orgs_org_ValueSet_id_expand_post: Read a stored value set expansion
+- GET /users/{user}/ValueSet — fhir_users_user_ValueSet_get: Search ValueSet resources
+- GET /users/{user}/ValueSet/{id} — fhir_users_user_ValueSet_id_get: Read a ValueSet
+- GET /users/{user}/ValueSet/$validate-code — fhir_users_user_ValueSet_validate_code_get: Validate a code in a value set
+- POST /users/{user}/ValueSet/$validate-code — fhir_users_user_ValueSet_validate_code_post: Validate a code in a value set
+- GET /users/{user}/ValueSet/{id}/$validate-code — fhir_users_user_ValueSet_id_validate_code_get: Validate a code in a value set
+- POST /users/{user}/ValueSet/{id}/$validate-code — fhir_users_user_ValueSet_id_validate_code_post: Validate a code in a value set
+- GET /users/{user}/ValueSet/$expand — fhir_users_user_ValueSet_expand_get: Read a stored value set expansion
+- POST /users/{user}/ValueSet/$expand — fhir_users_user_ValueSet_expand_post: Read a stored value set expansion
+- GET /users/{user}/ValueSet/{id}/$expand — fhir_users_user_ValueSet_id_expand_get: Read a stored value set expansion
+- POST /users/{user}/ValueSet/{id}/$expand — fhir_users_user_ValueSet_id_expand_post: Read a stored value set expansion
 
 ## admin
 - POST /admin/reports/authored/ — admin_reports_authored_create: Resources Authored Summary for user(s)

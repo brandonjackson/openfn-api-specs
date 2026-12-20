@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index hubtel` — do not edit by hand -->
 
-base: https://sms.hubtel.com, https://developers.hubtel.com/sandbox/v1/sms | auth: http/basic | 9 operations in 2 resources
+base: https://sms.hubtel.com, https://developers.hubtel.com/sandbox/v1/sms | 3 operations at https://api-otp.hubtel.com | auth: http/basic | 9 operations in 2 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

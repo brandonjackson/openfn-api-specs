@@ -115,3 +115,17 @@ test('operationResources maps every operation to its endpoints.md group, keyed l
     for (const op of g.operations) assert.equal(map[`${op.method} ${op.path}`], g.name);
   }
 });
+
+test('the index names bases that only some operations use (path- or operation-level servers)', () => {
+  const spec = {
+    openapi: '3.0.3', info: { title: 'Split', version: '1' }, servers: [{ url: 'https://api.example.org' }],
+    paths: {
+      '/a': { get: { responses: {} } },
+      '/fhir/metadata': { servers: [{ url: 'https://fhir.example.org' }], get: { responses: {} }, post: { responses: {} } },
+      '/b': { get: { servers: [{ url: 'https://api.example.org' }], responses: {} } },
+    },
+  };
+  const idx = buildEndpointIndex(spec, 'split');
+  assert.deepEqual(idx.otherServers, [{ url: 'https://fhir.example.org', operations: 2 }], 'a server the document already declares is not repeated');
+  assert.match(renderEndpointIndex(idx), /base: https:\/\/api\.example\.org \| 2 operations at https:\/\/fhir\.example\.org \|/);
+});

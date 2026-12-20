@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openmrs` — do not edit by hand -->
 
-base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | auth: http/basic | 718 operations in 136 resources
+base: http://demo.standard.mybahmni.in/openmrs/ws/rest/v1 | 139 operations at https://dev3.openmrs.org/openmrs | auth: http/basic | 718 operations in 136 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
