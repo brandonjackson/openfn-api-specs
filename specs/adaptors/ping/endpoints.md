@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index ping` — do not edit by hand -->
 
-base: {baseUrl} | auth: http/bearer, apiKey (header Ocp-Apim-Subscription-Key) | 3 operations in 3 resources
+base: {baseUrl} | 1 operation at https://primespingb2cuat.b2clogin.com | auth: http/bearer, apiKey (header Ocp-Apim-Subscription-Key) | 3 operations in 3 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

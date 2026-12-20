@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index stripe` — do not edit by hand -->
 
-base: https://api.stripe.com/ | auth: http/basic, http/bearer (auth-scheme) | 612 operations in 78 resources
+base: https://api.stripe.com/ | 2 operations at https://files.stripe.com/ | auth: http/basic, http/bearer (auth-scheme) | 612 operations in 78 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

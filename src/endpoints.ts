@@ -45,6 +45,12 @@ export interface EndpointIndex {
   title: string;
   version?: string;
   servers: string[];
+  /**
+   * Bases that only some operations use, from path- or operation-level
+   * `servers` (OCL's FHIR host, OpenMRS's FHIR2 servlet), with how many
+   * operations each serves. Empty when every operation uses `servers`.
+   */
+  otherServers: { url: string; operations: number }[];
   auth: string[]; // one short label per security scheme, e.g. "apiKey (header X-Api-Key)"
   operations: number;
   groups: EndpointGroup[];
@@ -124,6 +130,7 @@ function authLabels(openapi: any): string[] {
 /** Build the structured index from an OpenAPI 3.x document. */
 export function buildEndpointIndex(openapi: any, adaptor: string): EndpointIndex {
   const groups = new Map<string, EndpointLine[]>();
+  const other = new Map<string, number>();
   let count = 0;
 
   for (const [path, item] of Object.entries<any>(openapi?.paths ?? {})) {
@@ -132,6 +139,10 @@ export function buildEndpointIndex(openapi: any, adaptor: string): EndpointIndex
       const op = item[m];
       if (!op || typeof op !== 'object') continue;
       count++;
+      const local = Array.isArray(op.servers) ? op.servers : Array.isArray(item.servers) ? item.servers : [];
+      for (const url of new Set<string>(local.map((x: any) => (typeof x?.url === 'string' ? x.url : '')).filter(Boolean))) {
+        other.set(url, (other.get(url) ?? 0) + 1);
+      }
       const line: EndpointLine = {
         method: m.toUpperCase(),
         path,
@@ -146,14 +157,16 @@ export function buildEndpointIndex(openapi: any, adaptor: string): EndpointIndex
     }
   }
 
+  const servers: string[] = (Array.isArray(openapi?.servers) ? openapi.servers : [])
+    .map((s: any) => (typeof s?.url === 'string' ? s.url : ''))
+    .filter((url: string, i: number, all: string[]) => url && all.indexOf(url) === i);
   const sorted = [...groups.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return {
     adaptor,
     title: plain(openapi?.info?.title) || adaptor,
     version: typeof openapi?.info?.version === 'string' && openapi.info.version ? openapi.info.version : undefined,
-    servers: (Array.isArray(openapi?.servers) ? openapi.servers : [])
-      .map((s: any) => (typeof s?.url === 'string' ? s.url : ''))
-      .filter((url: string, i: number, all: string[]) => url && all.indexOf(url) === i),
+    servers,
+    otherServers: [...other].filter(([url]) => !servers.includes(url)).map(([url, operations]) => ({ url, operations })),
     auth: authLabels(openapi),
     operations: count,
     groups: sorted.map((name) => ({ name, operations: groups.get(name)! })),
@@ -183,6 +196,7 @@ export function renderEndpointIndex(index: EndpointIndex): string {
   lines.push('');
   const facts: string[] = [];
   facts.push(`base: ${index.servers.length ? index.servers.join(', ') : 'not declared'}`);
+  for (const o of index.otherServers ?? []) facts.push(`${o.operations} operation${o.operations === 1 ? '' : 's'} at ${o.url}`);
   facts.push(`auth: ${index.auth.length ? index.auth.join(', ') : 'not declared'}`);
   facts.push(`${index.operations} operation${index.operations === 1 ? '' : 's'} in ${index.groups.length} resource${index.groups.length === 1 ? '' : 's'}`);
   lines.push(facts.join(' | '));

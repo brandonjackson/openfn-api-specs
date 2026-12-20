@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index bigquery` — do not edit by hand -->
 
-base: https://bigquery.googleapis.com/bigquery/v2 | auth: not declared | 49 operations in 8 resources
+base: https://bigquery.googleapis.com/bigquery/v2 | 2 operations at https://bigquery.googleapis.com | auth: not declared | 49 operations in 8 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

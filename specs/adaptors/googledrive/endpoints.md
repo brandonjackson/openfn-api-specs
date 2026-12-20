@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index googledrive` — do not edit by hand -->
 
-base: https://www.googleapis.com/drive/v3 | auth: not declared | 68 operations in 14 resources
+base: https://www.googleapis.com/drive/v3 | 4 operations at https://www.googleapis.com | auth: not declared | 68 operations in 14 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

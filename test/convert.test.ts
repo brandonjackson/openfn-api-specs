@@ -230,6 +230,20 @@ test('mergeOpenapi adds a further vendor document and refuses conflicting redefi
   assert.throws(() => mergeOpenapi(base, opClash, 'x.yaml'), /GET \/v3\/lists is already defined differently/);
 });
 
+test('mergeOpenapi gives paths from a part on another host that part\'s servers', () => {
+  const base: any = { openapi: '3.0.3', info: { title: 'OCL', version: '1' }, servers: [{ url: 'https://api.example.org' }], paths: {} };
+  const fhir: any = {
+    openapi: '3.0.3', info: { title: 'FHIR', version: '1' }, servers: [{ url: 'https://fhir.example.org' }],
+    paths: { '/fhir/metadata': { get: { operationId: 'meta', responses: { '200': { description: 'ok' } } } } },
+  };
+  mergeOpenapi(base, fhir, 'upstream-fhir.json');
+  assert.deepEqual(base.paths['/fhir/metadata'].servers, [{ url: 'https://fhir.example.org' }]);
+  assert.deepEqual(base.servers, [{ url: 'https://api.example.org' }], 'the document keeps its own base');
+  const sameHost: any = { servers: [{ url: 'https://api.example.org' }], paths: { '/x': { get: { responses: {} } } } };
+  mergeOpenapi(base, sameHost, 'upstream-x.json');
+  assert.equal(base.paths['/x'].servers, undefined, 'a part on the primary host adds no path-level servers');
+});
+
 test('a gzip-compressed spec file is gunzipped before it is parsed and hashed', () => {
   assert.equal(decodeSpecBytes(gzipSync(Buffer.from(OPENAPI_31))), OPENAPI_31);
   assert.equal(decodeSpecBytes(Buffer.from(OPENAPI_31)), OPENAPI_31, 'plain bytes pass through');

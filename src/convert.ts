@@ -304,6 +304,12 @@ const PATH_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch'
  * vendor files disagreeing about the same operation or schema is a finding to
  * resolve by hand, never something to paper over. Identical duplicates (a
  * shared `basicAuth` scheme, a common `Error` schema) are fine.
+ *
+ * A part served from a different host than the primary (OCL's FHIR R4
+ * terminology service on fhir.openconceptlab.org beside api.openconceptlab.org)
+ * keeps its own base: each path it adds carries the part's `servers` at
+ * path-item level, which overrides the document's (OpenAPI 3.x §4.8.9), so a
+ * consumer never resolves a FHIR operation against the primary host.
  */
 export function mergeOpenapi(target: any, part: any, label: string): { paths: number; operations: number } {
   // Key order is presentation, not meaning: `{type, scheme}` equals `{scheme, type}`.
@@ -314,10 +320,12 @@ export function mergeOpenapi(target: any, part: any, label: string): { paths: nu
   let paths = 0;
   let operations = 0;
   target.paths ??= {};
+  const ownServers = Array.isArray(part.servers) && part.servers.length && !same(part.servers, target.servers ?? [])
+    ? part.servers : undefined;
   for (const [path, item] of Object.entries<any>(part.paths ?? {})) {
     const existing = target.paths[path];
     if (!existing) {
-      target.paths[path] = item;
+      target.paths[path] = ownServers && item && !item.servers ? { servers: ownServers, ...item } : item;
       paths++;
       operations += PATH_METHODS.filter((m) => item?.[m]).length;
       continue;

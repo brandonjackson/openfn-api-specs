@@ -194,10 +194,14 @@ function flag(argv: string[], name: string): string | undefined {
 
 /**
  * Merge every `upstream.parts[]` file into the openapi.json `capture()` just
- * wrote. Each part must be an OpenAPI 3.x document, must still hash to its
+ * wrote. Each part must be an OpenAPI 3.x or Swagger 2.0 document (Swagger is
+ * converted exactly as a primary would be), must still hash to its
  * recorded `contentHash`, and must not redefine anything the primary (or an
  * earlier part) already defines differently.
  */
+/** Upstream formats a part may be in: each converts to OpenAPI 3.x before the merge. */
+const PART_KINDS = new Set(['openapi', 'swagger']);
+
 async function applyUpstreamParts(adaptor: string, dir: string, parts: SpecUpstreamPart[] | undefined): Promise<number> {
   if (!parts?.length) return 0;
   const openapi = JSON.parse(readFileSync(openapiPath(adaptor), 'utf8'));
@@ -211,7 +215,7 @@ async function applyUpstreamParts(adaptor: string, dir: string, parts: SpecUpstr
     }
     const { doc, ext } = await parseSpec(text);
     const built = buildOpenapi(doc, adaptor, ext);
-    if (built.detected.kind !== 'openapi') throw new Error(`${adaptor}: ${part.file} is ${built.detected.format}; parts must be OpenAPI 3.x`);
+    if (!PART_KINDS.has(built.detected.kind)) throw new Error(`${adaptor}: ${part.file} is ${built.detected.format}; parts must be OpenAPI 3.x or Swagger 2.0`);
     added += mergeOpenapi(openapi, built.openapi, part.file).operations;
   }
   writeFileSync(openapiPath(adaptor), JSON.stringify(openapi, null, 2) + '\n');
@@ -255,7 +259,8 @@ async function applySupplement(adaptor: string, dir: string, supplement: SpecSup
  *
  * `--add-part=<specUrl> --part=<name>` captures a further vendor document for
  * the same API (`upstream-<name>.<ext>`, recorded under `upstream.parts`), for
- * vendors that split one API across several specs. Parts are merged into
+ * vendors that split one API across several specs. A part may be OpenAPI 3.x or
+ * Swagger 2.0, and may live on its own host (its paths then carry its servers). Parts are merged into
  * openapi.json on every derivation, including the no-`--url` rebuild.
  *
  * The `coverage`/`completeness` claims are NOT written here: whether a spec
@@ -308,7 +313,7 @@ async function cmdConvert(argv: string[]): Promise<void> {
     }
     const { doc, ext } = await parseSpec(text);
     const detected = buildOpenapi(doc, adaptor.name, ext).detected;
-    if (detected.kind !== 'openapi') throw new Error(`${partUrl} is ${detected.format}; parts must be OpenAPI 3.x`);
+    if (!PART_KINDS.has(detected.kind)) throw new Error(`${partUrl} is ${detected.format}; parts must be OpenAPI 3.x or Swagger 2.0`);
     const file = `upstream-${name}.${ext}`;
     writeFileSync(join(dir, file), text);
     const part: SpecUpstreamPart = { file, specUrl: partUrl, format: detected.format, contentHash: contentHash(text), fetchedAt: today() };
@@ -316,7 +321,7 @@ async function cmdConvert(argv: string[]): Promise<void> {
     const source = {
       ...existing,
       upstream: { ...existing.upstream, parts },
-      attempts: [...(existing.attempts ?? []).filter((a) => a.url !== partUrl), { kind: 'openapi', url: partUrl, result: 'used' as const }],
+      attempts: [...(existing.attempts ?? []).filter((a) => a.url !== partUrl), { kind: detected.kind, url: partUrl, result: 'used' as const }],
       sources: [...new Set([...(existing.sources ?? []), partUrl])],
       lastCheckedAt: today(),
     } as SpecSource;
