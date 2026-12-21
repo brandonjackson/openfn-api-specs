@@ -46985,7 +46985,7 @@
                 "default": false
               },
               "max_tokens": {
-                "description": "The maximum number of [tokens](https://platform.openai.com/tokenizer) that can be generated in the\nchat completion. This value can be used to control\n[costs](https://openai.com/api/pricing/) for text generated via API.\n\nThis value is now deprecated in favor of `max_completion_tokens`, and is\nnot compatible with [o-series models](https://developers.openai.com/api/docs/guides/reasoning).\n",
+                "description": "The maximum number of [tokens](https://platform.openai.com/tokenizer) that can be generated in the\nchat completion. This value can be used to control\n[costs](https://openai.com/api/pricing/) for text generated via API.\n\n`max_tokens` is deprecated. [O-series models](https://developers.openai.com/api/docs/guides/reasoning)\nand some other reasoning models reject it. To set a limit, remove\n`max_tokens` and set `max_completion_tokens` to a positive integer.\nThe limit includes both visible output and reasoning tokens.\n",
                 "type": [
                   "integer",
                   "null"
@@ -47836,7 +47836,7 @@
         "additionalProperties": false,
         "properties": {
           "input": {
-            "description": "Input text to embed, encoded as a string or array of tokens. To embed multiple inputs in a single request, pass an array of strings or array of token arrays. The input must not exceed the max input tokens for the model (8192 tokens for all embedding models), cannot be an empty string, and any array must be 2048 dimensions or less. [Example Python code](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken) for counting tokens. In addition to the per-input token limit, all embedding models enforce a maximum of 300,000 tokens summed across all inputs in a single request.\n",
+            "description": "To [embed one input](https://developers.openai.com/api/docs/guides/embeddings#how-to-get-embeddings),\nsend a nonempty string or a nonempty array of token IDs. For a batch,\nsend 1 to 2,048 inputs. Send strings and token arrays in separate batches.\nIf you split a batch, keep a list of the original input positions for\neach request. Use the result's `index` to look up the original position\nin that request's list.\n\nLimit each input to 8,192 tokens and the sum across all inputs to\n300,000 tokens per request. See [how to count tokens in Python](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken).\n",
             "example": "The quick brown fox jumped over the lazy dog",
             "oneOf": [
               {
@@ -60516,7 +60516,7 @@
                 "maximum": 2,
                 "default": 1,
                 "example": 1,
-                "description": "What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.\nWe generally recommend altering this or `top_p` but not both.\n"
+                "description": "What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.\nWe generally recommend altering this or `top_p` but not both.\nWhen creating a response or chat completion, omit `temperature`\nif your model and reasoning effort require the default of `1`.\n"
               },
               {
                 "type": "null"
@@ -60531,7 +60531,7 @@
                 "maximum": 1,
                 "default": 1,
                 "example": 1,
-                "description": "An alternative to sampling with temperature, called nucleus sampling,\nwhere the model considers the results of the tokens with top_p probability\nmass. So 0.1 means only the tokens comprising the top 10% probability mass\nare considered.\n\nWe generally recommend altering this or `temperature` but not both.\n"
+                "description": "An alternative to sampling with temperature, called nucleus sampling,\nwhere the model considers the results of the tokens with top_p probability\nmass. So 0.1 means only the tokens comprising the top 10% probability mass\nare considered.\n\nWe generally recommend altering this or `temperature` but not both.\nThe schema lists `1` as the default. When creating a response or\nchat completion, omit `top_p` to use the default for your model\nand API. Responses can reject an explicit `1` with reasoning\nenabled. Chat Completions can reject `0` even with reasoning\ndisabled. See the\n[reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).\n"
               },
               {
                 "type": "null"
@@ -72200,7 +72200,7 @@
         "properties": {
           "mode": {
             "$ref": "#/components/schemas/ReasoningModeEnum",
-            "description": "Controls the reasoning execution mode for the request.\n\nWhen returned on a response, this is the effective execution mode.\n"
+            "description": "Controls the reasoning execution mode for the request. Some models\nsupport only `standard`. With those models, omit `reasoning.mode`\nto use the default. See\n[reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).\n\nWhen returned on a response, this is the effective execution mode.\n"
           },
           "effort": {
             "$ref": "#/components/schemas/ReasoningEffort"
@@ -72274,7 +72274,7 @@
               "max"
             ],
             "default": "medium",
-            "description": "Constrains effort on reasoning for reasoning models. Currently supported\nvalues are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.\nReducing reasoning effort can result in faster responses and fewer tokens\nused on reasoning in a response. Not all reasoning models support every\nvalue. See the\n[reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)\nfor model-specific support.\n"
+            "description": "Controls how much the model reasons. Lower effort can reduce latency and\nreasoning token use. Supported values and defaults depend on the model\nand API. Values can include `none`, `minimal`, `low`, `medium`, `high`,\n`xhigh`, and `max`.\n\nThe schema lists `medium` as the default. If you omit this field, the\nmodel's default can be `none`. If you need `medium`, set it explicitly\nwhen supported. A client that inserts `medium` can enable reasoning and\ncause the API to reject a custom `temperature` or `top_p`.\n\nWhen creating a response, use `reasoning.effort`. In Chat Completions,\nuse `reasoning_effort`. The same model can accept `max` on Responses\nand reject it on Chat Completions. Chat Completions can reject an\nexplicit `null`. See the\n[reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).\n"
           },
           {
             "type": "null"
@@ -74624,7 +74624,8 @@
           },
           "prompt": {
             "deprecated": true,
-            "$ref": "#/components/schemas/Prompt"
+            "$ref": "#/components/schemas/Prompt",
+            "description": "You can no longer use a saved prompt to create a response. If the API\nreturns HTTP 400 with `error.code` set to `saved_prompts_deprecated` and\n`error.param` set to `prompt`, [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).\nRemove `prompt`, fill in the template variables, and send `model` and\n`input` explicitly. Preserve the message roles, instructions, tools, and\nother settings.\n"
           }
         }
       },
@@ -128396,7 +128397,7 @@
         "properties": {
           "mode": {
             "$ref": "#/components/schemas/BetaReasoningModeEnum",
-            "description": "Controls the reasoning execution mode for the request.\n\nWhen returned on a response, this is the effective execution mode.\n"
+            "description": "Controls the reasoning execution mode for the request. Some models\nsupport only `standard`. With those models, omit `reasoning.mode`\nto use the default. See\n[reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).\n\nWhen returned on a response, this is the effective execution mode.\n"
           },
           "effort": {
             "$ref": "#/components/schemas/BetaReasoningEffort"
@@ -128496,7 +128497,7 @@
               "max"
             ],
             "default": "medium",
-            "description": "Constrains effort on reasoning for reasoning models. Currently supported\nvalues are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.\nReducing reasoning effort can result in faster responses and fewer tokens\nused on reasoning in a response. Not all reasoning models support every\nvalue. See the\n[reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)\nfor model-specific support.\n"
+            "description": "Controls how much the model reasons. Lower effort can reduce latency and\nreasoning token use. Supported values and defaults depend on the model\nand API. Values can include `none`, `minimal`, `low`, `medium`, `high`,\n`xhigh`, and `max`.\n\nThe schema lists `medium` as the default. If you omit this field, the\nmodel's default can be `none`. If you need `medium`, set it explicitly\nwhen supported. A client that inserts `medium` can enable reasoning and\ncause the API to reject a custom `temperature` or `top_p`.\n\nWhen creating a response, use `reasoning.effort`. In Chat Completions,\nuse `reasoning_effort`. The same model can accept `max` on Responses\nand reject it on Chat Completions. Chat Completions can reject an\nexplicit `null`. See the\n[reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).\n"
           },
           {
             "type": "null"
@@ -142329,7 +142330,8 @@
           },
           "prompt": {
             "deprecated": true,
-            "$ref": "#/components/schemas/BetaPrompt"
+            "$ref": "#/components/schemas/BetaPrompt",
+            "description": "You can no longer use a saved prompt to create a response. If the API\nreturns HTTP 400 with `error.code` set to `saved_prompts_deprecated` and\n`error.param` set to `prompt`, [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).\nRemove `prompt`, fill in the template variables, and send `model` and\n`input` explicitly. Preserve the message roles, instructions, tools, and\nother settings.\n"
           }
         }
       },
@@ -142433,7 +142435,7 @@
                 "maximum": 2,
                 "default": 1,
                 "example": 1,
-                "description": "What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.\nWe generally recommend altering this or `top_p` but not both.\n"
+                "description": "What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.\nWe generally recommend altering this or `top_p` but not both.\nWhen creating a response or chat completion, omit `temperature`\nif your model and reasoning effort require the default of `1`.\n"
               },
               {
                 "type": "null"
@@ -142448,7 +142450,7 @@
                 "maximum": 1,
                 "default": 1,
                 "example": 1,
-                "description": "An alternative to sampling with temperature, called nucleus sampling,\nwhere the model considers the results of the tokens with top_p probability\nmass. So 0.1 means only the tokens comprising the top 10% probability mass\nare considered.\n\nWe generally recommend altering this or `temperature` but not both.\n"
+                "description": "An alternative to sampling with temperature, called nucleus sampling,\nwhere the model considers the results of the tokens with top_p probability\nmass. So 0.1 means only the tokens comprising the top 10% probability mass\nare considered.\n\nWe generally recommend altering this or `temperature` but not both.\nThe schema lists `1` as the default. When creating a response or\nchat completion, omit `top_p` to use the default for your model\nand API. Responses can reject an explicit `1` with reasoning\nenabled. Chat Completions can reject `0` even with reasoning\ndisabled. See the\n[reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).\n"
               },
               {
                 "type": "null"
