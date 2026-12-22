@@ -6936,7 +6936,42 @@
           "Models"
         ],
         "summary": "List models",
-        "description": "Lists the currently available models, and provides basic information about each one such as the owner and availability.",
+        "description": "Lists the models available to your organization.\n\nWhen pagination is enabled, the response includes `first_id`, `last_id`,\nand `has_more`. When pagination is disabled, the full list is returned\nwith only `object` and `data`, and valid paging parameters are ignored.\n",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of models to return. Defaults to 10,000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 10000
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest first. Exact ties are ordered by model ID in the same direction. Keep the same order when continuing.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Pass the previous page's last_id to continue when has_more is true. Each request uses the current catalog and permissions. If the model is no longer visible, the request returns a 400 error. Omit after to restart from the beginning.\n",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -6944,6 +6979,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListModelsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The model listing parameters are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -6964,11 +7009,11 @@
           "examples": {
             "request": {
               "curl": "curl https://api.openai.com/v1/models \\\n  -H \"Authorization: Bearer $OPENAI_API_KEY\"\n",
-              "python": "from openai import OpenAI\nclient = OpenAI()\n\nclient.models.list()\n",
+              "python": "from openai import OpenAI\nclient = OpenAI()\n\nfor model in client.models.list():\n    print(model.id)\n",
               "javascript": "import OpenAI from \"openai\";\n\nconst openai = new OpenAI();\n\nasync function main() {\n  const list = await openai.models.list();\n\n  for await (const model of list) {\n    console.log(model);\n  }\n}\nmain();",
               "csharp": "using System;\n\nusing OpenAI.Models;\n\nOpenAIModelClient client = new(\n    apiKey: Environment.GetEnvironmentVariable(\"OPENAI_API_KEY\")\n);\n\nforeach (var model in client.GetModels().Value)\n{\n    Console.WriteLine(model.Id);\n}\n"
             },
-            "response": "{\n  \"object\": \"list\",\n  \"data\": [\n    {\n      \"id\": \"gpt-6.3-astra\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    },\n    {\n      \"id\": \"gpt-6.2-sol\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    },\n    {\n      \"id\": \"gpt-6-luna\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    }\n  ]\n}\n"
+            "response": "{\n  \"object\": \"list\",\n  \"first_id\": \"gpt-6.3-astra\",\n  \"last_id\": \"gpt-6.3-astra\",\n  \"has_more\": false,\n  \"data\": [\n    {\n      \"id\": \"gpt-6.3-astra\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    },\n    {\n      \"id\": \"gpt-6.2-sol\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    },\n    {\n      \"id\": \"gpt-6-luna\",\n      \"object\": \"model\",\n      \"created\": 1686935002,\n      \"owned_by\": \"openai\",\n      \"shutdown_date\": null\n    }\n  ]\n}\n"
           }
         }
       }
@@ -44801,7 +44846,7 @@
             "properties": {
               "url": {
                 "type": "string",
-                "description": "Either a URL of the image or the base64 encoded image data.",
+                "description": "A fully qualified image URL or a Base64 data URL with the image's media type. For a PNG, prefix the Base64 data with `data:image/png;base64,`.",
                 "format": "uri"
               },
               "detail": {
@@ -57710,6 +57755,15 @@
             "items": {
               "$ref": "#/components/schemas/Model"
             }
+          },
+          "first_id": {
+            "$ref": "#/components/schemas/first_id"
+          },
+          "last_id": {
+            "$ref": "#/components/schemas/last_id"
+          },
+          "has_more": {
+            "$ref": "#/components/schemas/has_more"
           }
         },
         "required": [
@@ -93488,6 +93542,29 @@
         "description": "URI that should appear in the SIP Refer-To header. Supports values like\n`tel:+14155550123` or `sip:agent@example.com`.",
         "example": "tel:+14155550123"
       },
+      "first_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "last_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "has_more": {
+        "type": "boolean"
+      },
       "CSAMCategoryFlags": {
         "additionalProperties": false,
         "properties": {
@@ -102981,12 +103058,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.session"
-            ],
+            "const": "chatkit.session",
             "description": "Type discriminator that is always `chatkit.session`.",
-            "default": "chatkit.session",
-            "x-stainless-const": true
+            "default": "chatkit.session"
           },
           "expires_at": {
             "type": "integer",
@@ -103135,12 +103209,9 @@
         "properties": {
           "anchor": {
             "type": "string",
-            "enum": [
-              "created_at"
-            ],
+            "const": "created_at",
             "description": "Base timestamp used to calculate expiration. Currently fixed to `created_at`.",
-            "default": "created_at",
-            "x-stainless-const": true
+            "default": "created_at"
           },
           "seconds": {
             "type": "integer",
@@ -103279,12 +103350,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "input_text"
-            ],
+            "const": "input_text",
             "description": "Type discriminator that is always `input_text`.",
-            "default": "input_text",
-            "x-stainless-const": true
+            "default": "input_text"
           },
           "text": {
             "type": "string",
@@ -103303,12 +103371,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "quoted_text"
-            ],
+            "const": "quoted_text",
             "description": "Type discriminator that is always `quoted_text`.",
-            "default": "quoted_text",
-            "x-stainless-const": true
+            "default": "quoted_text"
           },
           "text": {
             "type": "string",
@@ -103427,12 +103492,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103445,11 +103507,8 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.user_message"
-            ],
-            "default": "chatkit.user_message",
-            "x-stainless-const": true
+            "const": "chatkit.user_message",
+            "default": "chatkit.user_message"
           },
           "content": {
             "items": {
@@ -103506,12 +103565,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "file"
-            ],
+            "const": "file",
             "description": "Type discriminator that is always `file`.",
-            "default": "file",
-            "x-stainless-const": true
+            "default": "file"
           },
           "filename": {
             "type": "string",
@@ -103530,12 +103586,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "file"
-            ],
+            "const": "file",
             "description": "Type discriminator that is always `file` for this annotation.",
-            "default": "file",
-            "x-stainless-const": true
+            "default": "file"
           },
           "source": {
             "$ref": "#/components/schemas/FileAnnotationSource",
@@ -103554,12 +103607,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "url"
-            ],
+            "const": "url",
             "description": "Type discriminator that is always `url`.",
-            "default": "url",
-            "x-stainless-const": true
+            "default": "url"
           },
           "url": {
             "type": "string",
@@ -103579,12 +103629,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "url"
-            ],
+            "const": "url",
             "description": "Type discriminator that is always `url` for this annotation.",
-            "default": "url",
-            "x-stainless-const": true
+            "default": "url"
           },
           "source": {
             "$ref": "#/components/schemas/UrlAnnotationSource",
@@ -103603,12 +103650,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "output_text"
-            ],
+            "const": "output_text",
             "description": "Type discriminator that is always `output_text`.",
-            "default": "output_text",
-            "x-stainless-const": true
+            "default": "output_text"
           },
           "text": {
             "type": "string",
@@ -103650,12 +103694,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103668,12 +103709,9 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.assistant_message"
-            ],
+            "const": "chatkit.assistant_message",
             "description": "Type discriminator that is always `chatkit.assistant_message`.",
-            "default": "chatkit.assistant_message",
-            "x-stainless-const": true
+            "default": "chatkit.assistant_message"
           },
           "content": {
             "items": {
@@ -103703,12 +103741,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103721,12 +103756,9 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.widget"
-            ],
+            "const": "chatkit.widget",
             "description": "Type discriminator that is always `chatkit.widget`.",
-            "default": "chatkit.widget",
-            "x-stainless-const": true
+            "default": "chatkit.widget"
           },
           "widget": {
             "type": "string",
@@ -103760,12 +103792,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103778,12 +103807,9 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.client_tool_call"
-            ],
+            "const": "chatkit.client_tool_call",
             "description": "Type discriminator that is always `chatkit.client_tool_call`.",
-            "default": "chatkit.client_tool_call",
-            "x-stainless-const": true
+            "default": "chatkit.client_tool_call"
           },
           "status": {
             "$ref": "#/components/schemas/ClientToolCallStatus",
@@ -103844,12 +103870,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103862,12 +103885,9 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.task"
-            ],
+            "const": "chatkit.task",
             "description": "Type discriminator that is always `chatkit.task`.",
-            "default": "chatkit.task",
-            "x-stainless-const": true
+            "default": "chatkit.task"
           },
           "task_type": {
             "$ref": "#/components/schemas/TaskType",
@@ -103956,12 +103976,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread_item"
-            ],
+            "const": "chatkit.thread_item",
             "description": "Type discriminator that is always `chatkit.thread_item`.",
-            "default": "chatkit.thread_item",
-            "x-stainless-const": true
+            "default": "chatkit.thread_item"
           },
           "created_at": {
             "type": "integer",
@@ -103974,12 +103991,9 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "chatkit.task_group"
-            ],
+            "const": "chatkit.task_group",
             "description": "Type discriminator that is always `chatkit.task_group`.",
-            "default": "chatkit.task_group",
-            "x-stainless-const": true
+            "default": "chatkit.task_group"
           },
           "tasks": {
             "items": {
@@ -104031,12 +104045,9 @@
         "properties": {
           "object": {
             "type": "string",
-            "enum": [
-              "list"
-            ],
+            "const": "list",
             "description": "The type of object returned, must be `list`.",
-            "default": "list",
-            "x-stainless-const": true
+            "default": "list"
           },
           "data": {
             "items": {
@@ -104087,12 +104098,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "active"
-            ],
+            "const": "active",
             "description": "Status discriminator that is always `active`.",
-            "default": "active",
-            "x-stainless-const": true
+            "default": "active"
           }
         },
         "type": "object",
@@ -104106,12 +104114,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "locked"
-            ],
+            "const": "locked",
             "description": "Status discriminator that is always `locked`.",
-            "default": "locked",
-            "x-stainless-const": true
+            "default": "locked"
           },
           "reason": {
             "anyOf": [
@@ -104137,12 +104142,9 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "closed"
-            ],
+            "const": "closed",
             "description": "Status discriminator that is always `closed`.",
-            "default": "closed",
-            "x-stainless-const": true
+            "default": "closed"
           },
           "reason": {
             "anyOf": [
@@ -104172,12 +104174,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread"
-            ],
+            "const": "chatkit.thread",
             "description": "Type discriminator that is always `chatkit.thread`.",
-            "default": "chatkit.thread",
-            "x-stainless-const": true
+            "default": "chatkit.thread"
           },
           "created_at": {
             "type": "integer",
@@ -104247,12 +104246,9 @@
           },
           "object": {
             "type": "string",
-            "enum": [
-              "chatkit.thread.deleted"
-            ],
+            "const": "chatkit.thread.deleted",
             "description": "Type discriminator that is always `chatkit.thread.deleted`.",
-            "default": "chatkit.thread.deleted",
-            "x-stainless-const": true
+            "default": "chatkit.thread.deleted"
           },
           "deleted": {
             "type": "boolean",
@@ -104272,12 +104268,9 @@
         "properties": {
           "object": {
             "type": "string",
-            "enum": [
-              "list"
-            ],
+            "const": "list",
             "description": "The type of object returned, must be `list`.",
-            "default": "list",
-            "x-stainless-const": true
+            "default": "list"
           },
           "data": {
             "items": {
