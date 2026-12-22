@@ -189,7 +189,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/workspaces/{workspace_id}/members?beta=true — beta_create_workspace_member_v1_organizations_workspaces__workspace_id__members_post: Create Workspace Member
 - GET /v1/organizations/api_keys/{api_key_id}?beta=true — beta_get_api_key_v1_organizations_api_keys__api_key_id__get: Get API Key
 - POST /v1/organizations/api_keys/{api_key_id}?beta=true — beta_update_api_key_v1_organizations_api_keys__api_key_id__post: Update API Key
-- DELETE /v1/organizations/api_keys/{api_key_id}?beta=true — beta_delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete: Delete Admin API Key
 - GET /v1/organizations/api_keys?beta=true — beta_list_api_keys_v1_organizations_api_keys_get: List API Keys
 - GET /v1/organizations/usage_report/messages?beta=true — beta_get_messages_usage_report_v1_organizations_usage_report_messages_get: Get Messages Usage Report
 - GET /v1/organizations/usage_report/claude_code?beta=true — beta_get_claude_code_usage_report_v1_organizations_usage_report_claude_code_get: Get Claude Code Usage Report
@@ -319,6 +318,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/apps/project_tag_keys/{project_tag_key_id}/values?beta=true — beta_add_project_tag_value_v1_organizations_apps_project_tag_keys__project_tag_key_id__values_post: Add Project Tag Value
 - GET /v1/organizations/apps/projects/{claude_project_id}/tags?beta=true — beta_get_project_tags_v1_organizations_apps_projects__claude_project_id__tags_get: Get Project Tags
 - POST /v1/organizations/apps/projects/{claude_project_id}/tags?beta=true — beta_update_project_tags_v1_organizations_apps_projects__claude_project_id__tags_post: Update Project Tags
+- GET /v1/organizations/academy/enrollments?beta=true — beta_list_academy_enrollments_v1_organizations_academy_enrollments_get: List Academy Enrollments
 - GET /v1/organizations/ip_allowlist?beta=true — beta_get_ip_allowlist_v1_organizations_ip_allowlist_get: Get IP Allowlist
 - POST /v1/organizations/ip_allowlist?beta=true — beta_replace_organization_ip_allowlist_v1_organizations_ip_allowlist_post: Replace IP Allowlist
 - GET /v1/organizations/analytics/user_usage_report?beta=true — beta_get_user_usage_report_v1_organizations_analytics_user_usage_report_get: Get Per-User Token Usage
@@ -355,7 +355,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/workspaces/{workspace_id}/members — create_workspace_member_v1_organizations_workspaces__workspace_id__members_post: Create Workspace Member
 - GET /v1/organizations/api_keys/{api_key_id} — get_api_key_v1_organizations_api_keys__api_key_id__get: Get API Key
 - POST /v1/organizations/api_keys/{api_key_id} — update_api_key_v1_organizations_api_keys__api_key_id__post: Update API Key
-- DELETE /v1/organizations/api_keys/{api_key_id} — delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete: Delete Admin API Key
 - GET /v1/organizations/api_keys — list_api_keys_v1_organizations_api_keys_get: List API Keys
 - GET /v1/organizations/me — get_current_organization_v1_organizations_me_get: Get Current Organization
 - GET /v1/organizations/external_keys — list_external_keys_v1_organizations_external_keys_get: List External Keys
@@ -429,6 +428,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/plugin_marketplaces — list_plugin_marketplaces_v1_organizations_plugin_marketplaces_get: List Plugin Marketplaces
 - GET /v1/organizations/plugin_marketplaces/{marketplace_id} — get_plugin_marketplace_v1_organizations_plugin_marketplaces__marketplace_id__get: Get Plugin Marketplace
 - POST /v1/organizations/plugin_marketplaces/{marketplace_id} — update_plugin_marketplace_v1_organizations_plugin_marketplaces__marketplace_id__post: Update Plugin Marketplace
+- GET /v1/organizations/academy/enrollments — list_academy_enrollments_v1_organizations_academy_enrollments_get: List Academy Enrollments
 - GET /v1/organizations/analytics/summaries — get_summaries_v1_organizations_analytics_summaries_get: Get Activity Summaries
 - GET /v1/organizations/analytics/users — get_users_v1_organizations_analytics_users_get: List User Activity
 - GET /v1/organizations/analytics/apps/chat/projects — get_projects_v1_organizations_analytics_apps_chat_projects_get: Get Chat Project Usage

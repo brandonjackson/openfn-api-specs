@@ -368,6 +368,10 @@
       "description": "Served by the OpenLMIS Fulfillment service (openlmis-fulfillment)."
     },
     {
+      "name": "transfers",
+      "description": "Served by the OpenLMIS Fulfillment service (openlmis-fulfillment)."
+    },
+    {
       "name": "userContactDetails",
       "description": "Served by the OpenLMIS Notification service (openlmis-notification)."
     },
@@ -15264,7 +15268,7 @@
       "get": {
         "operationId": "getOrders",
         "summary": "Get all orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_…",
-        "description": "Get all orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility)",
+        "description": "Get all orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "orders"
         ],
@@ -15379,7 +15383,18 @@
             "schema": {
               "type": "boolean"
             },
-            "description": "requisitionless"
+            "description": "true returns requisition-less orders (type REQUISITION_LESS), false returns orders created from requisitions (type REQUISITION). Transfers match neither."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Order type, may be repeated: REQUISITION, REQUISITION_LESS, TRANSFER_REQUEST, TRANSFER_PUSH. Unknown values return 400."
           }
         ],
         "responses": {
@@ -15489,8 +15504,8 @@
       },
       "delete": {
         "operationId": "deleteOrders",
-        "summary": "Removes many orders by id. This endpoint requires ORDERS_DELETE right.",
-        "description": "Removes many orders by id. This endpoint requires ORDERS_DELETE right.",
+        "summary": "Removes many orders by id. This endpoint requires ORDER_CREATE or ORDERS_DELETE right (for receiving facility) for eac…",
+        "description": "Removes many orders by id. This endpoint requires ORDER_CREATE or ORDERS_DELETE right (for receiving facility) for each order. A transfer order requires TRANSFERS_REQUEST (for requesting facility) instead.",
         "tags": [
           "orders"
         ],
@@ -15608,7 +15623,7 @@
       "get": {
         "operationId": "getOrdersById",
         "summary": "Get chosen order. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMEN…",
-        "description": "Get chosen order. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility)",
+        "description": "Get chosen order. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "orders"
         ],
@@ -15678,8 +15693,8 @@
       },
       "put": {
         "operationId": "updateOrdersById",
-        "summary": "Update order. This endpoint requires ORDER_CREATE right.",
-        "description": "Update order. This endpoint requires ORDER_CREATE right.",
+        "summary": "Update a requisition-less order in CREATING status. This endpoint requires ORDER_CREATE right. Returns 400 for an orde…",
+        "description": "Update a requisition-less order in CREATING status. This endpoint requires ORDER_CREATE right. Returns 400 for an order that is not REQUISITION_LESS.",
         "tags": [
           "orders"
         ],
@@ -15723,6 +15738,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -15750,8 +15775,8 @@
     "/orders/{id}/requisitionLess/send": {
       "put": {
         "operationId": "updateOrdersRequisitionLessSend",
-        "summary": "Send requisition-less order. This endpoint requires ORDER_CREATE right.",
-        "description": "Send requisition-less order. This endpoint requires ORDER_CREATE right.",
+        "summary": "Send requisition-less order. This endpoint requires ORDER_CREATE right. Returns 400 for an order that is not REQUISITI…",
+        "description": "Send requisition-less order. This endpoint requires ORDER_CREATE right. Returns 400 for an order that is not REQUISITION_LESS.",
         "tags": [
           "orders"
         ],
@@ -15787,6 +15812,16 @@
           "200": {
             "description": "OK"
           },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -15815,7 +15850,7 @@
       "get": {
         "operationId": "getOrdersExport",
         "summary": "Export Order to csv. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIP…",
-        "description": "Export Order to csv. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility)",
+        "description": "Export Order to csv. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "orders"
         ],
@@ -15933,8 +15968,8 @@
     "/orders/{id}/cancel": {
       "put": {
         "operationId": "updateOrdersCancel",
-        "summary": "Cancel an order that cannot be fulfilled and remove its shipment draft.",
-        "description": "Cancel an order that cannot be fulfilled and remove its shipment draft.",
+        "summary": "Cancel an order that cannot be fulfilled and remove its shipment draft. This endpoint requires ORDERS_EDIT right (for…",
+        "description": "Cancel an order that cannot be fulfilled and remove its shipment draft. This endpoint requires ORDERS_EDIT right (for supplying facility). A transfer order requires TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "orders"
         ],
@@ -16005,7 +16040,7 @@
       "get": {
         "operationId": "getOrdersPrint",
         "summary": "Print all order line items from an order to a csv or pdf file. This endpoint requires one of the following rights: ORD…",
-        "description": "Print all order line items from an order to a csv or pdf file. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility)",
+        "description": "Print all order line items from an order to a csv or pdf file. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "orders"
         ],
@@ -16183,8 +16218,8 @@
     "/orders/numberOfOrdersData": {
       "get": {
         "operationId": "getOrdersNumberOfOrdersData",
-        "summary": "Get information about number of orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, …",
-        "description": "Get information about number of orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility)",
+        "summary": "Get information about number of orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW,…",
+        "description": "Get information about number of orders. This endpoint requires one of the following rights: ORDERS_EDIT, ORDERS_VIEW, SHIPMENT_EDIT, SHIPMENT_VIEW (for supplying facility) POD_MANAGE, POD_VIEW (for requesting facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "orders"
         ],
@@ -16254,6 +16289,373 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "fulfillment"
+      }
+    },
+    "/transfers/partners": {
+      "get": {
+        "operationId": "getTransfersPartners",
+        "summary": "Returns the facilities the given facility may transfer stock with for the program. A facility S may send to a facility…",
+        "description": "Returns the facilities the given facility may transfer stock with for the program. A facility S may send to a facility R only when R is a valid destination of S and S is a valid source of R (stock management valid sources/destinations, including their geographic level affinity). Only facilities are returned, never organizations. Requires TRANSFERS_REQUEST (direction REQUEST) or TRANSFERS_SEND (direction SEND) on the given facility.",
+        "tags": [
+          "transfers"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "facilityId"
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "programId"
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SEND",
+                "REQUEST"
+              ]
+            },
+            "required": true,
+            "description": "SEND returns facilities the given facility may send to; REQUEST returns facilities it may request from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentFacilityDtoArray"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "fulfillment"
+      }
+    },
+    "/transfers/requests": {
+      "post": {
+        "operationId": "createTransfersRequests",
+        "summary": "Creates a transfer request in CREATING status: the requesting facility orders stock from a transfer partner (supplying…",
+        "description": "Creates a transfer request in CREATING status: the requesting facility orders stock from a transfer partner (supplying facility). The facility and the receiving facility are set to the requesting facility and the creator to the current user; values sent for them are ignored. Line items are optional and are usually added later with PUT. Requires TRANSFERS_REQUEST on the requesting facility. Returns 400 when the facilities are not transfer partners for the program.",
+        "tags": [
+          "transfers"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "fulfillment"
+      }
+    },
+    "/transfers/requests/{id}": {
+      "put": {
+        "operationId": "updateTransfersRequestsById",
+        "summary": "Updates the line items of a transfer request in CREATING status. Requires TRANSFERS_REQUEST on the requesting facility…",
+        "description": "Updates the line items of a transfer request in CREATING status. Requires TRANSFERS_REQUEST on the requesting facility. Returns 400 when the order is not a transfer request or the facilities are no longer transfer partners for the program.",
+        "tags": [
+          "transfers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "fulfillment"
+      }
+    },
+    "/transfers/requests/{id}/send": {
+      "put": {
+        "operationId": "updateTransfersRequestsSend",
+        "summary": "Saves and sends a transfer request in CREATING status. Ordered quantities are converted to packs and the order becomes…",
+        "description": "Saves and sends a transfer request in CREATING status. Ordered quantities are converted to packs and the order becomes ORDERED. Requires TRANSFERS_REQUEST on the requesting facility. Returns 400 when the order is not a transfer request, the facilities are no longer transfer partners for the program, or no line item has a quantity greater than zero.",
+        "tags": [
+          "transfers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "fulfillment"
+      }
+    },
+    "/transfers/send": {
+      "post": {
+        "operationId": "createTransfersSend",
+        "summary": "Sends stock to a transfer partner without a prior request. In one transaction it creates a TRANSFER_PUSH order, ships…",
+        "description": "Sends stock to a transfer partner without a prior request. In one transaction it creates a TRANSFER_PUSH order, ships it (shipment and issue stock event) and creates its proof of delivery; when stock management rejects the stock event (for example because there is not enough stock) nothing is saved. Quantities are in packs. Requires TRANSFERS_SEND on the supplying facility; a service token must pass shippedBy. Returns 400 when the facilities are not transfer partners for the program, a field is missing, there are no line items, any line's quantity is missing, not greater than zero or too large, an orderable is not found, or the same orderable and lot are listed twice. Quantities rejected on the proof of delivery are not returned to the supplying facility.",
+        "tags": [
+          "transfers"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferSendDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentLocalizedMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -16370,7 +16772,7 @@
       "get": {
         "operationId": "getProofsOfDelivery",
         "summary": "Get proofs of delivery page. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requestin…",
-        "description": "Get proofs of delivery page. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility)",
+        "description": "Get proofs of delivery page. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for receiving facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "proofsOfDelivery"
         ],
@@ -16414,6 +16816,17 @@
               "type": "string"
             },
             "description": "shipment ID"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Type of the POD's order, may be repeated: REQUISITION, REQUISITION_LESS, TRANSFER_REQUEST, TRANSFER_PUSH. Unknown values return 400."
           }
         ],
         "responses": {
@@ -16458,7 +16871,7 @@
       "get": {
         "operationId": "getProofsOfDeliveryById",
         "summary": "Get chosen proofOfDelivery. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting…",
-        "description": "Get chosen proofOfDelivery. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility)",
+        "description": "Get chosen proofOfDelivery. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for receiving facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "proofsOfDelivery"
         ],
@@ -16528,8 +16941,8 @@
       },
       "put": {
         "operationId": "updateProofsOfDeliveryById",
-        "summary": "Update existing proofOfDelivery. This endpoint requires PODS_MANAGE right.",
-        "description": "Update existing proofOfDelivery. This endpoint requires PODS_MANAGE right.",
+        "summary": "Update existing proofOfDelivery. This endpoint requires PODS_MANAGE right. A transfer order requires TRANSFERS_RECEIVE…",
+        "description": "Update existing proofOfDelivery. This endpoint requires PODS_MANAGE right. A transfer order requires TRANSFERS_RECEIVE (for receiving facility) instead.",
         "tags": [
           "proofsOfDelivery"
         ],
@@ -16611,7 +17024,7 @@
       "get": {
         "operationId": "getProofsOfDeliveryPrint",
         "summary": "Print proof of delivery to a pdf file. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for…",
-        "description": "Print proof of delivery to a pdf file. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility)",
+        "description": "Print proof of delivery to a pdf file. This endpoint requires one of the following rights: PODS_MANAGE, PODS_VIEW (for requesting facility), SHIPMENTS_EDIT (for supplying facility). For transfer orders: TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for receiving facility), TRANSFERS_VIEW, TRANSFERS_SEND (for supplying facility).",
         "tags": [
           "proofsOfDelivery"
         ],
@@ -17508,8 +17921,8 @@
     "/shipmentDrafts": {
       "get": {
         "operationId": "getShipmentDrafts",
-        "summary": "Get shipment drafts. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
-        "description": "Get shipment drafts. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
+        "summary": "Get shipment drafts. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS…",
+        "description": "Get shipment drafts. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW or TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipmentDrafts"
         ],
@@ -17588,7 +18001,7 @@
       "post": {
         "operationId": "createShipmentDrafts",
         "summary": "Create a shipment draft. Only one draft can exist in the system for a given order. This endpoint requires SHIPMENT_EDI…",
-        "description": "Create a shipment draft. Only one draft can exist in the system for a given order. This endpoint requires SHIPMENT_EDIT right.",
+        "description": "Create a shipment draft. Only one draft can exist in the system for a given order. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipmentDrafts"
         ],
@@ -17653,8 +18066,8 @@
     "/shipmentDrafts/{id}": {
       "get": {
         "operationId": "getShipmentDraftsById",
-        "summary": "Get chosen shipment draft. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
-        "description": "Get chosen shipment draft. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
+        "summary": "Get chosen shipment draft. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRA…",
+        "description": "Get chosen shipment draft. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW or TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipmentDrafts"
         ],
@@ -17727,8 +18140,8 @@
       },
       "put": {
         "operationId": "updateShipmentDraftsById",
-        "summary": "Create or update shipment draft. This endpoint requires SHIPMENT_EDIT right.",
-        "description": "Create or update shipment draft. This endpoint requires SHIPMENT_EDIT right.",
+        "summary": "Create or update shipment draft. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND…",
+        "description": "Create or update shipment draft. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (for supplying facility) instead. Returns 400 when the draft exists for another order.",
         "tags": [
           "shipmentDrafts"
         ],
@@ -17800,8 +18213,8 @@
       },
       "delete": {
         "operationId": "deleteShipmentDraftsById",
-        "summary": "Delete chosen shipment draft. This endpoint requires SHIPMENT_EDIT right.",
-        "description": "Delete chosen shipment draft. This endpoint requires SHIPMENT_EDIT right.",
+        "summary": "Delete chosen shipment draft. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (fo…",
+        "description": "Delete chosen shipment draft. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipmentDrafts"
         ],
@@ -17858,8 +18271,8 @@
     "/shipments": {
       "get": {
         "operationId": "getShipments",
-        "summary": "Get shipments page. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
-        "description": "Get shipments page. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
+        "summary": "Get shipments page. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS_…",
+        "description": "Get shipments page. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW or TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipments"
         ],
@@ -17937,8 +18350,8 @@
       },
       "post": {
         "operationId": "createShipments",
-        "summary": "Create a shipment. This endpoint requires SHIPMENT_EDIT right.",
-        "description": "Create a shipment. This endpoint requires SHIPMENT_EDIT right.",
+        "summary": "Create a shipment. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (for supplying…",
+        "description": "Create a shipment. This endpoint requires SHIPMENT_EDIT right. A transfer order requires TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipments"
         ],
@@ -18003,8 +18416,8 @@
     "/shipments/{id}": {
       "get": {
         "operationId": "getShipmentsById",
-        "summary": "Get chosen shipment. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
-        "description": "Get chosen shipment. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights.",
+        "summary": "Get chosen shipment. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS…",
+        "description": "Get chosen shipment. This endpoint requires SHIPMENT_VIEW or SHIPMENT_EDIT rights. A transfer order requires TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_RECEIVE (for requesting facility), TRANSFERS_VIEW or TRANSFERS_SEND (for supplying facility) instead.",
         "tags": [
           "shipments"
         ],
@@ -38298,7 +38711,9 @@
           },
           "externalId": {
             "type": "string",
-            "title": "externalId"
+            "nullable": true,
+            "title": "externalId",
+            "description": "Requisition id; null for requisition-less orders and transfers"
           },
           "emergency": {
             "type": "boolean",
@@ -38308,7 +38723,14 @@
             "$ref": "#/components/schemas/FacilityDto"
           },
           "processingPeriod": {
-            "$ref": "#/components/schemas/FulfillmentProcessingPeriodDto"
+            "nullable": true,
+            "title": "processingPeriod",
+            "description": "Null for requisition-less orders and transfers",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentProcessingPeriodDto"
+              }
+            ]
           },
           "createdDate": {
             "type": "string",
@@ -38338,6 +38760,19 @@
             "type": "string",
             "nullable": true,
             "title": "status"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "REQUISITION",
+              "REQUISITION_LESS",
+              "TRANSFER_REQUEST",
+              "TRANSFER_PUSH",
+              null
+            ],
+            "title": "type",
+            "description": "How the order was created; set by the server and ignored on input"
           },
           "quotedCost": {
             "type": "number",
@@ -38708,7 +39143,9 @@
           },
           "externalId": {
             "type": "string",
-            "title": "externalId"
+            "nullable": true,
+            "title": "externalId",
+            "description": "Requisition id; null for requisition-less orders and transfers"
           },
           "emergency": {
             "type": "boolean",
@@ -38718,7 +39155,14 @@
             "$ref": "#/components/schemas/FacilityDto"
           },
           "processingPeriod": {
-            "$ref": "#/components/schemas/FulfillmentProcessingPeriodDto"
+            "nullable": true,
+            "title": "processingPeriod",
+            "description": "Null for requisition-less orders and transfers",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentProcessingPeriodDto"
+              }
+            ]
           },
           "createdDate": {
             "type": "string",
@@ -38748,6 +39192,19 @@
             "type": "string",
             "nullable": true,
             "title": "status"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "REQUISITION",
+              "REQUISITION_LESS",
+              "TRANSFER_REQUEST",
+              "TRANSFER_PUSH",
+              null
+            ],
+            "title": "type",
+            "description": "How the order was created; set by the server and ignored on input"
           },
           "quotedCost": {
             "type": "number",
@@ -38940,6 +39397,103 @@
         "items": {
           "$ref": "#/components/schemas/OrderDto"
         }
+      },
+      "FulfillmentFacilityDtoArray": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/FacilityDto"
+        }
+      },
+      "TransferSendDto": {
+        "type": "object",
+        "title": "TransferSendDto",
+        "description": "Stock a facility sends to a transfer partner. All fields except notes, lotId and shippedBy are required.",
+        "properties": {
+          "programId": {
+            "type": "string",
+            "title": "programId"
+          },
+          "supplyingFacilityId": {
+            "type": "string",
+            "title": "supplyingFacilityId",
+            "description": "Facility the stock is sent from"
+          },
+          "receivingFacilityId": {
+            "type": "string",
+            "title": "receivingFacilityId",
+            "description": "Facility the stock is sent to"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "title": "notes",
+            "description": "Shipment notes"
+          },
+          "lineItems": {
+            "type": "array",
+            "title": "lineItems",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderable": {
+                  "type": "object",
+                  "title": "orderable",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "title": "id"
+                    },
+                    "versionNumber": {
+                      "type": "integer",
+                      "title": "versionNumber"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "versionNumber"
+                  ]
+                },
+                "lotId": {
+                  "type": "string",
+                  "nullable": true,
+                  "title": "lotId"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "title": "quantity",
+                  "description": "Quantity in packs, greater than zero"
+                }
+              },
+              "required": [
+                "orderable",
+                "quantity"
+              ]
+            }
+          },
+          "shippedBy": {
+            "type": "object",
+            "nullable": true,
+            "title": "shipped by",
+            "description": "User who sends the stock; required only with a service-level token",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "id"
+              },
+              "href": {
+                "type": "string",
+                "nullable": true,
+                "title": "href"
+              }
+            }
+          }
+        },
+        "required": [
+          "programId",
+          "supplyingFacilityId",
+          "receivingFacilityId",
+          "lineItems"
+        ]
       },
       "BasicOrderDtoArray": {
         "type": "array",
@@ -39140,7 +39694,8 @@
           }
         ],
         "required": [
-          "id"
+          "id",
+          "shipment"
         ]
       },
       "ProofOfDeliveryLineItemDto": {

@@ -83,6 +83,9 @@
                               "$ref": "#/components/schemas/CmekKeyNetworkBlockedErrorDetails"
                             },
                             {
+                              "$ref": "#/components/schemas/CmekNotApprovedErrorDetails"
+                            },
+                            {
                               "$ref": "#/components/schemas/CompactionBlockAmbiguousErrorDetails"
                             },
                             {
@@ -5636,6 +5639,9 @@
                             },
                             {
                               "$ref": "#/components/schemas/BetaCmekKeyNetworkBlockedErrorDetails"
+                            },
+                            {
+                              "$ref": "#/components/schemas/BetaCmekNotApprovedErrorDetails"
                             },
                             {
                               "$ref": "#/components/schemas/BetaCompactionBlockAmbiguousErrorDetails"
@@ -37515,7 +37521,7 @@
       "get": {
         "operationId": "BetaGetReviewItem",
         "summary": "Get Review Item",
-        "description": "Read one message that Anthropic flagged for your organization to review, with its request and response.\n\nA message that the API key can't read, or that isn't flagged, returns the same 404 as one that doesn't exist. For a message recorded with a user profile, send that profile's ID in the `anthropic-user-profile-id` header. A flagged message can also return 404 if it belongs to another organization than the key's own, or to your end customer's user profile or Workspace.\n\nIf your encryption key or storage bucket refuses the read, the API returns a 400 with `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed` in `error.details.error_code`.\n\nThe API key must have the `read:compliance_review_items`, `read:compliance_user_data` or `read:org_audit` scope. A key of an organization with no parent organization must have `read:compliance_review_items`.",
+        "description": "Get a message that Anthropic flagged for your organization to review, including its request and response. If the message was recorded with a user profile, send the profile's ID in the `anthropic-user-profile-id` header.\n\nIn a Claude Console organization, use an OAuth token with the `flagged_messages:read` scope. Its user or service account must have the Admin role.\n\nFor a Compliance Access Key, use the `read:compliance_review_items` scope. If the key belongs to a parent organization or to an organization under one, you can use `read:compliance_user_data` or `read:org_audit` instead.\n\nYou'll get the same 404 whether the message doesn't exist, isn't flagged or can't be read with your credential. You may also get a 404 if a flagged message is outside your credential's organization or belongs to your end customer's user profile or Workspace.\n\nIf your encryption key or storage bucket refuses the read, you'll get a 400 with `error.details.error_code` set to `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed`.",
         "parameters": [
           {
             "name": "anthropic-version",
@@ -41717,162 +41723,6 @@
                             }
                           ],
                           "title": "Details",
-                          "description": "Machine-readable detail about the cause of the error. `error_code` names the cause; branch on it rather than on `message`. Absent when the error has no code. Treat an unrecognized `error_code` as the bare `type`."
-                        },
-                        "message": {
-                          "type": "string",
-                          "title": "Message",
-                          "description": "A human-readable explanation of the error. Its wording can change, so don't match on it.",
-                          "default": "Permission denied"
-                        },
-                        "type": {
-                          "type": "string",
-                          "const": "permission_error",
-                          "title": "Type",
-                          "description": "The broad category of the error.",
-                          "default": "permission_error"
-                        }
-                      },
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "title": "PermissionError"
-                    },
-                    "request_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "title": "Request Id"
-                    },
-                    "type": {
-                      "type": "string",
-                      "const": "error",
-                      "title": "Type",
-                      "default": "error"
-                    }
-                  },
-                  "type": "object",
-                  "required": [
-                    "error",
-                    "request_id",
-                    "type"
-                  ],
-                  "title": "ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/BetaErrorResponse404"
-          },
-          "408": {
-            "$ref": "#/components/responses/BetaErrorResponse408"
-          },
-          "409": {
-            "$ref": "#/components/responses/BetaErrorResponse409"
-          },
-          "412": {
-            "$ref": "#/components/responses/BetaErrorResponse412"
-          },
-          "413": {
-            "$ref": "#/components/responses/BetaErrorResponse413"
-          },
-          "429": {
-            "$ref": "#/components/responses/BetaErrorResponse429"
-          },
-          "431": {
-            "$ref": "#/components/responses/BetaErrorResponse431"
-          },
-          "499": {
-            "$ref": "#/components/responses/BetaErrorResponse499"
-          },
-          "500": {
-            "$ref": "#/components/responses/BetaErrorResponse500"
-          },
-          "501": {
-            "$ref": "#/components/responses/BetaErrorResponse501"
-          },
-          "503": {
-            "$ref": "#/components/responses/BetaErrorResponse503"
-          },
-          "504": {
-            "$ref": "#/components/responses/BetaErrorResponse504"
-          },
-          "529": {
-            "$ref": "#/components/responses/BetaErrorResponse529"
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete Admin API Key",
-        "description": "Only an Admin API key can be deleted. Archive any other API key instead.\n\nRequires an API key that acts as a user or service account.",
-        "operationId": "beta_delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete",
-        "parameters": [
-          {
-            "name": "api_key_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "ID of the API key.",
-              "x-stainless-cli-data-alias": "id",
-              "title": "Api Key Id"
-            },
-            "description": "ID of the API key."
-          },
-          {
-            "name": "anthropic-version",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning).",
-              "title": "Anthropic-Version"
-            },
-            "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning)."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BetaDeletedApiKey"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BetaErrorResponse400"
-          },
-          "401": {
-            "$ref": "#/components/responses/BetaErrorResponse401"
-          },
-          "403": {
-            "description": "Permission denied - The caller does not have permission to execute the specified operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "details": {
-                          "anyOf": [
-                            {
-                              "$ref": "#/components/schemas/BetaSandboxEgressRestrictedErrorDetails"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
                           "description": "Machine-readable detail about the cause of the error. `error_code` names the cause; branch on it rather than on `message`. Absent when the error has no code. Treat an unrecognized `error_code` as the bare `type`."
                         },
                         "message": {
@@ -67115,6 +66965,254 @@
         ]
       }
     },
+    "/v1/organizations/academy/enrollments?beta=true": {
+      "get": {
+        "summary": "List Academy Enrollments",
+        "description": "List the Academy Enrollments of the organization's members. Each one shows a member's progress in one Claude Academy course.\n\nThe list includes only current members' enrollments that count toward the organization. An enrollment usually counts toward the organization that the member was signed in to when they enrolled. An enrollment can leave the list without notice, such as when a member leaves the organization or deletes their Claude Academy data.\n\n**Accepted credentials:** an Admin API key with the `read:academy` scope.\n\nThis endpoint is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.",
+        "operationId": "beta_list_academy_enrollments_v1_organizations_academy_enrollments_get",
+        "parameters": [
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "created_at",
+                "updated_at"
+              ],
+              "type": "string",
+              "description": "Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`.",
+              "x-stainless-naming": {
+                "csharp": {
+                  "type_name": "BetaAcademyEnrollmentListOrderBy"
+                }
+              },
+              "default": "created_at",
+              "title": "Order By"
+            },
+            "description": "Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "description": "Sort direction. Defaults to `desc`, newest first.",
+              "x-stainless-naming": {
+                "csharp": {
+                  "type_name": "BetaAcademyEnrollmentListOrder"
+                }
+              },
+              "default": "desc",
+              "title": "Order"
+            },
+            "description": "Sort direction. Defaults to `desc`, newest first."
+          },
+          {
+            "name": "updated_at[gte]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Gte]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[gt]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Gt]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[lte]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Lte]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[lt]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Lt]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Number of items to return per page.\n\nDefaults to `20`. Ranges from `1` to `1000`.",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Number of items to return per page.\n\nDefaults to `20`. Ranges from `1` to `1000`."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optionally set to the `next_page` token from the previous response.",
+              "title": "Page"
+            },
+            "description": "Optionally set to the `next_page` token from the previous response."
+          },
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              },
+              "description": "Optional header to specify the beta version(s) you want to use.",
+              "x-stainless-param": "betas",
+              "x-stainless-extend-default": true,
+              "title": "Anthropic-Beta"
+            },
+            "description": "Optional header to specify the beta version(s) you want to use."
+          },
+          {
+            "name": "anthropic-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning).",
+              "title": "Anthropic-Version"
+            },
+            "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetaAcademyEnrollmentListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BetaErrorResponse400"
+          },
+          "401": {
+            "$ref": "#/components/responses/BetaErrorResponse401"
+          },
+          "403": {
+            "$ref": "#/components/responses/BetaErrorResponse403"
+          },
+          "404": {
+            "$ref": "#/components/responses/BetaErrorResponse404"
+          },
+          "408": {
+            "$ref": "#/components/responses/BetaErrorResponse408"
+          },
+          "409": {
+            "$ref": "#/components/responses/BetaErrorResponse409"
+          },
+          "412": {
+            "$ref": "#/components/responses/BetaErrorResponse412"
+          },
+          "413": {
+            "$ref": "#/components/responses/BetaErrorResponse413"
+          },
+          "429": {
+            "$ref": "#/components/responses/BetaErrorResponse429"
+          },
+          "431": {
+            "$ref": "#/components/responses/BetaErrorResponse431"
+          },
+          "499": {
+            "$ref": "#/components/responses/BetaErrorResponse499"
+          },
+          "500": {
+            "$ref": "#/components/responses/BetaErrorResponse500"
+          },
+          "501": {
+            "$ref": "#/components/responses/BetaErrorResponse501"
+          },
+          "503": {
+            "$ref": "#/components/responses/BetaErrorResponse503"
+          },
+          "504": {
+            "$ref": "#/components/responses/BetaErrorResponse504"
+          },
+          "529": {
+            "$ref": "#/components/responses/BetaErrorResponse529"
+          }
+        }
+      }
+    },
     "/v1/organizations/ip_allowlist?beta=true": {
       "get": {
         "summary": "Get IP Allowlist",
@@ -76903,162 +77001,6 @@
                             }
                           ],
                           "title": "Details",
-                          "description": "Machine-readable detail about the cause of the error. `error_code` names the cause; branch on it rather than on `message`. Absent when the error has no code. Treat an unrecognized `error_code` as the bare `type`."
-                        },
-                        "message": {
-                          "type": "string",
-                          "title": "Message",
-                          "description": "A human-readable explanation of the error. Its wording can change, so don't match on it.",
-                          "default": "Permission denied"
-                        },
-                        "type": {
-                          "type": "string",
-                          "const": "permission_error",
-                          "title": "Type",
-                          "description": "The broad category of the error.",
-                          "default": "permission_error"
-                        }
-                      },
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "title": "PermissionError"
-                    },
-                    "request_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "title": "Request Id"
-                    },
-                    "type": {
-                      "type": "string",
-                      "const": "error",
-                      "title": "Type",
-                      "default": "error"
-                    }
-                  },
-                  "type": "object",
-                  "required": [
-                    "error",
-                    "request_id",
-                    "type"
-                  ],
-                  "title": "ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/ErrorResponse404"
-          },
-          "408": {
-            "$ref": "#/components/responses/ErrorResponse408"
-          },
-          "409": {
-            "$ref": "#/components/responses/ErrorResponse409"
-          },
-          "412": {
-            "$ref": "#/components/responses/ErrorResponse412"
-          },
-          "413": {
-            "$ref": "#/components/responses/ErrorResponse413"
-          },
-          "429": {
-            "$ref": "#/components/responses/ErrorResponse429"
-          },
-          "431": {
-            "$ref": "#/components/responses/ErrorResponse431"
-          },
-          "499": {
-            "$ref": "#/components/responses/ErrorResponse499"
-          },
-          "500": {
-            "$ref": "#/components/responses/ErrorResponse500"
-          },
-          "501": {
-            "$ref": "#/components/responses/ErrorResponse501"
-          },
-          "503": {
-            "$ref": "#/components/responses/ErrorResponse503"
-          },
-          "504": {
-            "$ref": "#/components/responses/ErrorResponse504"
-          },
-          "529": {
-            "$ref": "#/components/responses/ErrorResponse529"
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete Admin API Key",
-        "description": "Only an Admin API key can be deleted. Archive any other API key instead.\n\nRequires an API key that acts as a user or service account.",
-        "operationId": "delete_admin_api_key_v1_organizations_api_keys__api_key_id__delete",
-        "parameters": [
-          {
-            "name": "api_key_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "ID of the API key.",
-              "x-stainless-cli-data-alias": "id",
-              "title": "Api Key Id"
-            },
-            "description": "ID of the API key."
-          },
-          {
-            "name": "anthropic-version",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning).",
-              "title": "Anthropic-Version"
-            },
-            "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning)."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeletedApiKey"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/ErrorResponse400"
-          },
-          "401": {
-            "$ref": "#/components/responses/ErrorResponse401"
-          },
-          "403": {
-            "description": "Permission denied - The caller does not have permission to execute the specified operation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "error": {
-                      "properties": {
-                        "details": {
-                          "anyOf": [
-                            {
-                              "$ref": "#/components/schemas/SandboxEgressRestrictedErrorDetails"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
                           "description": "Machine-readable detail about the cause of the error. `error_code` names the cause; branch on it rather than on `message`. Absent when the error has no code. Treat an unrecognized `error_code` as the bare `type`."
                         },
                         "message": {
@@ -89634,6 +89576,238 @@
         }
       }
     },
+    "/v1/organizations/academy/enrollments": {
+      "get": {
+        "summary": "List Academy Enrollments",
+        "description": "List the Academy Enrollments of the organization's members. Each one shows a member's progress in one Claude Academy course.\n\nThe list includes only current members' enrollments that count toward the organization. An enrollment usually counts toward the organization that the member was signed in to when they enrolled. An enrollment can leave the list without notice, such as when a member leaves the organization or deletes their Claude Academy data.\n\n**Accepted credentials:** an Admin API key with the `read:academy` scope.\n\nThis endpoint is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.",
+        "operationId": "list_academy_enrollments_v1_organizations_academy_enrollments_get",
+        "parameters": [
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "created_at",
+                "updated_at"
+              ],
+              "type": "string",
+              "description": "Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`.",
+              "x-stainless-naming": {
+                "csharp": {
+                  "type_name": "AcademyEnrollmentListOrderBy"
+                }
+              },
+              "default": "created_at",
+              "title": "Order By"
+            },
+            "description": "Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "description": "Sort direction. Defaults to `desc`, newest first.",
+              "x-stainless-naming": {
+                "csharp": {
+                  "type_name": "AcademyEnrollmentListOrder"
+                }
+              },
+              "default": "desc",
+              "title": "Order"
+            },
+            "description": "Sort direction. Defaults to `desc`, newest first."
+          },
+          {
+            "name": "updated_at[gte]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Gte]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[gt]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Gt]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[lte]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Lte]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "updated_at[lt]",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.",
+              "title": "Updated At[Lt]"
+            },
+            "description": "Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Number of items to return per page.\n\nDefaults to `20`. Ranges from `1` to `1000`.",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Number of items to return per page.\n\nDefaults to `20`. Ranges from `1` to `1000`."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optionally set to the `next_page` token from the previous response.",
+              "title": "Page"
+            },
+            "description": "Optionally set to the `next_page` token from the previous response."
+          },
+          {
+            "name": "anthropic-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning).",
+              "title": "Anthropic-Version"
+            },
+            "description": "The version of the Claude API you want to use.\n\nRead more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademyEnrollmentListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse400"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse401"
+          },
+          "403": {
+            "$ref": "#/components/responses/ErrorResponse403"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse404"
+          },
+          "408": {
+            "$ref": "#/components/responses/ErrorResponse408"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse409"
+          },
+          "412": {
+            "$ref": "#/components/responses/ErrorResponse412"
+          },
+          "413": {
+            "$ref": "#/components/responses/ErrorResponse413"
+          },
+          "429": {
+            "$ref": "#/components/responses/ErrorResponse429"
+          },
+          "431": {
+            "$ref": "#/components/responses/ErrorResponse431"
+          },
+          "499": {
+            "$ref": "#/components/responses/ErrorResponse499"
+          },
+          "500": {
+            "$ref": "#/components/responses/ErrorResponse500"
+          },
+          "501": {
+            "$ref": "#/components/responses/ErrorResponse501"
+          },
+          "503": {
+            "$ref": "#/components/responses/ErrorResponse503"
+          },
+          "504": {
+            "$ref": "#/components/responses/ErrorResponse504"
+          },
+          "529": {
+            "$ref": "#/components/responses/ErrorResponse529"
+          }
+        }
+      }
+    },
     "/v1/organizations/analytics/summaries": {
       "get": {
         "summary": "Get Activity Summaries",
@@ -91360,6 +91534,7 @@
               "google-managed-data-controls-2026-09-01",
               "mcp-client-2026-11-21",
               "platform-efs-attestation-2026-11-05",
+              "thinking-display-titles-2026-12-01",
               "user-profiles-billing-2026-10-01"
             ],
             "x-stainless-enum-deprecations": [
@@ -97244,6 +97419,21 @@
         "title": "CmekKeyUnreachableErrorDetails",
         "description": "The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support."
       },
+      "BetaCmekNotApprovedErrorDetails": {
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "const": "cmek_not_approved",
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error_code"
+        ],
+        "title": "CmekNotApprovedErrorDetails",
+        "description": "Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic."
+      },
       "BetaCmekNotRuledOutErrorDetails": {
         "description": "The request is not supported for an organization that may use customer-managed encryption keys.",
         "type": "object",
@@ -102035,12 +102225,22 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "user_profile_id",
           "id",
           "type"
         ],
         "properties": {
+          "user_profile_id": {
+            "description": "Identifier of the deleted user profile, prefixed `uprof_`.",
+            "type": "string",
+            "examples": [
+              "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+            ]
+          },
           "id": {
             "description": "Identifier of the deleted user profile, prefixed `uprof_`.",
+            "deprecated": true,
+            "x-stainless-deprecation-message": "Use `user_profile_id` instead; `id` always has the same value.",
             "type": "string",
             "examples": [
               "uprof_011CZkZCu8hGbp5mYRQgUmz9"
@@ -102056,6 +102256,7 @@
           }
         },
         "example": {
+          "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
           "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
           "type": "user_profile_deleted"
         }
@@ -106781,9 +106982,6 @@
               {
                 "$ref": "#/components/schemas/BetaManagedAgentsAgentEvaluatedPermission"
               }
-            ],
-            "x-anthropic-beta-required": [
-              "managed-agents-2026-04-01"
             ]
           },
           "evaluation": {
@@ -114681,6 +114879,7 @@
         "additionalProperties": false,
         "required": [
           "type",
+          "session_resource_id",
           "id"
         ],
         "properties": {
@@ -114696,7 +114895,16 @@
               "session_resource_deleted"
             ]
           },
+          "session_resource_id": {
+            "description": "ID of the deleted session resource.",
+            "type": "string",
+            "examples": [
+              "sesrsc_011CZkZBJq5dWxk9fVLNcPht"
+            ]
+          },
           "id": {
+            "deprecated": true,
+            "x-stainless-deprecation-message": "Use `session_resource_id` instead; `id` always has the same value.",
             "type": "string",
             "examples": [
               "sesrsc_011CZkZBJq5dWxk9fVLNcPht"
@@ -114705,6 +114913,7 @@
         },
         "example": {
           "type": "session_resource_deleted",
+          "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
           "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht"
         }
       },
@@ -114714,6 +114923,7 @@
         "additionalProperties": false,
         "required": [
           "type",
+          "vault_credential_id",
           "id"
         ],
         "properties": {
@@ -114729,8 +114939,17 @@
               "vault_credential_deleted"
             ]
           },
+          "vault_credential_id": {
+            "description": "The unique ID of the deleted credential (`vcrd_...`).",
+            "type": "string",
+            "examples": [
+              "vcrd_011CZkZEMt8gZan2iYPQfSkw"
+            ]
+          },
           "id": {
             "description": "The unique ID of the deleted credential (`vcrd_...`).",
+            "deprecated": true,
+            "x-stainless-deprecation-message": "Use `vault_credential_id` instead; `id` always has the same value.",
             "type": "string",
             "examples": [
               "vcrd_011CZkZEMt8gZan2iYPQfSkw"
@@ -114739,6 +114958,7 @@
         },
         "example": {
           "type": "vault_credential_deleted",
+          "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
           "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
         }
       },
@@ -114824,6 +115044,7 @@
         "additionalProperties": false,
         "required": [
           "type",
+          "vault_id",
           "id"
         ],
         "properties": {
@@ -114839,8 +115060,17 @@
               "vault_deleted"
             ]
           },
+          "vault_id": {
+            "description": "The unique ID of the deleted vault (`vlt_...`).",
+            "type": "string",
+            "examples": [
+              "vlt_011CZkZDLs7fYzm1hXNPeRjv"
+            ]
+          },
           "id": {
             "description": "The unique ID of the deleted vault (`vlt_...`).",
+            "deprecated": true,
+            "x-stainless-deprecation-message": "Use `vault_id` instead; `id` always has the same value.",
             "type": "string",
             "examples": [
               "vlt_011CZkZDLs7fYzm1hXNPeRjv"
@@ -114849,6 +115079,7 @@
         },
         "example": {
           "type": "vault_deleted",
+          "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
           "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
         }
       },
@@ -120937,6 +121168,16 @@
         "title": "BetaManagedAgentsModel",
         "description": "The model that will power your agent.\n\nSee [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.",
         "anyOf": [
+          {
+            "const": "claude-opus-5-6",
+            "description": "Powerful intelligence for coding, knowledge work, and long-running agents",
+            "x-stainless-nominal": false
+          },
+          {
+            "const": "claude-sonnet-5-6",
+            "description": "Efficient model for coding and agents",
+            "x-stainless-nominal": false
+          },
           {
             "const": "claude-fable-5-2",
             "description": "Built for the most ambitious work in coding, enterprise workflows, and the sciences",
@@ -133248,7 +133489,7 @@
                 "type": "null"
               }
             ],
-            "description": "The reason that we stopped.\n\nThis may be one the following values:\n* `\"end_turn\"`: the model reached a natural stopping point\n* `\"max_tokens\"`: we exceeded the requested `max_tokens` or the model's maximum\n* `\"stop_sequence\"`: one of your provided custom `stop_sequences` was generated\n* `\"tool_use\"`: the model invoked one or more tools\n* `\"pause_turn\"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.\n* `\"refusal\"`: when streaming classifiers intervene to handle potential policy violations\n* `\"model_context_window_exceeded\"`: we exceeded the model's context window\n\nIn non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.",
+            "description": "The reason the response stopped.\n\nPossible values:\n* `\"end_turn\"`: The model reached a natural stopping point.\n* `\"max_tokens\"`: The response reached your `max_tokens` limit or the model's maximum.\n* `\"stop_sequence\"`: The model generated one of your `stop_sequences`.\n* `\"tool_use\"`: The model called one or more tools.\n* `\"pause_turn\"`: The API paused a long-running turn. To continue, send the response back as-is in another request.\n* `\"refusal\"`: Streaming classifiers intervened to handle a possible policy violation.\n* `\"model_context_window_exceeded\"`: The model reached its context window limit.\n* `\"schema_enforcement_failed\"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.\n\nThis value is null only in the `message_start` event of a streaming response.",
             "title": "Stop Reason"
           },
           "stop_sequence": {
@@ -135109,7 +135350,7 @@
           },
           {
             "const": "frontier_llm",
-            "description": "The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.",
+            "description": "The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.",
             "type": "string"
           },
           {
@@ -144031,7 +144272,8 @@
           "pause_turn",
           "compaction",
           "refusal",
-          "model_context_window_exceeded"
+          "model_context_window_exceeded",
+          "schema_enforcement_failed"
         ],
         "type": "string"
       },
@@ -145565,11 +145807,15 @@
         "enum": [
           "summarized",
           "omitted",
-          "updates"
+          "updates",
+          "titles"
         ],
         "title": "ThinkingDisplayMode",
         "type": "string",
         "x-anthropic-beta-required-values": {
+          "titles": [
+            "thinking-display-titles-2026-12-01"
+          ],
           "updates": [
             "thinking-display-updates-2026-08-18"
           ]
@@ -154981,6 +155227,21 @@
         "title": "CmekKeyUnreachableErrorDetails",
         "description": "The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support."
       },
+      "CmekNotApprovedErrorDetails": {
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "const": "cmek_not_approved",
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error_code"
+        ],
+        "title": "CmekNotApprovedErrorDetails",
+        "description": "Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic."
+      },
       "CodeExecutionToolResultErrorCode": {
         "enum": [
           "invalid_tool_input",
@@ -157960,12 +158221,22 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "user_profile_id",
           "id",
           "type"
         ],
         "properties": {
+          "user_profile_id": {
+            "description": "Identifier of the deleted user profile, prefixed `uprof_`.",
+            "type": "string",
+            "examples": [
+              "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+            ]
+          },
           "id": {
             "description": "Identifier of the deleted user profile, prefixed `uprof_`.",
+            "deprecated": true,
+            "x-stainless-deprecation-message": "Use `user_profile_id` instead; `id` always has the same value.",
             "type": "string",
             "examples": [
               "uprof_011CZkZCu8hGbp5mYRQgUmz9"
@@ -157981,6 +158252,7 @@
           }
         },
         "example": {
+          "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
           "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
           "type": "user_profile_deleted"
         }
@@ -159368,7 +159640,7 @@
                 "type": "null"
               }
             ],
-            "description": "The reason that we stopped.\n\nThis may be one the following values:\n* `\"end_turn\"`: the model reached a natural stopping point\n* `\"max_tokens\"`: we exceeded the requested `max_tokens` or the model's maximum\n* `\"stop_sequence\"`: one of your provided custom `stop_sequences` was generated\n* `\"tool_use\"`: the model invoked one or more tools\n* `\"pause_turn\"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.\n* `\"refusal\"`: when streaming classifiers intervene to handle potential policy violations\n* `\"model_context_window_exceeded\"`: we exceeded the model's context window\n\nIn non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.",
+            "description": "The reason the response stopped.\n\nPossible values:\n* `\"end_turn\"`: The model reached a natural stopping point.\n* `\"max_tokens\"`: The response reached your `max_tokens` limit or the model's maximum.\n* `\"stop_sequence\"`: The model generated one of your `stop_sequences`.\n* `\"tool_use\"`: The model called one or more tools.\n* `\"pause_turn\"`: The API paused a long-running turn. To continue, send the response back as-is in another request.\n* `\"refusal\"`: Streaming classifiers intervened to handle a possible policy violation.\n* `\"model_context_window_exceeded\"`: The model reached its context window limit.\n* `\"schema_enforcement_failed\"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.\n\nThis value is null only in the `message_start` event of a streaming response.",
             "title": "Stop Reason"
           },
           "stop_sequence": {
@@ -159953,6 +160225,16 @@
         "title": "Model",
         "description": "The model that will complete your prompt.\n\nSee [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.",
         "anyOf": [
+          {
+            "const": "claude-opus-5-6",
+            "description": "Powerful intelligence for coding, knowledge work, and long-running agents",
+            "x-stainless-nominal": false
+          },
+          {
+            "const": "claude-sonnet-5-6",
+            "description": "Efficient model for coding and agents",
+            "x-stainless-nominal": false
+          },
           {
             "const": "claude-fable-5-2",
             "description": "Built for the most ambitious work in coding, enterprise workflows, and the sciences",
@@ -160552,7 +160834,7 @@
           },
           {
             "const": "frontier_llm",
-            "description": "The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.",
+            "description": "The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.",
             "type": "string"
           },
           {
@@ -167278,7 +167560,8 @@
           "tool_use",
           "pause_turn",
           "refusal",
-          "model_context_window_exceeded"
+          "model_context_window_exceeded",
+          "schema_enforcement_failed"
         ],
         "type": "string"
       },
@@ -171972,6 +172255,293 @@
           "span.outcome_evaluation_ongoing",
           "span.outcome_evaluation_end"
         ]
+      },
+      "BetaAcademyEnrollment": {
+        "properties": {
+          "actor": {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentActor",
+            "description": "The member whose enrollment this is. Check `type` before reading the other fields, because other types can be added."
+          },
+          "badge_issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge Issued At",
+            "description": "RFC 3339 timestamp of when the member's badge for the course was issued; null while the member has no badge.",
+            "examples": [
+              "2026-12-08T18:04:10Z"
+            ]
+          },
+          "course_id": {
+            "type": "string",
+            "title": "Course Id",
+            "description": "ID of the course (`acco_` prefix).",
+            "examples": [
+              "acco_tk9do23ky8ac"
+            ]
+          },
+          "course_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Title",
+            "description": "The course's current title, in English; null when the course is no longer offered to the organization.",
+            "examples": [
+              "Claude Code 101"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "RFC 3339 timestamp of when the member first enrolled.",
+            "examples": [
+              "2026-12-03T16:20:00Z"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Tagged ID of the enrollment (`acen_` prefix).",
+            "examples": [
+              "acen_01HXYZABCDEFGH"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentStatus",
+            "description": "How far the member got. Treat a `type` that you do not recognize as not completed."
+          },
+          "type": {
+            "type": "string",
+            "const": "academy_enrollment",
+            "title": "Type",
+            "default": "academy_enrollment"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "RFC 3339 timestamp of the latest of: when Claude Academy recorded the enrollment, the last change to `status` or `badge_issued_at`, and when the member moved the enrollment to this organization.",
+            "examples": [
+              "2026-12-08T18:04:10Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "actor",
+          "badge_issued_at",
+          "course_id",
+          "course_title",
+          "created_at",
+          "id",
+          "status",
+          "type",
+          "updated_at"
+        ],
+        "title": "AcademyEnrollment",
+        "description": "One member's record in one Claude Academy course."
+      },
+      "BetaAcademyEnrollmentActor": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentUserActor"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "user_actor": "#/components/schemas/BetaAcademyEnrollmentUserActor"
+          }
+        },
+        "x-stainless-collapse": false
+      },
+      "BetaAcademyEnrollmentCompletedStatus": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At",
+            "description": "RFC 3339 timestamp of when the member completed the course; null when the date is not known.",
+            "examples": [
+              "2026-12-08T18:04:00Z"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "const": "completed",
+            "title": "Type",
+            "default": "completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed_at",
+          "type"
+        ],
+        "title": "AcademyEnrollmentCompletedStatus",
+        "description": "The member has completed the course."
+      },
+      "BetaAcademyEnrollmentEnrolledStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "enrolled",
+            "title": "Type",
+            "default": "enrolled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentEnrolledStatus",
+        "description": "The member has enrolled."
+      },
+      "BetaAcademyEnrollmentInProgressStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "in_progress",
+            "title": "Type",
+            "default": "in_progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentInProgressStatus",
+        "description": "The member has started a lesson."
+      },
+      "BetaAcademyEnrollmentListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BetaAcademyEnrollment"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page",
+            "description": "Token to provide in as `page` in the subsequent request to retrieve the next page of data."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_page"
+        ],
+        "title": "AcademyEnrollmentListResponse"
+      },
+      "BetaAcademyEnrollmentStatus": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentEnrolledStatus"
+          },
+          {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentInProgressStatus"
+          },
+          {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentCompletedStatus"
+          },
+          {
+            "$ref": "#/components/schemas/BetaAcademyEnrollmentWithdrawnStatus"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "completed": "#/components/schemas/BetaAcademyEnrollmentCompletedStatus",
+            "enrolled": "#/components/schemas/BetaAcademyEnrollmentEnrolledStatus",
+            "in_progress": "#/components/schemas/BetaAcademyEnrollmentInProgressStatus",
+            "withdrawn": "#/components/schemas/BetaAcademyEnrollmentWithdrawnStatus"
+          }
+        }
+      },
+      "BetaAcademyEnrollmentUserActor": {
+        "properties": {
+          "email_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Address",
+            "description": "The member's email address; null if they have no verified one.",
+            "examples": [
+              "user@example.com"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "const": "user_actor",
+            "title": "Type",
+            "default": "user_actor"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "Tagged ID of the user (`user_` prefix).",
+            "examples": [
+              "user_01WxYzAbCdEfGhJkMnPqRsTu"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_address",
+          "type",
+          "user_id"
+        ],
+        "title": "AcademyEnrollmentUserActor",
+        "description": "The member whose enrollment this is."
+      },
+      "BetaAcademyEnrollmentWithdrawnStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "withdrawn",
+            "title": "Type",
+            "default": "withdrawn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentWithdrawnStatus",
+        "description": "The member has withdrawn from the course."
       },
       "BetaAccessTransparency": {
         "properties": {
@@ -180295,21 +180865,6 @@
         "title": "CmekFeatureUnsupportedErrorDetails",
         "description": "This stored settings document currently cannot be read or replaced. Contact support, or, if you no longer need these settings, delete the group's settings or clear the default."
       },
-      "BetaCmekNotApprovedErrorDetails": {
-        "properties": {
-          "error_code": {
-            "type": "string",
-            "const": "cmek_not_approved",
-            "title": "Error Code"
-          }
-        },
-        "type": "object",
-        "required": [
-          "error_code"
-        ],
-        "title": "CmekNotApprovedErrorDetails",
-        "description": "Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic."
-      },
       "BetaCmekRegionActive": {
         "properties": {
           "effective_external_key_id": {
@@ -182366,32 +182921,6 @@
           "workspace_id"
         ],
         "title": "DeleteWorkspaceMemberResponse"
-      },
-      "BetaDeletedApiKey": {
-        "properties": {
-          "api_key_id": {
-            "type": "string",
-            "title": "Api Key Id",
-            "description": "ID of the deleted API key.",
-            "examples": [
-              "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz"
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "api_key_deleted",
-            "title": "Type",
-            "description": "Deleted object type. Always `\"api_key_deleted\"`.",
-            "default": "api_key_deleted"
-          }
-        },
-        "type": "object",
-        "required": [
-          "api_key_id",
-          "type"
-        ],
-        "title": "DeletedApiKey",
-        "description": "A deleted Admin API key."
       },
       "BetaDeletedOrganizationWebhookEndpoint": {
         "properties": {
@@ -193568,6 +194097,293 @@
         "title": "WorkspaceUpdateParams",
         "type": "object"
       },
+      "AcademyEnrollment": {
+        "properties": {
+          "actor": {
+            "$ref": "#/components/schemas/AcademyEnrollmentActor",
+            "description": "The member whose enrollment this is. Check `type` before reading the other fields, because other types can be added."
+          },
+          "badge_issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Badge Issued At",
+            "description": "RFC 3339 timestamp of when the member's badge for the course was issued; null while the member has no badge.",
+            "examples": [
+              "2026-12-08T18:04:10Z"
+            ]
+          },
+          "course_id": {
+            "type": "string",
+            "title": "Course Id",
+            "description": "ID of the course (`acco_` prefix).",
+            "examples": [
+              "acco_tk9do23ky8ac"
+            ]
+          },
+          "course_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Title",
+            "description": "The course's current title, in English; null when the course is no longer offered to the organization.",
+            "examples": [
+              "Claude Code 101"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "RFC 3339 timestamp of when the member first enrolled.",
+            "examples": [
+              "2026-12-03T16:20:00Z"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Tagged ID of the enrollment (`acen_` prefix).",
+            "examples": [
+              "acen_01HXYZABCDEFGH"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AcademyEnrollmentStatus",
+            "description": "How far the member got. Treat a `type` that you do not recognize as not completed."
+          },
+          "type": {
+            "type": "string",
+            "const": "academy_enrollment",
+            "title": "Type",
+            "default": "academy_enrollment"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "RFC 3339 timestamp of the latest of: when Claude Academy recorded the enrollment, the last change to `status` or `badge_issued_at`, and when the member moved the enrollment to this organization.",
+            "examples": [
+              "2026-12-08T18:04:10Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "actor",
+          "badge_issued_at",
+          "course_id",
+          "course_title",
+          "created_at",
+          "id",
+          "status",
+          "type",
+          "updated_at"
+        ],
+        "title": "AcademyEnrollment",
+        "description": "One member's record in one Claude Academy course."
+      },
+      "AcademyEnrollmentActor": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AcademyEnrollmentUserActor"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "user_actor": "#/components/schemas/AcademyEnrollmentUserActor"
+          }
+        },
+        "x-stainless-collapse": false
+      },
+      "AcademyEnrollmentCompletedStatus": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At",
+            "description": "RFC 3339 timestamp of when the member completed the course; null when the date is not known.",
+            "examples": [
+              "2026-12-08T18:04:00Z"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "const": "completed",
+            "title": "Type",
+            "default": "completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed_at",
+          "type"
+        ],
+        "title": "AcademyEnrollmentCompletedStatus",
+        "description": "The member has completed the course."
+      },
+      "AcademyEnrollmentEnrolledStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "enrolled",
+            "title": "Type",
+            "default": "enrolled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentEnrolledStatus",
+        "description": "The member has enrolled."
+      },
+      "AcademyEnrollmentInProgressStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "in_progress",
+            "title": "Type",
+            "default": "in_progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentInProgressStatus",
+        "description": "The member has started a lesson."
+      },
+      "AcademyEnrollmentListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AcademyEnrollment"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page",
+            "description": "Token to provide in as `page` in the subsequent request to retrieve the next page of data."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_page"
+        ],
+        "title": "AcademyEnrollmentListResponse"
+      },
+      "AcademyEnrollmentStatus": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AcademyEnrollmentEnrolledStatus"
+          },
+          {
+            "$ref": "#/components/schemas/AcademyEnrollmentInProgressStatus"
+          },
+          {
+            "$ref": "#/components/schemas/AcademyEnrollmentCompletedStatus"
+          },
+          {
+            "$ref": "#/components/schemas/AcademyEnrollmentWithdrawnStatus"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "completed": "#/components/schemas/AcademyEnrollmentCompletedStatus",
+            "enrolled": "#/components/schemas/AcademyEnrollmentEnrolledStatus",
+            "in_progress": "#/components/schemas/AcademyEnrollmentInProgressStatus",
+            "withdrawn": "#/components/schemas/AcademyEnrollmentWithdrawnStatus"
+          }
+        }
+      },
+      "AcademyEnrollmentUserActor": {
+        "properties": {
+          "email_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Address",
+            "description": "The member's email address; null if they have no verified one.",
+            "examples": [
+              "user@example.com"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "const": "user_actor",
+            "title": "Type",
+            "default": "user_actor"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "Tagged ID of the user (`user_` prefix).",
+            "examples": [
+              "user_01WxYzAbCdEfGhJkMnPqRsTu"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_address",
+          "type",
+          "user_id"
+        ],
+        "title": "AcademyEnrollmentUserActor",
+        "description": "The member whose enrollment this is."
+      },
+      "AcademyEnrollmentWithdrawnStatus": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "withdrawn",
+            "title": "Type",
+            "default": "withdrawn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "AcademyEnrollmentWithdrawnStatus",
+        "description": "The member has withdrawn from the course."
+      },
       "AddFederationRuleWorkspaceParams": {
         "properties": {
           "workspace_id": {
@@ -198064,32 +198880,6 @@
           "workspace_id"
         ],
         "title": "DeleteWorkspaceMemberResponse"
-      },
-      "DeletedApiKey": {
-        "properties": {
-          "api_key_id": {
-            "type": "string",
-            "title": "Api Key Id",
-            "description": "ID of the deleted API key.",
-            "examples": [
-              "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz"
-            ]
-          },
-          "type": {
-            "type": "string",
-            "const": "api_key_deleted",
-            "title": "Type",
-            "description": "Deleted object type. Always `\"api_key_deleted\"`.",
-            "default": "api_key_deleted"
-          }
-        },
-        "type": "object",
-        "required": [
-          "api_key_id",
-          "type"
-        ],
-        "title": "DeletedApiKey",
-        "description": "A deleted Admin API key."
       },
       "DenySpendLimitIncreaseRequestParams": {
         "properties": {
