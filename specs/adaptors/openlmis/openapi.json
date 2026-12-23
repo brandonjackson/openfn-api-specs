@@ -30093,11 +30093,211 @@
         "x-openlmis-service": "buq"
       }
     },
+    "/forecasts": {
+      "get": {
+        "operationId": "getForecasts",
+        "summary": "Searches the forecasts the user may view: those of the programs and facilities the user holds a vaccine forecast right…",
+        "description": "Searches the forecasts the user may view: those of the programs and facilities the user holds a vaccine forecast right for, directly or through a supervisory node, or all of them with VACCINE_FORECAST_MANAGE. Results carry no line items or status history. Requires any vaccine forecast right.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only forecasts of this facility."
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only forecasts of this program."
+          },
+          {
+            "name": "targetYear",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only forecasts of this year."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Only forecasts in these statuses; repeat the parameter for several."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/forApproval": {
+      "get": {
+        "operationId": "getForecastsForApproval",
+        "summary": "Lists the program's AUTHORIZED and IN_APPROVAL forecasts that wait at a supervisory node where the user holds VACCINE_F…",
+        "description": "Lists the program's AUTHORIZED and IN_APPROVAL forecasts that wait at a supervisory node where the user holds VACCINE_FORECAST_APPROVE for the program. Results carry no line items or status history.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Sorting criteria in the format \"property(,asc|desc)\". Default sort order is ascending. Multiple sort criteria are supported."
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "programId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
     "/forecasts/prepare": {
       "post": {
         "operationId": "createForecastsPrepare",
         "summary": "Prepares a DRAFT forecast for a facility, program and target year, with one vaccine line item per product of the progra…",
-        "description": "Prepares a DRAFT forecast for a facility, program and target year, with one vaccine line item per product of the program that has a forecasting setting and one supply line item per supply reached through a supply ratio. Without catchmentPopulation in the body, the facility's extraData.catchmentPopulation is used. An existing DRAFT gets its line items recalculated; a forecast in any other status is refused. Requires VACCINE_FORECAST_PREPARE for the program and facility.",
+        "description": "Prepares a DRAFT forecast for a facility, program and target year, with one vaccine line item per product of the program that has a forecasting setting and one supply line item per supply reached through a supply ratio. Without catchmentPopulation in the body, the facility's extraData.catchmentPopulation is used. An existing DRAFT gets its line items recalculated, and a REJECTED forecast goes back to DRAFT and is recalculated; a forecast in any other status is refused. Requires VACCINE_FORECAST_PREPARE for the program and facility.",
         "tags": [
           "forecasts"
         ],
@@ -30124,6 +30324,543 @@
         "responses": {
           "201": {
             "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}": {
+      "get": {
+        "operationId": "getForecastsById",
+        "summary": "Gets the forecast with its line items and its status history, in the order it happened; a change to REJECTED carries it…",
+        "description": "Gets the forecast with its line items and its status history, in the order it happened; a change to REJECTED carries its rejection. Requires any vaccine forecast right for the forecast's program and facility, or VACCINE_FORECAST_MANAGE.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      },
+      "delete": {
+        "operationId": "deleteForecastsById",
+        "summary": "Deletes a DRAFT forecast with its line items and status history. Requires VACCINE_FORECAST_PREPARE for the forecast's p…",
+        "description": "Deletes a DRAFT forecast with its line items and status history. Requires VACCINE_FORECAST_PREPARE for the forecast's program and facility.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}/auditLog": {
+      "get": {
+        "operationId": "getForecastsAuditLog",
+        "summary": "Returns all or part of the forecast's audit log. Requires VACCINE_FORECAST_MANAGE.",
+        "description": "Returns all or part of the forecast's audit log. Requires VACCINE_FORECAST_MANAGE.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The page number which should be displayed. Note that the first page is numbered zero rather than one. Additionally, negative and undefined values are interpreted as zero."
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The desired size of each page. This specifies the maximum number of values that should be returned by the server. Zero, undefined, and negative values should result in all possible values being returned."
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name of the author of changes which should be returned. By default, all changes are returned regardless of author."
+          },
+          {
+            "name": "changedPropertyName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the property about which changes should be returned. If null or empty, changes associated with any and all properties are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuqAuditLogEntryArray"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}/submit": {
+      "post": {
+        "operationId": "createForecastsSubmit",
+        "summary": "Submits a DRAFT or REJECTED forecast. On a program that skips authorization, the forecast is authorized in the same ste…",
+        "description": "Submits a DRAFT or REJECTED forecast. On a program that skips authorization, the forecast is authorized in the same step and sent to the supervisory node of its facility and program, which must exist. Requires VACCINE_FORECAST_SUBMIT for the forecast's program and facility. A forecast in another status gives 400.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}/authorize": {
+      "post": {
+        "operationId": "createForecastsAuthorize",
+        "summary": "Authorizes a SUBMITTED forecast and sends it to the supervisory node of its facility and program; without such a node i…",
+        "description": "Authorizes a SUBMITTED forecast and sends it to the supervisory node of its facility and program; without such a node it is refused. Requires VACCINE_FORECAST_AUTHORIZE for the forecast's program and facility.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}/approve": {
+      "post": {
+        "operationId": "createForecastsApprove",
+        "summary": "Approves an AUTHORIZED or IN_APPROVAL forecast at the supervisory node it waits at. The forecast is APPROVED at a node…",
+        "description": "Approves an AUTHORIZED or IN_APPROVAL forecast at the supervisory node it waits at. The forecast is APPROVED at a node with a supply line for the program or without a parent; otherwise it moves IN_APPROVAL to the parent node. Requires VACCINE_FORECAST_APPROVE for the forecast's program and facility, and through a role at the forecast's node.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizedErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-openlmis-service": "buq"
+      }
+    },
+    "/forecasts/{id}/reject": {
+      "post": {
+        "operationId": "createForecastsReject",
+        "summary": "Rejects an AUTHORIZED or IN_APPROVAL forecast, with at least one rejection reason. The forecast leaves the approval cha…",
+        "description": "Rejects an AUTHORIZED or IN_APPROVAL forecast, with at least one rejection reason. The forecast leaves the approval chain and can be prepared or submitted again. Requires VACCINE_FORECAST_APPROVE as approve does.",
+        "tags": [
+          "forecasts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "id"
+          },
+          {
+            "name": "access_token",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "OAuth2 access token"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRejectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -44812,6 +45549,22 @@
             "title": "catchmentPopulation",
             "description": "The value the forecast was prepared with"
           },
+          "supervisoryNodeId": {
+            "type": "string",
+            "nullable": true,
+            "title": "supervisoryNodeId",
+            "description": "The supervisory node the forecast waits at or was approved at; null before authorization and after a rejection"
+          },
+          "createdDate": {
+            "type": "string",
+            "nullable": true,
+            "title": "createdDate"
+          },
+          "modifiedDate": {
+            "type": "string",
+            "nullable": true,
+            "title": "modifiedDate"
+          },
           "lineItems": {
             "type": "array",
             "title": "lineItems",
@@ -44869,12 +45622,13 @@
                 "type",
                 "forecastedAmount"
               ]
-            }
+            },
+            "description": "Absent from search results"
           },
           "productsWithoutSetting": {
             "type": "array",
             "title": "productsWithoutSetting",
-            "description": "Products of the program with no forecasting setting that are not a supply of a supply ratio either",
+            "description": "Products of the program with no forecasting setting that are not a supply of a supply ratio either; returned by prepare only",
             "items": {
               "type": "object",
               "properties": {
@@ -44889,6 +45643,49 @@
                 }
               }
             }
+          },
+          "statusChanges": {
+            "type": "array",
+            "title": "statusChanges",
+            "description": "The status history in the order it happened; absent from search results",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "authorId": {
+                  "type": "string"
+                },
+                "occurredDate": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "rejection": {
+                  "type": "object",
+                  "description": "Present on a change to REJECTED",
+                  "properties": {
+                    "rejectionReasonIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "generalComments": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "authorId"
+              ]
+            }
           }
         },
         "required": [
@@ -44896,8 +45693,7 @@
           "programId",
           "targetYear",
           "status",
-          "catchmentPopulation",
-          "lineItems"
+          "catchmentPopulation"
         ]
       },
       "ForecastPrepareRequest": {
@@ -44924,6 +45720,87 @@
             "description": "Optional, at least 0; the facility's extraData.catchmentPopulation is used when absent"
           }
         }
+      },
+      "ForecastPage": {
+        "type": "object",
+        "title": "Collection",
+        "description": "Paginated collection",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Forecast"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "totalPages"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "totalElements"
+          },
+          "size": {
+            "type": "integer",
+            "title": "size"
+          },
+          "number": {
+            "type": "integer",
+            "title": "number"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "title": "numberOfElements"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "last"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "first"
+          },
+          "sort?": {
+            "title": "sort",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "totalPages",
+          "totalElements",
+          "size",
+          "number",
+          "numberOfElements",
+          "first",
+          "last"
+        ]
+      },
+      "ForecastRejectionRequest": {
+        "type": "object",
+        "title": "ForecastRejectionRequest",
+        "description": "The rejection of a forecast",
+        "properties": {
+          "rejectionReasonIds": {
+            "type": "array",
+            "title": "rejectionReasonIds",
+            "description": "Ids of referencedata rejection reasons; at least one",
+            "items": {
+              "type": "string"
+            }
+          },
+          "generalComments": {
+            "type": "string",
+            "nullable": true,
+            "title": "generalComments"
+          }
+        },
+        "required": [
+          "rejectionReasonIds"
+        ]
       }
     }
   }
