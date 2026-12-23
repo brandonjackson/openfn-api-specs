@@ -406,8 +406,8 @@
               }
             }
           },
-          "default": {
-            "description": "Error. The body is a plain-text message for most endpoints.",
+          "404": {
+            "description": "Not authenticated.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -416,8 +416,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not authenticated.",
+          "default": {
+            "description": "Error. The body is a plain-text message for most endpoints.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -2104,16 +2104,6 @@
               }
             }
           },
-          "default": {
-            "description": "Error. The body is a plain-text message for most endpoints.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
           "409": {
             "description": "The group is still linked to channel alerts; the body lists them.",
             "content": {
@@ -2123,6 +2113,16 @@
                   "items": {
                     "type": "object"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The body is a plain-text message for most endpoints.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -3221,12 +3221,17 @@
         "summary": "Send a mediator heartbeat",
         "responses": {
           "200": {
-            "description": "The mediator's current config when `config: true` was sent, otherwise an empty body.",
+            "description": "The mediator's config when `config: true` was sent or the config changed since the last heartbeat, otherwise an empty text body.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -3899,13 +3904,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/MetadataExport"
-                }
+                "$ref": "#/components/schemas/MetadataExport"
               }
             }
-          }
+          },
+          "description": "One object keyed by collection name (the single element of the array GET /metadata returns, not the array itself)."
         }
       }
     },
@@ -3946,13 +3949,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/MetadataExport"
-                }
+                "$ref": "#/components/schemas/MetadataExport"
               }
             }
-          }
+          },
+          "description": "One object keyed by collection name (the single element of the array GET /metadata returns, not the array itself)."
         }
       }
     },
@@ -4528,8 +4529,8 @@
         "operationId": "createEncounter",
         "summary": "Post a community-health-worker encounter (sample channel route)",
         "responses": {
-          "201": {
-            "description": "The encounter as accepted by the upstream mediator. The adaptor reads this body as text.",
+          "200": {
+            "description": "The encounter as accepted by the upstream mediator.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4539,8 +4540,8 @@
               }
             }
           },
-          "200": {
-            "description": "The encounter as accepted by the upstream mediator.",
+          "201": {
+            "description": "The encounter as accepted by the upstream mediator. The adaptor reads this body as text.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6568,11 +6569,19 @@
               "$ref": "#/components/schemas/ContactGroup"
             }
           },
-          "Keystore": {
+          "Passports": {
             "type": "array",
             "items": {
               "type": "object"
-            }
+            },
+            "description": "Login credentials of the users."
+          },
+          "KeystoreModelAPI": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "The keystore. The key is the name the server uses; `Keystore` is refused on import."
           }
         }
       },

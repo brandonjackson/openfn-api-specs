@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index claude` — do not edit by hand -->
 
-base: https://api.anthropic.com | auth: not declared | 500 operations in 16 resources
+base: https://api.anthropic.com | auth: not declared | 511 operations in 16 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -158,6 +158,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /v1/organizations/claude_tag/slack_workspaces/{id}?beta=true — BetaGetSlackWorkspace: Get Slack Workspace
 - POST /v1/organizations/claude_tag/slack_workspaces/{id}?beta=true — BetaUpdateSlackWorkspace: Update Slack Workspace
 - GET /v1/organizations/claude_tag/bundles?beta=true — BetaListBundles: List Bundles
+- POST /v1/organizations/claude_tag/bundles?beta=true — BetaCreateBundle: Create Bundle
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}?beta=true — BetaGetBundle: Get Bundle
 - POST /v1/organizations/claude_tag/bundles/{bundle_id}?beta=true — BetaUpdateBundle: Update Bundle
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}/plugins?beta=true — BetaGetBundlePlugins: Get Bundle Plugins
@@ -168,6 +169,16 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /v1/organizations/claude_tag/bundles/{bundle_id}/targets?beta=true — BetaCreateBundleTarget: Attach Bundle
 - GET /v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}?beta=true — BetaGetBundleTarget: Get Bundle Target
 - DELETE /v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}?beta=true — BetaDeleteBundleTarget: Detach Bundle
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/credentials?beta=true — BetaListBundleCredentials: List Bundle Credentials
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/credentials?beta=true — BetaCreateBundleCredential: Create Bundle Credential
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}?beta=true — BetaGetBundleCredential: Get Bundle Credential
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}?beta=true — BetaUpdateBundleCredential: Update Bundle Credential
+- DELETE /v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}?beta=true — BetaDeleteBundleCredential: Delete Bundle Credential
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/domains?beta=true — BetaListBundleDomains: List Bundle Domains
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/domains?beta=true — BetaCreateBundleDomain: Create Bundle Domain
+- GET /v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}?beta=true — BetaGetBundleDomain: Get Bundle Domain
+- POST /v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}?beta=true — BetaUpdateBundleDomain: Update Bundle Domain
+- DELETE /v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}?beta=true — BetaDeleteBundleDomain: Delete Bundle Domain
 - GET /v1/organizations/invites?beta=true — beta_list_invites_v1_organizations_invites_get: List Invites
 - POST /v1/organizations/invites?beta=true — beta_create_invite_v1_organizations_invites_post: Create Invite
 - GET /v1/organizations/invites/{invite_id}?beta=true — beta_get_invite_v1_organizations_invites__invite_id__get: Get Invite
