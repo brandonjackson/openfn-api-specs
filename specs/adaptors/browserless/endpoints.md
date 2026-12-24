@@ -1,4 +1,4 @@
-# Browserless (browserless) v2.66.1
+# Browserless (browserless) v2.67.0
 
 <!-- derived from openapi.json by `pnpm specs index browserless` — do not edit by hand -->
 

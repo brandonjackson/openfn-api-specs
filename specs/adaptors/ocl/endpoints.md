@@ -1,4 +1,4 @@
-# OCL API (ocl) v2.3.310-9f45c7fa
+# OCL API (ocl) v2.3.320-a1c37fcb
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
@@ -1031,8 +1031,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /user/orgs/collections/ — user_orgs_collections_list
 - GET /user/orgs/repos/ — user_orgs_repos_list
 - GET /user/orgs/sources/ — user_orgs_sources_list
-- GET /user/orgs/url-registry/ — user_orgs_url-registry_list
-- POST /user/orgs/url-registry/ — user_orgs_url-registry_create
+- GET /user/orgs/url-registry/ — user_orgs_url-registry_list: The entries of the user's orgs that the requester can view, for those signed in.
+- POST /user/orgs/url-registry/ — user_orgs_url-registry_create: The entries of the user's orgs that the requester can view, for those signed in.
 - GET /user/pins/ — user_pins_list
 - POST /user/pins/ — user_pins_create
 - GET /user/pins/{pin_id}/ — user_pins_read
@@ -1420,8 +1420,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /users/{user}/orgs/map-projects/ — users_orgs_map-projects_list
 - GET /users/{user}/orgs/repos/ — users_orgs_repos_list
 - GET /users/{user}/orgs/sources/ — users_orgs_sources_list
-- GET /users/{user}/orgs/url-registry/ — users_orgs_url-registry_list
-- POST /users/{user}/orgs/url-registry/ — users_orgs_url-registry_create
+- GET /users/{user}/orgs/url-registry/ — users_orgs_url-registry_list: The entries of the user's orgs that the requester can view, for those signed in.
+- POST /users/{user}/orgs/url-registry/ — users_orgs_url-registry_create: The entries of the user's orgs that the requester can view, for those signed in.
 - GET /users/{user}/pins/ — users_pins_list
 - POST /users/{user}/pins/ — users_pins_create
 - GET /users/{user}/pins/{pin_id}/ — users_pins_read
