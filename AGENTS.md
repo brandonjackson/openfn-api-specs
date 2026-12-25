@@ -194,6 +194,9 @@ conformer-matched operation to its group. The storybook shows all three.
    - dhis2 (`unreachable`): the play instance redirects the spec URL to its
      login page; divoc's Wayback snapshot and memento's Apiary blueprint
      answer 403 from this environment.
+   Docs-only specs have no hash to compare, so an unchanged endpoint list is
+   not an unchanged API: compare the pages' field tables too (Flutterwave
+   rewrote all 57 reference pages in December 2026 with the same endpoints).
    Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's
