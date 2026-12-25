@@ -235,6 +235,18 @@ test('nullable on a $ref or a combinator (Stripe style) admits null and still ch
   assert.ok(v.some((x) => x.pointer === '/one'));
 });
 
+test('nullable on an enum that does not list null (Stripe, Twilio) admits null and still checks the values', () => {
+  const schema = { type: 'object', properties: { usage: { type: 'string', nullable: true, enum: ['on_session', 'off_session'] } } };
+  const c = createConformer({
+    openapi: '3.0.3',
+    paths: { '/c': { get: { responses: { '200': { content: { 'application/json': { schema } } } } } } },
+  });
+  const check = (usage: unknown) => c.check({ method: 'GET', path: '/c', status: 200, responseBody: { usage } });
+  assert.deepEqual(check(null), []);
+  assert.deepEqual(check('on_session'), []);
+  assert.equal(check('never').length, 1);
+});
+
 test('a closed allOf member (Meta WhatsApp style) closes the union instead of rejecting the base', () => {
   const spec = {
     openapi: '3.1.0',

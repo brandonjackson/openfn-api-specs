@@ -120,3 +120,16 @@ test('schema names with unsafe characters get sanitised file names', () => {
   assert.equal(objects[0].file, 'Foo_Bar.json');
   assert.equal(objects[0].schema.$id, 'demo/Foo_Bar');
 });
+
+test('nullable admits null through an enum or a combinator, not just a type', () => {
+  const props = {
+    usage: { type: 'string', nullable: true, enum: ['on', 'off'] },
+    any: { anyOf: [{ $ref: '#/components/schemas/Nested' }], nullable: true },
+    one: { oneOf: [{ type: 'integer' }], nullable: true, description: 'd' },
+  };
+  const s2 = { ...spec, components: { schemas: { ...spec.components.schemas, Thing: { type: 'object', properties: props } } } };
+  const thing = extractDataObjects(s2, 'demo', CAPTURED).objects.find((o) => o.name === 'Thing')!.schema;
+  assert.deepEqual(thing.properties.usage, { type: ['string', 'null'], enum: ['on', 'off', null] });
+  assert.deepEqual(thing.properties.any, { anyOf: [{ $ref: 'Nested.json' }, { type: 'null' }] });
+  assert.deepEqual(thing.properties.one, { anyOf: [{ oneOf: [{ type: 'integer' }] }, { type: 'null' }], description: 'd' });
+});

@@ -410,6 +410,10 @@ function prepareSpec(openapi: any, opts: ConformOptions): { doc: any; formats: S
     if (inSchema) {
       if (node.nullable === true) {
         delete node.nullable;
+        // `nullable` with an `enum` that doesn't list null (Stripe, Twilio, OCL):
+        // OpenAPI 3.0.3 reads that strictly, but the vendors mean what they
+        // flag and do return null, so the enum is widened too.
+        if (Array.isArray(node.enum) && !node.enum.includes(null)) node.enum.push(null);
         if (typeof node.type === 'string') node.type = [node.type, 'null'];
         else if (Array.isArray(node.type)) {
           if (!node.type.includes('null')) node.type.push('null');
