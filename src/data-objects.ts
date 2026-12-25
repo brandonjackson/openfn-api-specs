@@ -111,13 +111,21 @@ function toJsonSchema(node: any, fileFor: (name: string) => string): any {
   }
 
   if (nullable) {
+    // An enum that omits null (Stripe, Twilio, OCL) would still reject it.
+    if (Array.isArray(out.enum) && !out.enum.includes(null)) out.enum = [...out.enum, null];
     if (Array.isArray(out.type)) {
       if (!out.type.includes('null')) out.type = [...out.type, 'null'];
     } else if (typeof out.type === 'string') {
       out.type = [out.type, 'null'];
     }
-    // Nullable $ref nodes are handled in the $ref branch above (as anyOf); a
-    // node reaching here has no $ref, so there is nothing more to do.
+    // No `type` to widen (Stripe: `{ anyOf: [{ $ref }], nullable: true }`): add
+    // null as one more alternative. Nullable $refs are handled above.
+    if (Array.isArray(out.anyOf)) {
+      if (!out.anyOf.some((x: any) => x?.type === 'null')) out.anyOf = [...out.anyOf, { type: 'null' }];
+    } else if (out.type === undefined && (out.oneOf || out.allOf)) {
+      const { oneOf, allOf, ...rest } = out;
+      return { anyOf: [{ ...(oneOf ? { oneOf } : {}), ...(allOf ? { allOf } : {}) }, { type: 'null' }], ...rest };
+    }
   }
 
   return out;
