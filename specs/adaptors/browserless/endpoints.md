@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index browserless` — do not edit by hand -->
 
-base: https://production-sfo.browserless.io, https://production-lon.browserless.io, https://production-ams.browserless.io | auth: apiKey (query token) | 110 operations in 18 resources
+base: https://production-sfo.browserless.io, https://production-lon.browserless.io, https://production-ams.browserless.io | auth: apiKey (query token) | 114 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -28,11 +28,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /browser/*/live — browser-live-post-2: /browser/*/live
 
 ## Browser REST APIs
+- POST /batch-render — batch-render-post-2: /batch-render
+- GET /batch-render/* — batch-render-get-1: /batch-render/*
+- DELETE /batch-render/* — /batch-render/*
 - POST /batch-scrape — batch-scrape-post-2: /batch-scrape
 - GET /batch-scrape/* — batch-scrape-get-1: /batch-scrape/*
 - DELETE /batch-scrape/* — /batch-scrape/*
 - GET /scrapers — /scrapers
 - POST /scrapers/*/* — scrapers-post-1: /scrapers/*/*
+- POST /stealth/export — /stealth/export
 
 ## CDP & DevTools Connections
 - GET /chromium/cli — /chromium/cli

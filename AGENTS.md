@@ -191,8 +191,11 @@ conformer-matched operation to its group. The storybook shows all three.
    - msupply (`manual`): the hash depends on the introspection query, so
      POST graphql-js `getIntrospectionQuery()` and compare types, fields,
      arguments and descriptions with the committed `upstream.json`.
-   - dhis2 (`unreachable`): the play instance redirects the spec URL to its
-     login page; divoc's Wayback snapshot and memento's Apiary blueprint
+   - dhis2 (`unreachable`): the play instance serves the spec only to a
+     logged-in client. Its public `/api/loginConfig` carries the demo login in
+     `applicationNotification`; fetch the spec with that as Basic auth (GETs
+     only), compare the sha256, and re-capture with `convert --from=<file>` so
+     no credential reaches `specUrl`. divoc's Wayback snapshot and memento's Apiary blueprint
      answer 403 from this environment.
    Docs-only specs have no hash to compare, so an unchanged endpoint list is
    not an unchanged API: compare the pages' field tables too (Flutterwave
