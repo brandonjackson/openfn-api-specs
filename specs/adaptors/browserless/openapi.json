@@ -4344,7 +4344,7 @@
             "name": "emulationOs",
             "schema": {
               "$ref": "#/components/schemas/Platform",
-              "description": "OS to emulate: `windows`/`macos`/`linux`/`android`/`ios`. Omitted → native Linux\nwith no device profile, except that a page showing an Akamai challenge may be\nreopened once as Windows; an explicit `linux` stays Linux and gets a profile."
+              "description": "OS to emulate: `windows`/`macos`/`linux`/`android`/`ios`. Omitted → native Linux\nwith no device profile, except that a page showing an Akamai or DataDome\nchallenge may be reopened once as Windows; an explicit `linux` stays Linux and\ngets a profile."
             }
           },
           {
@@ -5424,6 +5424,16 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/UnresponsiveEngine"
+                      }
+                    },
+                    "fallbackSources": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "news",
+                          "web"
+                        ],
+                        "type": "string"
                       }
                     }
                   },
@@ -25063,6 +25073,622 @@
         ]
       }
     },
+    "/batch-render": {
+      "post": {
+        "description": "Start a background batch of screenshots, PDFs, and HTML renders.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allowedDomains",
+            "schema": {
+              "description": "Optional per-connection narrowing of the integration's allowed-domain list.\nExtracted from the JSON `allowedDomains` query parameter. Can only narrow the\nintegration's domains, never widen them.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "credentials",
+            "schema": {
+              "$ref": "#/components/schemas/StringRecord",
+              "description": "Optional alias → `op://…` reference map for the integration above. Extracted\nfrom the JSON `credentials` query parameter. References are not secret;\nresolved values are never stored here. Optional — a connection can also pass\nraw `op://…` references straight to Browserless.loadSecret."
+            }
+          },
+          {
+            "in": "query",
+            "name": "externalProxyServer",
+            "schema": {
+              "description": "External proxy server URL for user-provided proxies.\nFormat: http(s)://[username:password@]host:port\nWhen set, routes requests through this proxy instead of built-in residential proxies.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "integrationId",
+            "schema": {
+              "description": "Optional 1Password integration id (op_int_…) or label for credential filling on a non-persistent\nconnection. Extracted from the `integrationId` query parameter; the persistent\nsession path carries the same data on session metadata instead.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxy",
+            "schema": {
+              "$ref": "#/components/schemas/ProxyType",
+              "description": "The type of proxy to use: 'residential' or 'datacenter'."
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCity",
+            "schema": {
+              "description": "The city to use for the proxy.\n\nAvailable cities: https://production-sfo.browserless.io/proxy/cities?token=YOUR_TOKEN\nDocumentation: https://docs.browserless.io/baas/features/proxies#built-in-residential-proxy",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCountry",
+            "schema": {
+              "description": "A two-letter country code for the proxy configuration.\n\nSupported codes: US, GB, FR, DE, etc.\nFull list: https://docs.browserless.io/bql-schema/types/enums/country-type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyLocaleMatch",
+            "schema": {
+              "description": "Sets the browser's language to match the proxy's geographic location, so\nwebsites render content, currency, and formatting in the local language.\nOn by default when proxyCountry is set; otherwise off (English, en-US).\nPass false to keep English with a proxyCountry.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyPreset",
+            "schema": {
+              "description": "A preset code for website-specific proxy routing.\nMaps to specific proxy vendors internally for optimal access to certain websites.\nOnly applies to the residential network; the datacenter pool ignores it.\nFormat: \"px_<identifier>\" (e.g., \"px_gov01\", \"px_amazon01\")",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyState",
+            "schema": {
+              "description": "The state or province to use for the proxy, whitespace must be replaced with underscores",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxySticky",
+            "schema": {
+              "description": "Whether or not to use the same IP for all requests. Off by default.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RenderBatchItem"
+                    }
+                  },
+                  "timeout": {
+                    "type": "number"
+                  },
+                  "proxy": {
+                    "enum": [
+                      "datacenter",
+                      "residential"
+                    ],
+                    "type": "string"
+                  },
+                  "blockAds": {
+                    "type": "boolean"
+                  },
+                  "webhook": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "events": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "completed",
+                            "failed",
+                            "page"
+                          ],
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "url"
+                    ]
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "success",
+                    "url"
+                  ],
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/batch-render",
+        "tags": [
+          "Browser REST APIs"
+        ],
+        "operationId": "batch-render-post-2"
+      }
+    },
+    "/batch-render/*": {
+      "delete": {
+        "description": "Cancel a render batch. Completed assets remain available.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {}
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "cancelled"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "status"
+                  ],
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/batch-render/*",
+        "tags": [
+          "Browser REST APIs"
+        ]
+      },
+      "get": {
+        "description": "Get render batch progress and signed asset URLs in request order.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allowedDomains",
+            "schema": {
+              "description": "Optional per-connection narrowing of the integration's allowed-domain list.\nExtracted from the JSON `allowedDomains` query parameter. Can only narrow the\nintegration's domains, never widen them.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "credentials",
+            "schema": {
+              "$ref": "#/components/schemas/StringRecord",
+              "description": "Optional alias → `op://…` reference map for the integration above. Extracted\nfrom the JSON `credentials` query parameter. References are not secret;\nresolved values are never stored here. Optional — a connection can also pass\nraw `op://…` references straight to Browserless.loadSecret."
+            }
+          },
+          {
+            "in": "query",
+            "name": "externalProxyServer",
+            "schema": {
+              "description": "External proxy server URL for user-provided proxies.\nFormat: http(s)://[username:password@]host:port\nWhen set, routes requests through this proxy instead of built-in residential proxies.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "integrationId",
+            "schema": {
+              "description": "Optional 1Password integration id (op_int_…) or label for credential filling on a non-persistent\nconnection. Extracted from the `integrationId` query parameter; the persistent\nsession path carries the same data on session metadata instead.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxy",
+            "schema": {
+              "$ref": "#/components/schemas/ProxyType",
+              "description": "The type of proxy to use: 'residential' or 'datacenter'."
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCity",
+            "schema": {
+              "description": "The city to use for the proxy.\n\nAvailable cities: https://production-sfo.browserless.io/proxy/cities?token=YOUR_TOKEN\nDocumentation: https://docs.browserless.io/baas/features/proxies#built-in-residential-proxy",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCountry",
+            "schema": {
+              "description": "A two-letter country code for the proxy configuration.\n\nSupported codes: US, GB, FR, DE, etc.\nFull list: https://docs.browserless.io/bql-schema/types/enums/country-type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyLocaleMatch",
+            "schema": {
+              "description": "Sets the browser's language to match the proxy's geographic location, so\nwebsites render content, currency, and formatting in the local language.\nOn by default when proxyCountry is set; otherwise off (English, en-US).\nPass false to keep English with a proxyCountry.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyPreset",
+            "schema": {
+              "description": "A preset code for website-specific proxy routing.\nMaps to specific proxy vendors internally for optimal access to certain websites.\nOnly applies to the residential network; the datacenter pool ignores it.\nFormat: \"px_<identifier>\" (e.g., \"px_gov01\", \"px_amazon01\")",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyState",
+            "schema": {
+              "description": "The state or province to use for the proxy, whitespace must be replaced with underscores",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxySticky",
+            "schema": {
+              "description": "Whether or not to use the same IP for all requests. Off by default.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {}
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/CrawlStatus"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "completed": {
+                      "type": "number"
+                    },
+                    "failed": {
+                      "type": "number"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "content",
+                              "pdf",
+                              "screenshot"
+                            ],
+                            "type": "string"
+                          },
+                          "status": {
+                            "$ref": "#/components/schemas/PageStatus"
+                          },
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "contentUrl": {
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "type": "object",
+                            "properties": {
+                              "sourceURL": {
+                                "type": "string"
+                              },
+                              "statusCode": {
+                                "type": "number"
+                              },
+                              "renderedAt": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false,
+                            "required": [
+                              "error",
+                              "renderedAt",
+                              "sourceURL",
+                              "statusCode"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "contentType",
+                          "contentUrl",
+                          "index",
+                          "metadata",
+                          "status",
+                          "type"
+                        ]
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "completed",
+                    "data",
+                    "expiresAt",
+                    "failed",
+                    "status",
+                    "total"
+                  ],
+                  "definitions": {
+                    "CrawlStatus": {
+                      "enum": [
+                        "cancelled",
+                        "completed",
+                        "failed",
+                        "in-progress"
+                      ],
+                      "type": "string"
+                    },
+                    "PageStatus": {
+                      "enum": [
+                        "cancelled",
+                        "completed",
+                        "failed",
+                        "in-progress",
+                        "queued"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/batch-render/*",
+        "tags": [
+          "Browser REST APIs"
+        ],
+        "operationId": "batch-render-get-1"
+      }
+    },
     "/batch-scrape": {
       "post": {
         "description": "Start an async job over a list of URLs; poll GET /batch-scrape/{id}; optional webhooks.",
@@ -28623,6 +29249,7 @@
                         "/export",
                         "/chromium/export",
                         "/chrome/export",
+                        "/stealth/export",
                         "/content",
                         "/chromium/content",
                         "/chrome/content",
@@ -33393,6 +34020,365 @@
         ],
         "operationId": "stealth-bql-connect"
       }
+    },
+    "/stealth/export": {
+      "post": {
+        "description": "Exports a webpage through the stealth browser, clearing any anti-bot challenge first.\nReturns 503 when a challenge is not cleared (or the page as it is with bestAttempt),\nand 400 when the challenge can only be solved through a proxy.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "allowedDomains",
+            "schema": {
+              "description": "Optional per-connection narrowing of the integration's allowed-domain list.\nExtracted from the JSON `allowedDomains` query parameter. Can only narrow the\nintegration's domains, never widen them.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "blockAds",
+            "schema": {
+              "description": "Whether or not to load ad-blocking extensions for the session.\nThis currently uses uBlock-Lite and may cause certain sites\nto not load properly.",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "blockAdsInclude",
+            "schema": {
+              "description": "Ruleset IDs to load when `blockAds` is enabled, as CSV or JSON-array text.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caCertificates",
+            "schema": {
+              "description": "Comma-separated names or IDs of uploaded CA certificates for this session to trust, from POST /certificates.\nCertificate validation stays on. Requires an external proxy. Browserless cloud only.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credentials",
+            "schema": {
+              "$ref": "#/components/schemas/StringRecord",
+              "description": "Optional alias → `op://…` reference map for the integration above. Extracted\nfrom the JSON `credentials` query parameter. References are not secret;\nresolved values are never stored here. Optional — a connection can also pass\nraw `op://…` references straight to Browserless.loadSecret."
+            }
+          },
+          {
+            "in": "query",
+            "name": "externalProxyServer",
+            "schema": {
+              "description": "External proxy server URL for user-provided proxies.\nFormat: http(s)://[username:password@]host:port\nWhen set, routes requests through this proxy instead of built-in residential proxies.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "integrationId",
+            "schema": {
+              "description": "Optional 1Password integration id (op_int_…) or label for credential filling on a non-persistent\nconnection. Extracted from the `integrationId` query parameter; the persistent\nsession path carries the same data on session metadata instead.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "launch",
+            "schema": {
+              "description": "Launch options for the browser, either as a JSON object or a JSON string.\nIncludes options like `headless`, `args`, `defaultViewport`, etc.",
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CDPLaunchOptions"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "description": "Name of an authenticated profile to hydrate into the browser at launch.\nThe profile's cookies, localStorage and IndexedDB are injected via CDP\nbefore your code runs. No-op in builds without a profile subsystem.",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxy",
+            "schema": {
+              "$ref": "#/components/schemas/ProxyType",
+              "description": "The type of proxy to use: 'residential' or 'datacenter'."
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCity",
+            "schema": {
+              "description": "The city to use for the proxy.\n\nAvailable cities: https://production-sfo.browserless.io/proxy/cities?token=YOUR_TOKEN\nDocumentation: https://docs.browserless.io/baas/features/proxies#built-in-residential-proxy",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyCountry",
+            "schema": {
+              "description": "A two-letter country code for the proxy configuration.\n\nSupported codes: US, GB, FR, DE, etc.\nFull list: https://docs.browserless.io/bql-schema/types/enums/country-type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyLocaleMatch",
+            "schema": {
+              "description": "Sets the browser's language to match the proxy's geographic location, so\nwebsites render content, currency, and formatting in the local language.\nOn by default when proxyCountry is set; otherwise off (English, en-US).\nPass false to keep English with a proxyCountry.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyPreset",
+            "schema": {
+              "description": "A preset code for website-specific proxy routing.\nMaps to specific proxy vendors internally for optimal access to certain websites.\nOnly applies to the residential network; the datacenter pool ignores it.\nFormat: \"px_<identifier>\" (e.g., \"px_gov01\", \"px_amazon01\")",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxyState",
+            "schema": {
+              "description": "The state or province to use for the proxy, whitespace must be replaced with underscores",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proxySticky",
+            "schema": {
+              "description": "Whether or not to use the same IP for all requests. Off by default.",
+              "enum": [
+                "0",
+                "1",
+                "false",
+                "true"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeout",
+            "schema": {
+              "description": "Override the system-level timeout for this request.\nAccepts a value in milliseconds.",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "description": "The authorization token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "trackingId",
+            "schema": {
+              "description": "Custom session identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verifyUpstreamCertificate",
+            "schema": {
+              "description": "Verify HTTPS external proxy certificates. False by default; does not affect page TLS.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "bestAttempt": {
+                    "description": "When bestAttempt is set to true, browserless will attempt to proceed\nwhen \"awaited\" events fail or timeout. This includes things like\ngoto, waitForSelector, and more.",
+                    "type": "boolean"
+                  },
+                  "url": {
+                    "description": "The URL of the site you want to archive.",
+                    "type": "string"
+                  },
+                  "gotoOptions": {
+                    "$ref": "#/components/schemas/GoToOptions",
+                    "description": "An optional goto parameter object for considering when the page is done loading."
+                  },
+                  "waitForEvent": {
+                    "description": "Options for waiting for a specific event to be fired on the page.",
+                    "type": "object",
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      },
+                      "timeout": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "event"
+                    ]
+                  },
+                  "waitForFunction": {
+                    "description": "Options for waiting for a JavaScript function to execute.",
+                    "type": "object",
+                    "properties": {
+                      "fn": {
+                        "description": "The function, or statement, to be evaluated in browser context",
+                        "type": "string"
+                      },
+                      "polling": {
+                        "description": "An interval at which the pageFunction is executed, defaults to raf.\nIf polling is a number, then it is treated as an interval in milliseconds\nat which the function would be executed. If polling is a string,\nthen it can be one of the following values: \"raf\" or \"mutation\"",
+                        "type": [
+                          "string",
+                          "number"
+                        ]
+                      },
+                      "timeout": {
+                        "description": "Maximum time to wait for in milliseconds. Defaults to 30000 (30 seconds).\nPass 0 to disable timeout.",
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "fn"
+                    ]
+                  },
+                  "waitForSelector": {
+                    "description": "Options for waiting for a specific CSS selector to appear on the page.",
+                    "type": "object",
+                    "properties": {
+                      "hidden": {
+                        "type": "boolean"
+                      },
+                      "selector": {
+                        "type": "string"
+                      },
+                      "timeout": {
+                        "type": "number"
+                      },
+                      "visible": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "selector"
+                    ]
+                  },
+                  "waitForTimeout": {
+                    "description": "The amount of time in milliseconds to wait before proceeding.",
+                    "type": "number"
+                  },
+                  "headers": {
+                    "description": "An object containing additional HTTP headers to send with every request.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "includeResources": {
+                    "description": "Whether to include all linked resources (images, CSS, JS) in a zip file.\nWhen true, the response will be a zip file containing the HTML and all resources.\nWhen false or not provided, the response will be the raw content (default behavior).",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "html": {
+                      "description": "The HTML content of the page.",
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "html"
+                  ],
+                  "$schema": "http://json-schema.org/draft-07/schema#"
+                }
+              }
+            }
+          },
+          "400": {
+            "code": 400,
+            "description": "The request contains errors or didn't properly encode content.",
+            "message": "HTTP/1.1 400 Bad Request"
+          },
+          "401": {
+            "code": 401,
+            "description": "The request is missing, or contains bad, authorization credentials.",
+            "message": "HTTP/1.1 401 Unauthorized"
+          },
+          "403": {
+            "code": 403,
+            "description": "The request targets a destination that is not allowed.",
+            "message": "HTTP/1.1 403 Forbidden"
+          },
+          "404": {
+            "code": 404,
+            "description": "Resource couldn't be found.",
+            "message": "HTTP/1.1 404 Not Found"
+          },
+          "408": {
+            "code": 408,
+            "description": "The request took has taken too long to process.",
+            "message": "HTTP/1.1 408 Request Timeout"
+          },
+          "429": {
+            "code": 429,
+            "description": "Too many requests are currently being processed.",
+            "message": "HTTP/1.1 429 Too Many Requests"
+          },
+          "500": {
+            "code": 500,
+            "description": "An internal error occurred when handling the request.",
+            "message": "HTTP/1.1 500 Internal Server Error"
+          },
+          "503": {
+            "code": 503,
+            "description": "Service is unavailable.",
+            "message": "HTTP/1.1 503 Service Unavailable"
+          }
+        },
+        "summary": "/stealth/export",
+        "tags": [
+          "Browser REST APIs"
+        ]
+      }
     }
   },
   "servers": [
@@ -34395,6 +35381,948 @@
         ],
         "type": "string"
       },
+      "PageStatus": {
+        "enum": [
+          "cancelled",
+          "completed",
+          "failed",
+          "in-progress",
+          "queued"
+        ],
+        "type": "string"
+      },
+      "RenderBatchItem": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BatchRenderScreenshotItem"
+          },
+          {
+            "$ref": "#/components/schemas/BatchRenderPdfItem"
+          },
+          {
+            "$ref": "#/components/schemas/BatchRenderContentItem"
+          }
+        ]
+      },
+      "BatchRenderScreenshotItem": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "blockConsentModals": {
+            "description": "Whether to automatically block cookie consent modals and popups.",
+            "type": "boolean"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ScreenshotOptions",
+            "description": "Screenshot options based on Puppeteer's ScreenshotOptions interface.\nIncludes properties like `type`, `quality`, `fullPage`, `clip`, etc."
+          },
+          "addScriptTag": {
+            "description": "An array of script tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestScriptTagOptions"
+            }
+          },
+          "addStyleTag": {
+            "description": "An array of style tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestStyleTagOptions"
+            }
+          },
+          "authenticate": {
+            "$ref": "#/components/schemas/Credentials",
+            "description": "Credentials for HTTP authentication. Contains `username` and `password` properties."
+          },
+          "bestAttempt": {
+            "description": "When bestAttempt is set to true, browserless will attempt to proceed\nwhen \"awaited\" events fail or timeout. This includes things like\ngoto, waitForSelector, and more.",
+            "type": "boolean"
+          },
+          "cookies": {
+            "description": "An array of cookies to set on the page before navigation.\nEach cookie object should contain at least `name` and `value` properties.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookieParam"
+            }
+          },
+          "emulateMediaType": {
+            "description": "Changes the CSS media type of the page. Accepts values like \"screen\" or \"print\".",
+            "type": "string"
+          },
+          "gotoOptions": {
+            "$ref": "#/components/schemas/GoToOptions",
+            "description": "Options to configure the page navigation, such as `timeout` and `waitUntil`."
+          },
+          "html": {
+            "description": "HTML content to set as the page content instead of navigating to a URL.",
+            "type": "string"
+          },
+          "rejectRequestPattern": {
+            "description": "An array of patterns to match against request URLs for automatic rejection.\nRequests matching these patterns will be aborted.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectResourceTypes": {
+            "description": "An array of resource types to reject during page load.\nCommon types include \"image\", \"stylesheet\", \"font\", \"script\", etc.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "cspviolationreport",
+                "document",
+                "emailverification",
+                "eventsource",
+                "fedcm",
+                "fetch",
+                "font",
+                "image",
+                "manifest",
+                "media",
+                "other",
+                "ping",
+                "prefetch",
+                "preflight",
+                "script",
+                "signedexchange",
+                "stylesheet",
+                "texttrack",
+                "websocket",
+                "xhr"
+              ],
+              "type": "string"
+            }
+          },
+          "requestInterceptors": {
+            "description": "An array of request interceptors that can modify or mock network requests.\nEach interceptor has a `pattern` to match URLs and a `response` to return.",
+            "type": "array",
+            "items": {
+              "description": "A URL pattern and the response to use for matching requests.",
+              "type": "object",
+              "properties": {
+                "pattern": {
+                  "description": "A regex of up to 200 characters matched against the request URL.",
+                  "type": "string"
+                },
+                "response": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "headers": {
+                      "description": "Optional response headers. Either a\n{@link https://developer.mozilla.org/en-US/docs/Web/API/Headers Headers}\ninstance or a plain record.\n\nThe record values will be converted to string following:\nArrays' values will be mapped to String\n(Used when you need multiple headers with the same name).\nNon-arrays will be converted to String.",
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Headers"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AnyRecord"
+                        }
+                      ]
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "description": "A string representation of the body to return. Can be a base64-encoded\nstring but please omit any leading content-type data (eg \"data:image/png;base64,\").",
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pattern",
+                "response"
+              ]
+            }
+          },
+          "setExtraHTTPHeaders": {
+            "description": "An object containing additional HTTP headers to send with every request.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "setJavaScriptEnabled": {
+            "description": "Whether or not to allow JavaScript to run on the page.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The URL to navigate to before performing actions.",
+            "type": "string"
+          },
+          "userAgent": {
+            "description": "The user agent string to use for the page.",
+            "type": "object",
+            "properties": {
+              "userAgent": {
+                "type": "string"
+              },
+              "userAgentMetadata": {
+                "$ref": "#/components/schemas/Protocol.Emulation.UserAgentMetadata"
+              },
+              "platform": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "viewport": {
+            "$ref": "#/components/schemas/Viewport",
+            "description": "The viewport dimensions and settings for the page.\nIncludes properties like `width`, `height`, `deviceScaleFactor`, etc."
+          },
+          "waitForEvent": {
+            "description": "Options for waiting for a specific event to be fired on the page.",
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          },
+          "waitForFunction": {
+            "description": "Options for waiting for a JavaScript function to execute.",
+            "type": "object",
+            "properties": {
+              "fn": {
+                "description": "The function, or statement, to be evaluated in browser context",
+                "type": "string"
+              },
+              "polling": {
+                "description": "An interval at which the pageFunction is executed, defaults to raf.\nIf polling is a number, then it is treated as an interval in milliseconds\nat which the function would be executed. If polling is a string,\nthen it can be one of the following values: \"raf\" or \"mutation\"",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "timeout": {
+                "description": "Maximum time to wait for in milliseconds. Defaults to 30000 (30 seconds).\nPass 0 to disable timeout.",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "fn"
+            ]
+          },
+          "waitForSelector": {
+            "description": "Options for waiting for a specific CSS selector to appear on the page.",
+            "type": "object",
+            "properties": {
+              "hidden": {
+                "type": "boolean"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "selector"
+            ]
+          },
+          "waitForTimeout": {
+            "description": "The amount of time in milliseconds to wait before proceeding.",
+            "type": "number"
+          },
+          "scrollPage": {
+            "description": "Whether to scroll through the entire page before capturing content.\nUseful for triggering lazy-loaded content.",
+            "type": "boolean"
+          },
+          "selector": {
+            "description": "A CSS selector to target a specific element instead of the full page.",
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "const": "screenshot"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ImageFormat": {
+        "enum": [
+          "jpeg",
+          "png",
+          "webp"
+        ],
+        "type": "string"
+      },
+      "RestScriptTagOptions": {
+        "additionalProperties": true,
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "RestStyleTagOptions": {
+        "additionalProperties": true,
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "CookieSameSite_2": {
+        "description": "Represents the cookie's 'SameSite' status:\nhttps://tools.ietf.org/html/draft-west-first-party-cookies",
+        "enum": [
+          "Default",
+          "Lax",
+          "None",
+          "Strict"
+        ],
+        "type": "string"
+      },
+      "CookiePriority": {
+        "description": "Represents the cookie's 'Priority' status:\nhttps://tools.ietf.org/html/draft-west-cookie-priority-00",
+        "enum": [
+          "High",
+          "Low",
+          "Medium"
+        ],
+        "type": "string"
+      },
+      "CookieSourceScheme": {
+        "description": "Represents the source scheme of the origin that originally set the cookie. A value of\n\"Unset\" allows protocol clients to emulate legacy cookie scope for the scheme.\nThis is a temporary ability and it will be removed in the future.",
+        "enum": [
+          "NonSecure",
+          "Secure",
+          "Unset"
+        ],
+        "type": "string"
+      },
+      "BatchRenderPdfItem": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "blockConsentModals": {
+            "description": "Whether to automatically block cookie consent modals and popups.",
+            "type": "boolean"
+          },
+          "options": {
+            "description": "PDF generation options based on Puppeteer's PDFOptions interface.\nIncludes properties like `format`, `margin`, `printBackground`, `landscape`, etc.",
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "scale": {
+                "description": "Scales the rendering of the web page. Amount must be between `0.1` and `2`.",
+                "type": "number"
+              },
+              "displayHeaderFooter": {
+                "description": "Whether to show the header and footer.",
+                "type": "boolean"
+              },
+              "headerTemplate": {
+                "description": "HTML template for the print header. Should be valid HTML with the following\nclasses used to inject values into them:\n\n- `date` formatted print date\n\n- `title` document title\n\n- `url` document location\n\n- `pageNumber` current page number\n\n- `totalPages` total pages in the document",
+                "type": "string"
+              },
+              "footerTemplate": {
+                "description": "HTML template for the print footer. Has the same constraints and support\nfor special classes as {@link PDFOptions.headerTemplate}.",
+                "type": "string"
+              },
+              "printBackground": {
+                "description": "Set to `true` to print background graphics.",
+                "type": "boolean"
+              },
+              "landscape": {
+                "description": "Whether to print in landscape orientation.",
+                "type": "boolean"
+              },
+              "pageRanges": {
+                "description": "Paper ranges to print, e.g. `1-5, 8, 11-13`.",
+                "type": "string"
+              },
+              "format": {
+                "$ref": "#/components/schemas/PaperFormat"
+              },
+              "width": {
+                "description": "Sets the width of paper. You can pass in a number or a string with a unit.",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "height": {
+                "description": "Sets the height of paper. You can pass in a number or a string with a unit.",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "preferCSSPageSize": {
+                "description": "Give any CSS `@page` size declared in the page priority over what is\ndeclared in the `width` or `height` or `format` option.",
+                "type": "boolean"
+              },
+              "margin": {
+                "$ref": "#/components/schemas/PDFMargin",
+                "description": "Set the PDF margins."
+              },
+              "path": {
+                "description": "The path to save the file to.",
+                "type": "string"
+              },
+              "omitBackground": {
+                "description": "Hides default white background and allows generating pdfs with transparency.",
+                "type": "boolean"
+              },
+              "tagged": {
+                "description": "Generate tagged (accessible) PDF.",
+                "type": "boolean"
+              },
+              "outline": {
+                "description": "Generate document outline.",
+                "type": "boolean"
+              },
+              "timeout": {
+                "description": "Timeout in milliseconds. Pass `0` to disable timeout.\n\nThe default value can be changed by using {@link Page.setDefaultTimeout}",
+                "type": "number"
+              },
+              "waitForFonts": {
+                "description": "If true, waits for `document.fonts.ready` to resolve. This might require\nactivating the page using {@link Page.bringToFront} if the page is in the\nbackground.",
+                "type": "boolean"
+              },
+              "fullPage": {
+                "type": "boolean"
+              }
+            }
+          },
+          "addScriptTag": {
+            "description": "An array of script tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestScriptTagOptions"
+            }
+          },
+          "addStyleTag": {
+            "description": "An array of style tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestStyleTagOptions"
+            }
+          },
+          "authenticate": {
+            "$ref": "#/components/schemas/Credentials",
+            "description": "Credentials for HTTP authentication. Contains `username` and `password` properties."
+          },
+          "bestAttempt": {
+            "description": "When bestAttempt is set to true, browserless will attempt to proceed\nwhen \"awaited\" events fail or timeout. This includes things like\ngoto, waitForSelector, and more.",
+            "type": "boolean"
+          },
+          "cookies": {
+            "description": "An array of cookies to set on the page before navigation.\nEach cookie object should contain at least `name` and `value` properties.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookieParam"
+            }
+          },
+          "emulateMediaType": {
+            "description": "Changes the CSS media type of the page. Accepts values like \"screen\" or \"print\".",
+            "type": "string"
+          },
+          "gotoOptions": {
+            "$ref": "#/components/schemas/GoToOptions",
+            "description": "Options to configure the page navigation, such as `timeout` and `waitUntil`."
+          },
+          "html": {
+            "description": "HTML content to set as the page content instead of navigating to a URL.",
+            "type": "string"
+          },
+          "rejectRequestPattern": {
+            "description": "An array of patterns to match against request URLs for automatic rejection.\nRequests matching these patterns will be aborted.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectResourceTypes": {
+            "description": "An array of resource types to reject during page load.\nCommon types include \"image\", \"stylesheet\", \"font\", \"script\", etc.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "cspviolationreport",
+                "document",
+                "emailverification",
+                "eventsource",
+                "fedcm",
+                "fetch",
+                "font",
+                "image",
+                "manifest",
+                "media",
+                "other",
+                "ping",
+                "prefetch",
+                "preflight",
+                "script",
+                "signedexchange",
+                "stylesheet",
+                "texttrack",
+                "websocket",
+                "xhr"
+              ],
+              "type": "string"
+            }
+          },
+          "requestInterceptors": {
+            "description": "An array of request interceptors that can modify or mock network requests.\nEach interceptor has a `pattern` to match URLs and a `response` to return.",
+            "type": "array",
+            "items": {
+              "description": "A URL pattern and the response to use for matching requests.",
+              "type": "object",
+              "properties": {
+                "pattern": {
+                  "description": "A regex of up to 200 characters matched against the request URL.",
+                  "type": "string"
+                },
+                "response": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "headers": {
+                      "description": "Optional response headers. Either a\n{@link https://developer.mozilla.org/en-US/docs/Web/API/Headers Headers}\ninstance or a plain record.\n\nThe record values will be converted to string following:\nArrays' values will be mapped to String\n(Used when you need multiple headers with the same name).\nNon-arrays will be converted to String.",
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Headers"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AnyRecord"
+                        }
+                      ]
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "description": "A string representation of the body to return. Can be a base64-encoded\nstring but please omit any leading content-type data (eg \"data:image/png;base64,\").",
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pattern",
+                "response"
+              ]
+            }
+          },
+          "setExtraHTTPHeaders": {
+            "description": "An object containing additional HTTP headers to send with every request.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "setJavaScriptEnabled": {
+            "description": "Whether or not to allow JavaScript to run on the page.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The URL to navigate to before performing actions.",
+            "type": "string"
+          },
+          "userAgent": {
+            "description": "The user agent string to use for the page.",
+            "type": "object",
+            "properties": {
+              "userAgent": {
+                "type": "string"
+              },
+              "userAgentMetadata": {
+                "$ref": "#/components/schemas/Protocol.Emulation.UserAgentMetadata"
+              },
+              "platform": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "viewport": {
+            "$ref": "#/components/schemas/Viewport",
+            "description": "The viewport dimensions and settings for the page.\nIncludes properties like `width`, `height`, `deviceScaleFactor`, etc."
+          },
+          "waitForEvent": {
+            "description": "Options for waiting for a specific event to be fired on the page.",
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          },
+          "waitForFunction": {
+            "description": "Options for waiting for a JavaScript function to execute.",
+            "type": "object",
+            "properties": {
+              "fn": {
+                "description": "The function, or statement, to be evaluated in browser context",
+                "type": "string"
+              },
+              "polling": {
+                "description": "An interval at which the pageFunction is executed, defaults to raf.\nIf polling is a number, then it is treated as an interval in milliseconds\nat which the function would be executed. If polling is a string,\nthen it can be one of the following values: \"raf\" or \"mutation\"",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "timeout": {
+                "description": "Maximum time to wait for in milliseconds. Defaults to 30000 (30 seconds).\nPass 0 to disable timeout.",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "fn"
+            ]
+          },
+          "waitForSelector": {
+            "description": "Options for waiting for a specific CSS selector to appear on the page.",
+            "type": "object",
+            "properties": {
+              "hidden": {
+                "type": "boolean"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "selector"
+            ]
+          },
+          "waitForTimeout": {
+            "description": "The amount of time in milliseconds to wait before proceeding.",
+            "type": "number"
+          },
+          "type": {
+            "type": "string",
+            "const": "pdf"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PaperFormat": {
+        "description": "All the valid paper format types when printing a PDF.",
+        "enum": [
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "LEDGER",
+          "LEGAL",
+          "LETTER",
+          "Ledger",
+          "Legal",
+          "Letter",
+          "TABLOID",
+          "Tabloid",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "ledger",
+          "legal",
+          "letter",
+          "tabloid"
+        ],
+        "type": "string"
+      },
+      "BatchRenderContentItem": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "addScriptTag": {
+            "description": "An array of script tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestScriptTagOptions"
+            }
+          },
+          "addStyleTag": {
+            "description": "An array of style tags to add to the page before performing actions.\nEach object can contain either a `url` or a `content` property. `path` is rejected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestStyleTagOptions"
+            }
+          },
+          "authenticate": {
+            "$ref": "#/components/schemas/Credentials",
+            "description": "Credentials for HTTP authentication. Contains `username` and `password` properties."
+          },
+          "bestAttempt": {
+            "description": "When bestAttempt is set to true, browserless will attempt to proceed\nwhen \"awaited\" events fail or timeout. This includes things like\ngoto, waitForSelector, and more.",
+            "type": "boolean"
+          },
+          "cookies": {
+            "description": "An array of cookies to set on the page before navigation.\nEach cookie object should contain at least `name` and `value` properties.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookieParam"
+            }
+          },
+          "emulateMediaType": {
+            "description": "Changes the CSS media type of the page. Accepts values like \"screen\" or \"print\".",
+            "type": "string"
+          },
+          "gotoOptions": {
+            "$ref": "#/components/schemas/GoToOptions",
+            "description": "Options to configure the page navigation, such as `timeout` and `waitUntil`."
+          },
+          "html": {
+            "description": "HTML content to set as the page content instead of navigating to a URL.",
+            "type": "string"
+          },
+          "rejectRequestPattern": {
+            "description": "An array of patterns to match against request URLs for automatic rejection.\nRequests matching these patterns will be aborted.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejectResourceTypes": {
+            "description": "An array of resource types to reject during page load.\nCommon types include \"image\", \"stylesheet\", \"font\", \"script\", etc.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "cspviolationreport",
+                "document",
+                "emailverification",
+                "eventsource",
+                "fedcm",
+                "fetch",
+                "font",
+                "image",
+                "manifest",
+                "media",
+                "other",
+                "ping",
+                "prefetch",
+                "preflight",
+                "script",
+                "signedexchange",
+                "stylesheet",
+                "texttrack",
+                "websocket",
+                "xhr"
+              ],
+              "type": "string"
+            }
+          },
+          "requestInterceptors": {
+            "description": "An array of request interceptors that can modify or mock network requests.\nEach interceptor has a `pattern` to match URLs and a `response` to return.",
+            "type": "array",
+            "items": {
+              "description": "A URL pattern and the response to use for matching requests.",
+              "type": "object",
+              "properties": {
+                "pattern": {
+                  "description": "A regex of up to 200 characters matched against the request URL.",
+                  "type": "string"
+                },
+                "response": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number"
+                    },
+                    "headers": {
+                      "description": "Optional response headers. Either a\n{@link https://developer.mozilla.org/en-US/docs/Web/API/Headers Headers}\ninstance or a plain record.\n\nThe record values will be converted to string following:\nArrays' values will be mapped to String\n(Used when you need multiple headers with the same name).\nNon-arrays will be converted to String.",
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Headers"
+                        },
+                        {
+                          "$ref": "#/components/schemas/AnyRecord"
+                        }
+                      ]
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "description": "A string representation of the body to return. Can be a base64-encoded\nstring but please omit any leading content-type data (eg \"data:image/png;base64,\").",
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pattern",
+                "response"
+              ]
+            }
+          },
+          "setExtraHTTPHeaders": {
+            "description": "An object containing additional HTTP headers to send with every request.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "setJavaScriptEnabled": {
+            "description": "Whether or not to allow JavaScript to run on the page.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The URL to navigate to before performing actions.",
+            "type": "string"
+          },
+          "userAgent": {
+            "description": "The user agent string to use for the page.",
+            "type": "object",
+            "properties": {
+              "userAgent": {
+                "type": "string"
+              },
+              "userAgentMetadata": {
+                "$ref": "#/components/schemas/Protocol.Emulation.UserAgentMetadata"
+              },
+              "platform": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "viewport": {
+            "$ref": "#/components/schemas/Viewport",
+            "description": "The viewport dimensions and settings for the page.\nIncludes properties like `width`, `height`, `deviceScaleFactor`, etc."
+          },
+          "waitForEvent": {
+            "description": "Options for waiting for a specific event to be fired on the page.",
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "event"
+            ]
+          },
+          "waitForFunction": {
+            "description": "Options for waiting for a JavaScript function to execute.",
+            "type": "object",
+            "properties": {
+              "fn": {
+                "description": "The function, or statement, to be evaluated in browser context",
+                "type": "string"
+              },
+              "polling": {
+                "description": "An interval at which the pageFunction is executed, defaults to raf.\nIf polling is a number, then it is treated as an interval in milliseconds\nat which the function would be executed. If polling is a string,\nthen it can be one of the following values: \"raf\" or \"mutation\"",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "timeout": {
+                "description": "Maximum time to wait for in milliseconds. Defaults to 30000 (30 seconds).\nPass 0 to disable timeout.",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "fn"
+            ]
+          },
+          "waitForSelector": {
+            "description": "Options for waiting for a specific CSS selector to appear on the page.",
+            "type": "object",
+            "properties": {
+              "hidden": {
+                "type": "boolean"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "selector"
+            ]
+          },
+          "waitForTimeout": {
+            "description": "The amount of time in milliseconds to wait before proceeding.",
+            "type": "number"
+          },
+          "type": {
+            "type": "string",
+            "const": "content"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "CrawlStatusPage": {
         "type": "object",
         "properties": {
@@ -34447,16 +36375,6 @@
           "metadata",
           "status"
         ]
-      },
-      "PageStatus": {
-        "enum": [
-          "cancelled",
-          "completed",
-          "failed",
-          "in-progress",
-          "queued"
-        ],
-        "type": "string"
       },
       "CrawlListItem": {
         "type": "object",
@@ -34614,64 +36532,6 @@
           "url"
         ]
       },
-      "RestScriptTagOptions": {
-        "additionalProperties": true,
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          }
-        }
-      },
-      "RestStyleTagOptions": {
-        "additionalProperties": true,
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          }
-        }
-      },
-      "CookieSameSite_2": {
-        "description": "Represents the cookie's 'SameSite' status:\nhttps://tools.ietf.org/html/draft-west-first-party-cookies",
-        "enum": [
-          "Default",
-          "Lax",
-          "None",
-          "Strict"
-        ],
-        "type": "string"
-      },
-      "CookiePriority": {
-        "description": "Represents the cookie's 'Priority' status:\nhttps://tools.ietf.org/html/draft-west-cookie-priority-00",
-        "enum": [
-          "High",
-          "Low",
-          "Medium"
-        ],
-        "type": "string"
-      },
-      "CookieSourceScheme": {
-        "description": "Represents the source scheme of the origin that originally set the cookie. A value of\n\"Unset\" allows protocol clients to emulate legacy cookie scope for the scheme.\nThis is a temporary ability and it will be removed in the future.",
-        "enum": [
-          "NonSecure",
-          "Secure",
-          "Unset"
-        ],
-        "type": "string"
-      },
       "ScrapeGroupResult": {
         "type": "object",
         "properties": {
@@ -34826,46 +36686,6 @@
           "url",
           "value"
         ]
-      },
-      "PaperFormat": {
-        "description": "All the valid paper format types when printing a PDF.",
-        "enum": [
-          "A0",
-          "A1",
-          "A2",
-          "A3",
-          "A4",
-          "A5",
-          "A6",
-          "LEDGER",
-          "LEGAL",
-          "LETTER",
-          "Ledger",
-          "Legal",
-          "Letter",
-          "TABLOID",
-          "Tabloid",
-          "a0",
-          "a1",
-          "a2",
-          "a3",
-          "a4",
-          "a5",
-          "a6",
-          "ledger",
-          "legal",
-          "letter",
-          "tabloid"
-        ],
-        "type": "string"
-      },
-      "ImageFormat": {
-        "enum": [
-          "jpeg",
-          "png",
-          "webp"
-        ],
-        "type": "string"
       },
       "SearchResponseData": {
         "type": "object",
@@ -36010,6 +37830,7 @@
           "/export",
           "/chromium/export",
           "/chrome/export",
+          "/stealth/export",
           "/content",
           "/chromium/content",
           "/chrome/content",

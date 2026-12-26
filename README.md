@@ -130,6 +130,10 @@ c.coverage(); // { hit, missed, unmatched, exchanges } — which spec operations
   exchange carries a `Content-Type`, a media type the spec does not list is a
   `content-type` violation (JSON-family types, wildcards and
   `application/octet-stream`, which documents raw bytes of any type, all match).
+- **Sparse responses**: when a GET sends a field-selection parameter its
+  operation documents (`fields`, `opt_fields`, `$select`, `_elements`), a field
+  it did not ask for is absent by design, so `required` is not enforced on the
+  response. Types, enums and formats still are. `fields=*` is a full read.
 - **Tolerance**: extra fields pass unless the spec forbids them
   (`strictAdditional: true` flips that), unknown vendor `format`s pass,
   `ignoreFormats` silences a known one, `checkRequests: false` skips request

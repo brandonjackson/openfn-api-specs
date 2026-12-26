@@ -247,6 +247,39 @@ test('nullable on an enum that does not list null (Stripe, Twilio) admits null a
   assert.equal(check('never').length, 1);
 });
 
+test('a response to a documented field selection may omit required fields, but not mistype them', () => {
+  const Thing = {
+    type: 'object',
+    required: ['id', 'kind'],
+    properties: {
+      id: { type: 'string' },
+      kind: { type: 'string', enum: ['a', 'b'] },
+      // A property that is itself named `required`: a field, not the keyword.
+      required: { type: 'boolean' },
+      owner: { oneOf: [{ type: 'object', required: ['user'] }, { type: 'object', required: ['team'] }] },
+    },
+  };
+  const schema = { type: 'object', required: ['things'], properties: { things: { type: 'array', items: { $ref: '#/components/schemas/Thing' } } } };
+  const get = (parameters: any[]) => ({ parameters, responses: { '200': { content: { 'application/json': { schema } } } } });
+  const c = createConformer({
+    openapi: '3.0.3',
+    paths: { '/things': { get: get([{ $ref: '#/components/parameters/Fields' }]) }, '/plain': { get: get([]) } },
+    components: { schemas: { Thing }, parameters: { Fields: { name: 'fields', in: 'query', schema: { type: 'string' } } } },
+  });
+  const check = (path: string, thing: unknown) =>
+    c.check({ method: 'GET', path, status: 200, responseBody: { things: [thing] } });
+  assert.deepEqual(check('/things?fields=id', { id: 'x' }), []);
+  // Narrowed to fields neither `oneOf` branch requires: both match, which is fine.
+  assert.deepEqual(check('/things?fields=owner[id]', { owner: { id: 1 } }), []);
+  // What is there is still checked, including the field called `required`.
+  assert.deepEqual(check('/things?fields=kind', { kind: 'z' }).map((v) => v.pointer), ['/things/0/kind']);
+  assert.deepEqual(check('/things?fields=required', { required: 'yes' }).map((v) => v.pointer), ['/things/0/required']);
+  // A full read, an empty selection, and a selector the operation does not document.
+  for (const p of ['/things', '/things?fields=*', '/things?fields=', '/plain?fields=id']) {
+    assert.ok(check(p, { id: 'x' }).some((v) => v.message.includes("'kind'")), p);
+  }
+});
+
 test('a closed allOf member (Meta WhatsApp style) closes the union instead of rejecting the base', () => {
   const spec = {
     openapi: '3.1.0',

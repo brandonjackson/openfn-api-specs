@@ -25,6 +25,12 @@
  * that are not JSON Schema 2020-12 (`nullable`, boolean `exclusiveMinimum`, a
  * non-array `required`, `type: any`, a Java-only regex `pattern`) are
  * rewritten on a private copy; the committed spec is never touched.
+ *
+ * Sparse responses: when a GET sends a field-selection parameter its operation
+ * documents (`fields`, `opt_fields`, `$select`, `_elements`; see
+ * `selectsFields`), the fields it did not ask for are absent by design, so the
+ * response is checked without `required`. Types, enums, formats and closed
+ * objects are still enforced on every field that is there.
  */
 import Ajv2020Module, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
@@ -441,8 +447,10 @@ function prepareSpec(openapi: any, opts: ConformOptions): { doc: any; formats: S
         }
       }
       // Swagger-1.2-style `required: true` on a property (and other non-array
-      // values) is not JSON Schema; Ajv refuses to compile it, so drop it.
-      if (node.required !== undefined && !Array.isArray(node.required)) delete node.required;
+      // values) is not JSON Schema; Ajv refuses to compile it, so drop it. An
+      // object is left alone: this walk also visits `properties` maps, where
+      // `required` is a field's name (DHIS2's schema Property) and holds its schema.
+      if (node.required !== undefined && (node.required === null || typeof node.required !== 'object')) delete node.required;
       // Non-JSON-Schema type names (`any` from DHIS2's generator, Swagger's
       // `file`) constrain nothing Ajv can check: drop them, keeping real ones.
       if (typeof node.type === 'string' && !JSON_TYPES.has(node.type)) delete node.type;
@@ -510,6 +518,7 @@ function prepareSpec(openapi: any, opts: ConformOptions): { doc: any; formats: S
 }
 
 const SPEC_ID = 'urn:openfn:api-spec';
+const SPARSE_ID = 'urn:openfn:api-spec:sparse';
 
 /** JSON-pointer-escape and URI-encode one pointer segment for an Ajv `$ref` fragment. */
 const pointerSeg = (s: string): string => encodeURIComponent(s.replace(/~/g, '~0').replace(/\//g, '~1'));
@@ -529,6 +538,60 @@ function pickJsonMedia(content: Record<string, any> | undefined, preferred?: str
     if (exact) return exact;
   }
   return keys.find((k) => k.split(';')[0].trim() === 'application/json') ?? keys.find(isJsonMedia) ?? keys.find((k) => k.includes('*'));
+}
+
+/** Query parameters that narrow a response to the named fields, as vendors spell them. */
+const FIELD_SELECTORS = new Set(['fields', '_fields', '$fields', 'opt_fields', '$select', '_elements']);
+
+/**
+ * Does this request ask for a subset of the response's fields? True when it
+ * sends a non-empty field-selection parameter that the matched operation
+ * documents. A lone `*` selects everything, so it stays a full read.
+ */
+export function selectsFields(path: string, documentedQueryParams: Iterable<string>): boolean {
+  const q = path.indexOf('?');
+  if (q < 0) return false;
+  const documented = new Set(documentedQueryParams);
+  for (const [k, v] of new URLSearchParams(path.slice(q + 1).split('#')[0])) {
+    // DHIS2 and friends also take the array spelling, `fields[]=id`.
+    const name = k.replace(/\[\]$/, '');
+    if (FIELD_SELECTORS.has(name) && documented.has(name) && v.trim() !== '' && v.trim() !== '*') return true;
+  }
+  return false;
+}
+
+/**
+ * A copy of an already prepared spec in which no schema requires a property,
+ * for sparse responses. `oneOf` becomes `anyOf`: branches told apart only by
+ * what they require would otherwise all match, and fail for matching.
+ */
+function relaxRequired(doc: any): any {
+  const out = JSON.parse(JSON.stringify(doc));
+  // `named`: this node maps names to schemas (`properties`, `components.schemas`),
+  // so its keys are field names, one of which may itself be called `required`.
+  const walk = (node: any, inSchema: boolean, named: boolean): void => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item, inSchema, false);
+      return;
+    }
+    if (inSchema && !named) {
+      delete node.required;
+      if (Array.isArray(node.oneOf)) {
+        if (node.anyOf === undefined) node.anyOf = node.oneOf;
+        else node.allOf = [...(node.allOf ?? []), { anyOf: node.oneOf }];
+        delete node.oneOf;
+      }
+    }
+    for (const [k, v] of Object.entries(node)) {
+      if (inSchema && !named && ['example', 'examples', 'enum', 'const', 'default'].includes(k)) continue;
+      const maps = inSchema && !named && ['properties', 'patternProperties', '$defs', 'definitions'].includes(k);
+      const enters = !inSchema && (k === 'schema' || k === 'schemas');
+      walk(v, inSchema || enters, maps || (enters && k === 'schemas'));
+    }
+  };
+  walk(out, false, false);
+  return out;
 }
 
 const isSuccessKey = (k: string): boolean => /^2(\d\d|xx)$/i.test(k);
@@ -691,8 +754,13 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
 
   // --- schema lookup --------------------------------------------------------
   const compiled = new Map<string, ValidateFunction | Error>();
-  const validatorFor = (pointerSegs: string[]): ValidateFunction | Error => {
-    const ref = `${SPEC_ID}#/${pointerSegs.map(pointerSeg).join('/')}`;
+  let sparseReady = false;
+  const validatorFor = (pointerSegs: string[], sparse = false): ValidateFunction | Error => {
+    if (sparse && !sparseReady) {
+      ajv.addSchema(relaxRequired(doc), SPARSE_ID);
+      sparseReady = true;
+    }
+    const ref = `${sparse ? SPARSE_ID : SPEC_ID}#/${pointerSegs.map(pointerSeg).join('/')}`;
     const cached = compiled.get(ref);
     if (cached) return cached;
     let v: ValidateFunction | Error;
@@ -706,6 +774,12 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   };
 
   const rawOp = (op: ParsedOperation): any => openapi.paths?.[op.path]?.[op.method.toLowerCase()];
+
+  const queryParams = (op: ParsedOperation): string[] =>
+    [...(openapi.paths?.[op.path]?.parameters ?? []), ...(rawOp(op)?.parameters ?? [])]
+      .map((p: any) => resolveLocalRef(openapi, p))
+      .filter((p: any) => p?.in === 'query')
+      .map((p: any) => String(p.name));
 
   const describeErrors = (errors: ErrorObject[] | null | undefined): Array<{ pointer: string; message: string }> => {
     const out: Array<{ pointer: string; message: string }> = [];
@@ -810,7 +884,8 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     const segs = respNode.$ref
       ? [...String(respNode.$ref).replace(/^#\//, '').split('/').map((s: string) => s.replace(/~1/g, '/').replace(/~0/g, '~')), 'content', media, 'schema']
       : ['paths', op.path, methodLower, 'responses', sk, 'content', media, 'schema'];
-    const v = validatorFor(segs);
+    const sparse = op.method === 'GET' && isSuccessKey(sk) && selectsFields(ex.path, queryParams(op));
+    const v = validatorFor(segs, sparse);
     if (v instanceof Error) {
       violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `response schema failed to compile: ${v.message}` });
     } else if (!v(ex.responseBody)) {
