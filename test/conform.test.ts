@@ -709,3 +709,32 @@ test('path-level servers override the document servers when matching', () => {
   const mounted = createConformer(spec, { serverPrefixes: ['/mock'] });
   assert.equal(mounted.match('GET', '/mock/ws/fhir2/R4/Patient')?.path, '/ws/fhir2/R4/Patient');
 });
+
+test('a required readOnly property binds responses only, a writeOnly one requests only', () => {
+  const Hook = {
+    type: 'object',
+    required: ['name', 'uid', 'state', 'secret'],
+    properties: {
+      name: { type: 'string' },
+      uid: { type: 'string', readOnly: true },
+      state: { allOf: [{ type: 'string' }], readOnly: true },
+      secret: { type: 'string', writeOnly: true },
+    },
+  };
+  const content = { 'application/json': { schema: { $ref: '#/components/schemas/Hook' } } };
+  const c = createConformer({
+    openapi: '3.0.3',
+    paths: { '/hooks': { post: { requestBody: { content }, responses: { '201': { content } } } } },
+    components: { schemas: { Hook } },
+  });
+  const post = (requestBody: unknown, responseBody: unknown) =>
+    c.check({ method: 'POST', path: '/hooks', status: 201, requestHeaders: { 'content-type': 'application/json' }, requestBody, responseBody })
+      .map((v) => `${v.kind}: ${v.message}`);
+  const sent = { name: 'n', secret: 's' };
+  const got = { name: 'n', uid: 'u', state: 'on' };
+  assert.deepEqual(post(sent, got), []);
+  assert.deepEqual(post({ name: 'n' }, got), ["request-schema: missing required property 'secret'"]);
+  assert.deepEqual(post(sent, { name: 'n', state: 'on' }), ["response-schema: missing required property 'uid'"]);
+  // What is sent is still typed.
+  assert.equal(post({ ...sent, uid: 5 }, got).length, 1);
+});
