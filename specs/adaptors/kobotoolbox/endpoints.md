@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index kobotoolbox` — do not edit by hand -->
 
-base: not declared | auth: http/basic, http/bearer, apiKey (header Authorization) | 278 operations in 14 resources
+base: not declared | auth: http/basic, http/bearer, apiKey (header Authorization) | 237 operations in 14 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -10,72 +10,29 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /api/v2/social-accounts/provisioning/ — api_v2_social_accounts_provisioning_create: ## Check social account provisioning status Polls whether background SCIM user provisioning has completed for an ongoing single sign-on (SS…
 
 ## Authentication (Allauth Headless)
-- GET /api/v2/allauth/browser/v1/config — api_v2_allauth_browser_v1_config_get: Get configuration
-- GET /api/v2/allauth/app/v1/config — api_v2_allauth_app_v1_config_get: Get configuration
 - POST /api/v2/allauth/browser/v1/auth/login — api_v2_allauth_browser_v1_auth_login_post: Login
-- POST /api/v2/allauth/app/v1/auth/login — api_v2_allauth_app_v1_auth_login_post: Login
 - POST /api/v2/allauth/browser/v1/auth/signup — api_v2_allauth_browser_v1_auth_signup_post: Signup
-- POST /api/v2/allauth/app/v1/auth/signup — api_v2_allauth_app_v1_auth_signup_post: Signup
 - GET /api/v2/allauth/browser/v1/auth/email/verify — api_v2_allauth_browser_v1_auth_email_verify_get: Get email verification information
 - POST /api/v2/allauth/browser/v1/auth/email/verify — api_v2_allauth_browser_v1_auth_email_verify_post: Verify an email
-- GET /api/v2/allauth/app/v1/auth/email/verify — api_v2_allauth_app_v1_auth_email_verify_get: Get email verification information
-- POST /api/v2/allauth/app/v1/auth/email/verify — api_v2_allauth_app_v1_auth_email_verify_post: Verify an email
-- POST /api/v2/allauth/browser/v1/auth/email/verify/resend — api_v2_allauth_browser_v1_auth_email_verify_resend_post: Resend email verification code
-- POST /api/v2/allauth/app/v1/auth/email/verify/resend — api_v2_allauth_app_v1_auth_email_verify_resend_post: Resend email verification code
-- POST /api/v2/allauth/browser/v1/auth/phone/verify — api_v2_allauth_browser_v1_auth_phone_verify_post: Verify a phone number
-- POST /api/v2/allauth/app/v1/auth/phone/verify — api_v2_allauth_app_v1_auth_phone_verify_post: Verify a phone number
-- POST /api/v2/allauth/browser/v1/auth/phone/verify/resend — api_v2_allauth_browser_v1_auth_phone_verify_resend_post: Resend phone number verification code
-- POST /api/v2/allauth/app/v1/auth/phone/verify/resend — api_v2_allauth_app_v1_auth_phone_verify_resend_post: Resend phone number verification code
 - POST /api/v2/allauth/browser/v1/auth/reauthenticate — api_v2_allauth_browser_v1_auth_reauthenticate_post: Reauthenticate
-- POST /api/v2/allauth/app/v1/auth/reauthenticate — api_v2_allauth_app_v1_auth_reauthenticate_post: Reauthenticate
 - POST /api/v2/allauth/browser/v1/auth/password/request — api_v2_allauth_browser_v1_auth_password_request_post: Request password
-- POST /api/v2/allauth/app/v1/auth/password/request — api_v2_allauth_app_v1_auth_password_request_post: Request password
 - GET /api/v2/allauth/browser/v1/auth/password/reset — api_v2_allauth_browser_v1_auth_password_reset_get: Get password reset information
 - POST /api/v2/allauth/browser/v1/auth/password/reset — api_v2_allauth_browser_v1_auth_password_reset_post: Reset password
-- GET /api/v2/allauth/app/v1/auth/password/reset — api_v2_allauth_app_v1_auth_password_reset_get: Get password reset information
-- POST /api/v2/allauth/app/v1/auth/password/reset — api_v2_allauth_app_v1_auth_password_reset_post: Reset password
 - POST /api/v2/allauth/browser/v1/auth/provider/redirect — api_v2_allauth_browser_v1_auth_provider_redirect_post: Provider redirect
-- POST /api/v2/allauth/browser/v1/auth/provider/token — api_v2_allauth_browser_v1_auth_provider_token_post: Provider token
-- POST /api/v2/allauth/app/v1/auth/provider/token — api_v2_allauth_app_v1_auth_provider_token_post: Provider token
 - GET /api/v2/allauth/browser/v1/auth/provider/signup — api_v2_allauth_browser_v1_auth_provider_signup_get: Provider signup information
 - POST /api/v2/allauth/browser/v1/auth/provider/signup — api_v2_allauth_browser_v1_auth_provider_signup_post: Provider signup
-- GET /api/v2/allauth/app/v1/auth/provider/signup — api_v2_allauth_app_v1_auth_provider_signup_get: Provider signup information
-- POST /api/v2/allauth/app/v1/auth/provider/signup — api_v2_allauth_app_v1_auth_provider_signup_post: Provider signup
 - POST /api/v2/allauth/browser/v1/auth/2fa/authenticate — api_v2_allauth_browser_v1_auth_2fa_authenticate_post: Two-factor authentication
-- POST /api/v2/allauth/app/v1/auth/2fa/authenticate — api_v2_allauth_app_v1_auth_2fa_authenticate_post: Two-factor authentication
 - POST /api/v2/allauth/browser/v1/auth/2fa/reauthenticate — api_v2_allauth_browser_v1_auth_2fa_reauthenticate_post: Reauthenticate using 2FA
-- POST /api/v2/allauth/app/v1/auth/2fa/reauthenticate — api_v2_allauth_app_v1_auth_2fa_reauthenticate_post: Reauthenticate using 2FA
-- POST /api/v2/allauth/browser/v1/auth/code/confirm — api_v2_allauth_browser_v1_auth_code_confirm_post: Confirm login code
-- POST /api/v2/allauth/app/v1/auth/code/confirm — api_v2_allauth_app_v1_auth_code_confirm_post: Confirm login code
 - GET /api/v2/allauth/browser/v1/account/providers — api_v2_allauth_browser_v1_account_providers_get: List the connected third-party provider accounts
 - DELETE /api/v2/allauth/browser/v1/account/providers — api_v2_allauth_browser_v1_account_providers_delete: Disconnect a third-party provider account
-- GET /api/v2/allauth/app/v1/account/providers — api_v2_allauth_app_v1_account_providers_get: List the connected third-party provider accounts
-- DELETE /api/v2/allauth/app/v1/account/providers — api_v2_allauth_app_v1_account_providers_delete: Disconnect a third-party provider account
-- GET /api/v2/allauth/browser/v1/account/phone — api_v2_allauth_browser_v1_account_phone_get: Get the phone number
-- POST /api/v2/allauth/browser/v1/account/phone — api_v2_allauth_browser_v1_account_phone_post: Change the phone number
-- GET /api/v2/allauth/app/v1/account/phone — api_v2_allauth_app_v1_account_phone_get: Get the phone number
-- POST /api/v2/allauth/app/v1/account/phone — api_v2_allauth_app_v1_account_phone_post: Change the phone number
 - GET /api/v2/allauth/browser/v1/account/authenticators — api_v2_allauth_browser_v1_account_authenticators_get: List authenticators
-- GET /api/v2/allauth/app/v1/account/authenticators — api_v2_allauth_app_v1_account_authenticators_get: List authenticators
 - GET /api/v2/allauth/browser/v1/account/authenticators/totp — api_v2_allauth_browser_v1_account_authenticators_totp_get: TOTP authenticator status
 - POST /api/v2/allauth/browser/v1/account/authenticators/totp — api_v2_allauth_browser_v1_account_authenticators_totp_post: Activate TOTP
 - DELETE /api/v2/allauth/browser/v1/account/authenticators/totp — api_v2_allauth_browser_v1_account_authenticators_totp_delete: Deactivate TOTP
-- GET /api/v2/allauth/app/v1/account/authenticators/totp — api_v2_allauth_app_v1_account_authenticators_totp_get: TOTP authenticator status
-- POST /api/v2/allauth/app/v1/account/authenticators/totp — api_v2_allauth_app_v1_account_authenticators_totp_post: Activate TOTP
-- DELETE /api/v2/allauth/app/v1/account/authenticators/totp — api_v2_allauth_app_v1_account_authenticators_totp_delete: Deactivate TOTP
 - GET /api/v2/allauth/browser/v1/account/authenticators/recovery-codes — api_v2_allauth_browser_v1_account_authenticators_recovery_codes_get: List recovery codes
 - POST /api/v2/allauth/browser/v1/account/authenticators/recovery-codes — api_v2_allauth_browser_v1_account_authenticators_recovery_codes_post: Regenerate recovery codes
-- GET /api/v2/allauth/app/v1/account/authenticators/recovery-codes — api_v2_allauth_app_v1_account_authenticators_recovery_codes_get: List recovery codes
-- POST /api/v2/allauth/app/v1/account/authenticators/recovery-codes — api_v2_allauth_app_v1_account_authenticators_recovery_codes_post: Regenerate recovery codes
 - GET /api/v2/allauth/browser/v1/auth/session — api_v2_allauth_browser_v1_auth_session_get: Get authentication status
 - DELETE /api/v2/allauth/browser/v1/auth/session — api_v2_allauth_browser_v1_auth_session_delete: Logout
-- GET /api/v2/allauth/app/v1/auth/session — api_v2_allauth_app_v1_auth_session_get: Get authentication status
-- DELETE /api/v2/allauth/app/v1/auth/session — api_v2_allauth_app_v1_auth_session_delete: Logout
-- POST /api/v2/allauth/app/v1/tokens/refresh — api_v2_allauth_app_v1_tokens_refresh_post: Refresh the access token
-- GET /api/v2/allauth/browser/v1/auth/sessions — api_v2_allauth_browser_v1_auth_sessions_get: List sessions
-- DELETE /api/v2/allauth/browser/v1/auth/sessions — api_v2_allauth_browser_v1_auth_sessions_delete: End one or more sessions
-- GET /api/v2/allauth/app/v1/auth/sessions — api_v2_allauth_app_v1_auth_sessions_get: List sessions
-- DELETE /api/v2/allauth/app/v1/auth/sessions — api_v2_allauth_app_v1_auth_sessions_delete: End one or more sessions
 
 ## Configuration
 - GET /api/v2/environment/ — api_v2_environment_retrieve: Retrieve Kobo server environment configurations.
@@ -306,6 +263,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /me/ — me_retrieve: ## Retrieve current user profile
 - PATCH /me/ — me_partial_update: ## Update current user infos
 - DELETE /me/ — me_destroy: ## Delete current user > Payload Example: > > { > "confirm": "user__extra_details__uid", > } ### !!
+- GET /me/asset-settings/{uid_asset}/{display_type}/ — me_asset_settings_retrieve: ## Retrieve frontend settings for current user.
+- PUT /me/asset-settings/{uid_asset}/{display_type}/ — me_asset_settings_update: ## Update frontend settings for current user.
 - GET /me/emails/ — me_emails_list: ## View current user's email
 - POST /me/emails/ — me_emails_create: ## Set a new email The new email will be unverified and replace existing unverified, non-primary emails.
 - GET /me/social-accounts/ — me_social_accounts_list: ## List user's social accounts

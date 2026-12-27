@@ -180,7 +180,9 @@ conformer-matched operation to its group. The storybook shows all three.
    per-file hashes in openlmis' and mtn-momo's attempt notes included) and
    compares sha256, printing `changed`, `unreachable` or `manual` rows.
    `changed` means the bytes moved, not that the API did, so diff before
-   re-capturing. These move on every fetch and are no drift on their own:
+   re-capturing. An upstream whose `specUrl` is pinned to a commit
+   (kobotoolbox, aws-s3) is compared with the repo's HEAD; re-capture it at the
+   new commit. These move on every fetch and are no drift on their own:
    - Google Discovery documents (see step 4): key order.
    - ocl: a `default` timestamp in one schema is the request time. Compare
      the derived `openapi.json` ignoring that line.
@@ -200,6 +202,11 @@ conformer-matched operation to its group. The storybook shows all three.
    Docs-only specs have no hash to compare, so an unchanged endpoint list is
    not an unchanged API: compare the pages' field tables too (Flutterwave
    rewrote all 57 reference pages in December 2026 with the same endpoints).
+   For a spec derived from vendor source (openelis, openimis, primero,
+   rapidpro, commcare, godata, ihris, sunbird-rc), diff the API directories
+   between the commit in its `notes` and HEAD, and compare each operation's
+   parameters and body with its handler, not only the route list: openelis had
+   49 operations with an undeclared request body that way.
    Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's

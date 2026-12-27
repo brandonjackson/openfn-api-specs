@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index aws-s3` — do not edit by hand -->
 
-base: https://s3.{region}.amazonaws.com, https://s3.amazonaws.com | auth: apiKey (header Authorization) | 112 operations in 3 resources
+base: https://s3.{region}.amazonaws.com, https://s3.amazonaws.com | auth: apiKey (header Authorization) | 115 operations in 3 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -31,6 +31,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /{Bucket}#cors — GetBucketCors: This operation is not supported for directory buckets.
 - PUT /{Bucket}#cors — PutBucketCors: This operation is not supported for directory buckets.
 - DELETE /{Bucket}#cors — DeleteBucketCors: This operation is not supported for directory buckets.
+- GET /{Bucket}#default-storage-class — GetBucketDefaultStorageClass: This operation is not supported for directory buckets.
+- PUT /{Bucket}#default-storage-class — PutBucketDefaultStorageClass: This operation is not supported for directory buckets.
 - POST /{Bucket}#delete — DeleteObjects: This operation enables you to delete multiple objects from a bucket using a single HTTP request.
 - GET /{Bucket}#encryption — GetBucketEncryption: Returns the default encryption configuration for an Amazon S3 bucket.
 - PUT /{Bucket}#encryption — PutBucketEncryption: This operation configures default encryption and Amazon S3 Bucket Keys for an existing bucket.
@@ -108,6 +110,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /{Bucket}/{Key}#encryption — UpdateObjectEncryption: This operation is not supported for directory buckets or Amazon S3 on Outposts buckets.
 - GET /{Bucket}/{Key}#legal-hold — GetObjectLegalHold: This operation is not supported for directory buckets.
 - PUT /{Bucket}/{Key}#legal-hold — PutObjectLegalHold: This operation is not supported for directory buckets.
+- GET /{Bucket}/{Key}#part — GetPart: Retrieves a single part of an in-progress or completed multipart upload.
 - PUT /{Bucket}/{Key}#partNumber&uploadId — UploadPart: Uploads a part in a multipart upload.
 - PUT /{Bucket}/{Key}#partNumber&uploadId&x-amz-copy-source — UploadPartCopy: Uploads a part by copying data from an existing object as data source.
 - PUT /{Bucket}/{Key}#renameObject — RenameObject: Renames an existing object in a directory bucket that uses the S3 Express One Zone storage class.

@@ -31,6 +31,11 @@
  * `selectsFields`), the fields it did not ask for are absent by design, so the
  * response is checked without `required`. Types, enums, formats and closed
  * objects are still enforced on every field that is there.
+ *
+ * Read-only and write-only properties: OpenAPI applies `required` to a
+ * `readOnly` property in responses only, and to a `writeOnly` one in requests
+ * only (see `dropDirectionalRequired`). Serializer-generated specs (Django REST
+ * Framework's, for one) use a single schema for both directions and rely on it.
  */
 import Ajv2020Module, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
@@ -519,6 +524,7 @@ function prepareSpec(openapi: any, opts: ConformOptions): { doc: any; formats: S
 
 const SPEC_ID = 'urn:openfn:api-spec';
 const SPARSE_ID = 'urn:openfn:api-spec:sparse';
+const REQUEST_ID = 'urn:openfn:api-spec:request';
 
 /** JSON-pointer-escape and URI-encode one pointer segment for an Ajv `$ref` fragment. */
 const pointerSeg = (s: string): string => encodeURIComponent(s.replace(/~/g, '~0').replace(/\//g, '~1'));
@@ -594,6 +600,36 @@ function relaxRequired(doc: any): any {
   return out;
 }
 
+/**
+ * A copy of an already prepared spec in which a property carrying `flag` is
+ * never required, or undefined when that changes nothing. OpenAPI: a required
+ * `readOnly` property binds the response only, a `writeOnly` one the request only.
+ */
+function dropDirectionalRequired(doc: any, flag: 'readOnly' | 'writeOnly'): any | undefined {
+  const flagged = (prop: any, depth = 0): boolean => {
+    if (!prop || typeof prop !== 'object' || depth > 5) return false;
+    if (prop[flag] === true) return true;
+    if (typeof prop.$ref === 'string') return flagged(resolveLocalRef(doc, prop), depth + 1);
+    return Array.isArray(prop.allOf) && prop.allOf.some((m: any) => flagged(m, depth + 1));
+  };
+  const drops = (node: any): boolean =>
+    Array.isArray(node.required) &&
+    node.properties !== null && typeof node.properties === 'object' &&
+    node.required.some((name: string) => Object.hasOwn(node.properties, name) && flagged(node.properties[name]));
+  let found = false;
+  const out = JSON.parse(
+    JSON.stringify(doc, (_key, node) => {
+      if (!node || typeof node !== 'object' || Array.isArray(node) || !drops(node)) return node;
+      found = true;
+      return {
+        ...node,
+        required: node.required.filter((name: string) => !(Object.hasOwn(node.properties, name) && flagged(node.properties[name]))),
+      };
+    })
+  );
+  return found ? out : undefined;
+}
+
 const isSuccessKey = (k: string): boolean => /^2(\d\d|xx)$/i.test(k);
 
 function statusKey(responses: Record<string, any> | undefined, status: number): string | undefined {
@@ -643,7 +679,8 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   const ignoreFormats = new Set(opts.ignoreFormats ?? []);
 
   const parsed: ParsedSpec = parseSpec(openapi);
-  const { doc, formats } = prepareSpec(openapi, opts);
+  const { doc: prepared, formats } = prepareSpec(openapi, opts);
+  const doc = dropDirectionalRequired(prepared, 'writeOnly') ?? prepared;
 
   const ajv = new Ajv2020({
     strict: false,
@@ -755,12 +792,17 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   // --- schema lookup --------------------------------------------------------
   const compiled = new Map<string, ValidateFunction | Error>();
   let sparseReady = false;
-  const validatorFor = (pointerSegs: string[], sparse = false): ValidateFunction | Error => {
-    if (sparse && !sparseReady) {
+  let requestReady = false;
+  const validatorFor = (pointerSegs: string[], use: 'response' | 'sparse' | 'request' = 'response'): ValidateFunction | Error => {
+    if (use === 'sparse' && !sparseReady) {
       ajv.addSchema(relaxRequired(doc), SPARSE_ID);
       sparseReady = true;
     }
-    const ref = `${sparse ? SPARSE_ID : SPEC_ID}#/${pointerSegs.map(pointerSeg).join('/')}`;
+    if (use === 'request' && !requestReady) {
+      ajv.addSchema(dropDirectionalRequired(prepared, 'readOnly') ?? { ...prepared }, REQUEST_ID);
+      requestReady = true;
+    }
+    const ref = `${{ response: SPEC_ID, sparse: SPARSE_ID, request: REQUEST_ID }[use]}#/${pointerSegs.map(pointerSeg).join('/')}`;
     const cached = compiled.get(ref);
     if (cached) return cached;
     let v: ValidateFunction | Error;
@@ -841,7 +883,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
         const segs = raw.requestBody.$ref
           ? [...String(raw.requestBody.$ref).replace(/^#\//, '').split('/').map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~')), 'content', media, 'schema']
           : ['paths', op.path, methodLower, 'requestBody', 'content', media, 'schema'];
-        const v = validatorFor(segs);
+        const v = validatorFor(segs, 'request');
         if (v instanceof Error) {
           violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `request schema failed to compile: ${v.message}` });
         } else if (!v(ex.requestBody)) {
@@ -885,7 +927,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
       ? [...String(respNode.$ref).replace(/^#\//, '').split('/').map((s: string) => s.replace(/~1/g, '/').replace(/~0/g, '~')), 'content', media, 'schema']
       : ['paths', op.path, methodLower, 'responses', sk, 'content', media, 'schema'];
     const sparse = op.method === 'GET' && isSuccessKey(sk) && selectsFields(ex.path, queryParams(op));
-    const v = validatorFor(segs, sparse);
+    const v = validatorFor(segs, sparse ? 'sparse' : 'response');
     if (v instanceof Error) {
       violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `response schema failed to compile: ${v.message}` });
     } else if (!v(ex.responseBody)) {

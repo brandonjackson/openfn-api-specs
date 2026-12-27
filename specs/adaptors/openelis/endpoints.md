@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index openelis` — do not edit by hand -->
 
-base: https://openelis.example.org/api/OpenELIS-Global, https://fhir.openelis.example.org:8443 | auth: http/basic | 1440 operations in 298 resources
+base: https://openelis.example.org/api/OpenELIS-Global, https://fhir.openelis.example.org:8443 | auth: http/basic | 1455 operations in 299 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -610,6 +610,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/analyzer/import-issues — getImportIssues: Get import issues
 - POST /rest/analyzer/results/{id}/dismiss — dismissHeldResult: Dismiss held result
 - POST /rest/analyzer/results/{id}/failed-run — dismissAsFailedRun: Dismiss as failed run
+- GET /rest/analyzer/bridge-pairing/remotes — listBridgePairingRemotes: List the additional Analyzer Bridges paired with this OpenELIS
+- POST /rest/analyzer/bridge-pairing/remotes — pairBridgeRemote: Pair an additional Analyzer Bridge with this OpenELIS
+- GET /rest/analyzer/bridge-pairing/remotes/{id} — getBridgePairingRemoteStatus: Get the pairing status of one additional Analyzer Bridge
 
 ## analyzer-types
 - GET /rest/analyzer-types — getAnalyzerTypes: Get analyzer types
@@ -629,6 +632,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/analyzer-types/{profileId}/mapping — getMapping: Get mapping
 - POST /rest/analyzer-types/{profileId}/reactivate — postAnalyzertypesByProfileIdReactivate: Reactivate
 - POST /rest/analyzer-types/{profileId}/update — updateShared: Update shared
+- GET /rest/analyzer-types/templates/{protocol} — getAnalyzerTypeTemplate: Get the starting template for an analyzer profile of one protocol
 
 ## api
 - GET /rest/api/tests/{id}/labelConfig — getLabelConfig: Get label config
@@ -685,6 +689,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## clinical
 - GET /rest/clinical/dictionary/collection-methods — getCollectionMethods: Get collection methods
 - GET /rest/clinical/dictionary/specimen-origins — getSpecimenOrigins: Get specimen origins
+
+## clinical-findings
+- GET /rest/clinical-findings/search — searchClinicalFindings: Search the coded clinical findings that can be recorded on an order, best match first
 
 ## coldstorage
 - GET /rest/coldstorage/audit-trail — getAuditTrail: Get audit trail
@@ -954,6 +961,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/esig/session-status/{username} — getSessionStatus: Get signing session status for the current user
 - POST /rest/esig/sign — executeSignature: Execute an electronic signature
 - GET /rest/esig/signatures — getSignaturesForRecord: Get signatures for a specific record
+- POST /rest/esig/sign-results — signResults: Sign several results with one electronic signature
 
 ## facility-location
 - GET /rest/facility-location — getFacilityLocation: Get facility location
@@ -1312,6 +1320,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/microbiology/whonet/filter-options — filterOptions: Filter options
 - GET /rest/microbiology/whonet/preview — getMicrobiologyWhonetPreview: Preview
 - GET /rest/microbiology/worklist — getWorklistRows: Get worklist rows
+- GET /rest/microbiology/reference/qc-strains — listMicrobiologyQcStrains: List the QC strains that have AST quality-control ranges
 
 ## module-registry
 - GET /rest/module-registry — getModuleRegistry: List
@@ -1357,6 +1366,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/notification/subscribe — subscribe: Subscribe
 - PUT /rest/notification/unsubscribe — unsubscribe: Unsubscribe
 - POST /rest/notification/{userId} — saveNotification: Save notification
+- GET /rest/notification/distribution-lists — listNotificationDistributionLists: List notification distribution lists with their active member count and the alert rules that use them
+- POST /rest/notification/distribution-lists — createNotificationDistributionList: Create a notification distribution list
+- GET /rest/notification/distribution-lists/{listId} — getNotificationDistributionList: Get a distribution list with all of its members
+- PUT /rest/notification/distribution-lists/{listId} — updateNotificationDistributionList: Update a distribution list
+- POST /rest/notification/distribution-lists/{listId}/members — addNotificationDistributionListMember: Add a member to a distribution list (an email address or a phone number is needed)
+- PUT /rest/notification/distribution-lists/{listId}/members/{memberId} — updateNotificationDistributionListMember: Update or deactivate a member of a distribution list
 
 ## notifications
 - GET /rest/notifications — getNotificationsByUserId: Get notifications by user id
@@ -1549,6 +1564,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /rest/reference-lab-results/referrals/{referralId}/mark-lost — markReferralAsLost: Mark referral as lost
 - POST /rest/reference-lab-results/referrals/{referralId}/notify — notifyReferenceLab: Notify reference lab
 - PUT /rest/reference-lab-results/referrals/{referralId}/reject — rejectReferral: Reject referral
+- POST /rest/reference-lab-results/referrals/{referralId}/resend — resendReferral: Send a referral to the reference laboratory again
 
 ## referrals
 - POST /rest/referrals/{referralId}/dispatch-subcontract — dispatchReferral: Dispatch referral
@@ -1687,6 +1703,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /rest/sample-management/aliquot — createAliquot: Create an aliquot from a parent sample item
 - POST /rest/sample-management/cancel-test — cancelTest: Cancel/remove a test from a sample item
 - GET /rest/sample-management/search — searchSamplesByAccessionNumber: Search for sample items by accession number
+- POST /rest/sample-management/retest-test — retestTest: Order a retest of a test on a sample item
 
 ## sample-status-types
 - GET /rest/sample-status-types — getSampleStatusTypes: List sample status types
@@ -1924,13 +1941,13 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /rest/test-catalog/{testId}/alerts/roles — roles: Selectable roles for the "notify role" recipient (id + human description)
 - GET /rest/test-catalog/{testId}/alerts/sample-types — sampleTypes: The specimens this test runs on, for the rule's specimen scope
 - PUT /rest/test-catalog/{testId}/alerts/{ruleId} — putTestcatalogByTestIdAlertsByRuleId: Update
-- DELETE /rest/test-catalog/{testId}/alerts/{ruleId} — deleteTestcatalogByTestIdAlertsByRuleId: Delete
 - GET /rest/test-catalog/{testId}/reagents — getTestcatalogByTestIdReagents: List
 - POST /rest/test-catalog/{testId}/reagents — link: Link
 - PUT /rest/test-catalog/{testId}/reagents/{reagentId} — putTestcatalogByTestIdReagentsByReagentId: Update
 - DELETE /rest/test-catalog/{testId}/reagents/{reagentId} — unlink: Unlink
 - GET /rest/test-catalog/{testId}/reflex-calc — getTestcatalogByTestIdReflexcalc: Get
 - GET /rest/test-catalog/{testId}/storage/history — getTestcatalogByTestIdStorageHistory: Get history
+- GET /rest/test-catalog/{testId}/alerts/distribution-lists — listTestAlertDistributionLists: List the distribution lists an alert rule of this test can notify
 
 ## test-display-beans
 - GET /rest/test-display-beans — getTestBeansBySample: Get test beans by sample
