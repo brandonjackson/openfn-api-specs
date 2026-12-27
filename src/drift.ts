@@ -65,6 +65,17 @@ export function driftTargets(adaptor: string, src: SpecSource): DriftTarget[] {
   return out;
 }
 
+const PINNED_RAW = /^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/)[0-9a-f]{40}(\/.+)$/;
+
+/**
+ * What to fetch to see whether a target moved. A raw GitHub URL pinned to a
+ * commit can never change, so the check would always say `same`; compare with
+ * the default branch instead.
+ */
+export function driftUrl(url: string): string {
+  return url.replace(PINNED_RAW, '$1HEAD$2');
+}
+
 export function allDriftTargets(only?: string): DriftTarget[] {
   const out: DriftTarget[] = [];
   for (const name of readdirSync(registryRoot()).sort()) {
@@ -79,7 +90,7 @@ export function allDriftTargets(only?: string): DriftTarget[] {
 export async function checkTarget(target: DriftTarget, timeoutMs = 120_000): Promise<DriftRow> {
   if (target.manual) return { ...target, verdict: 'manual', detail: target.manual };
   try {
-    const res = await fetch(target.url, {
+    const res = await fetch(driftUrl(target.url), {
       headers: { accept: 'application/json, application/yaml, text/yaml, */*' },
       signal: AbortSignal.timeout(timeoutMs),
     });

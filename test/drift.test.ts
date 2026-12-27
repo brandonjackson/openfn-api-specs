@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { contentHash } from '../src/convert.js';
-import { allDriftTargets, committedHash, driftTargets, fetchedHash } from '../src/drift.js';
+import { allDriftTargets, committedHash, driftTargets, driftUrl, fetchedHash } from '../src/drift.js';
 import type { SpecSource } from '../src/types.js';
 
 const HASH = 'sha256:' + 'a'.repeat(64);
@@ -37,4 +37,15 @@ test('every recorded hash in the registry matches the committed file it names', 
   const targets = allDriftTargets();
   assert.ok(targets.length > 50, `expected the registry's upstreams, got ${targets.length}`);
   for (const t of targets) assert.equal(committedHash(t), t.expected, `${t.adaptor}/${t.file}`);
+});
+
+test('an upstream pinned to a commit is compared with the default branch', () => {
+  const sha = 'b06a5e5cde3ae6f73da6755f397ddbc955c2a589';
+  assert.equal(
+    driftUrl(`https://raw.githubusercontent.com/o/r/${sha}/static/schema.json`),
+    'https://raw.githubusercontent.com/o/r/HEAD/static/schema.json'
+  );
+  for (const url of ['https://raw.githubusercontent.com/o/r/main/schema.json', `https://v.example/${sha}/schema.json`]) {
+    assert.equal(driftUrl(url), url);
+  }
 });
