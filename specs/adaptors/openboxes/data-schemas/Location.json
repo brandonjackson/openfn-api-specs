@@ -5,17 +5,20 @@
   "x-openfn-adaptor": "openboxes",
   "x-source": {
     "openapi": "#/components/schemas/Location",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2026-12-28"
   },
   "type": "object",
-  "description": "A facility, ward or bin location. Internal locations (bins, receiving areas) are Locations whose parentLocation is a depot. Responses always carry `id` and `name`; request bodies and embedded references carry a subset.",
+  "description": "A facility, ward, supplier, zone or bin location, as `Location.toJson()` renders it. Internal locations (bins, zones, receiving areas) have a parentLocation.",
   "properties": {
     "id": {
       "type": "string",
-      "description": "32-character hex identifier (or a short numeric id for seed data)."
+      "description": "Identifier (32-character hex, or a short id for seed data)."
     },
     "name": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "description": {
       "type": [
@@ -30,11 +33,18 @@
       ]
     },
     "locationGroup": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "description": "Location group, when the location belongs to one. Shape not documented."
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "LocationGroup.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "parentLocation": {
       "anyOf": [
@@ -49,28 +59,151 @@
           "type": "null"
         }
       ],
-      "description": "Parent facility for internal/bin locations."
+      "description": "Parent facility of an internal location (bin, zone, receiving area). Rendered in full."
     },
     "locationType": {
-      "$ref": "LocationType.json"
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "LocationType.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sortOrder": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "hasBinLocationSupport": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Supports PICK_STOCK or PUTAWAY_STOCK."
+    },
+    "hasPackingSupport": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Supports PACK_SHIPMENT."
+    },
+    "hasPartialReceivingSupport": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Supports PARTIAL_RECEIVING."
+    },
+    "hasCentralPurchasingEnabled": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Supports ENABLE_CENTRAL_PURCHASING."
+    },
+    "organizationName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "organizationCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "backgroundColor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Hex colour without `#`."
+    },
+    "zoneName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "zoneId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "organization": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "Organization.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manager": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "User.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "address": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "Address.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "supportedActivities": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "`ActivityCode` names: those set on the location, or the defaults of its location type when it has none."
     },
     "locationTypeCode": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Only in the base presentation (`Location.toBaseJson()`: `presentation=toBaseJson` on the list, and an organization's `defaultLocation`), which carries id, name, locationNumber, active, locationType and this field."
     }
-  },
-  "example": {
-    "id": "1",
-    "name": "Boston Headquarters",
-    "description": null,
-    "locationNumber": null,
-    "locationGroup": null,
-    "parentLocation": null,
-    "locationType": {
-      "id": "2",
-      "name": "Depot",
-      "description": "Depot",
-      "locationTypeCode": "DEPOT"
-    },
-    "locationTypeCode": "DEPOT"
   }
 }

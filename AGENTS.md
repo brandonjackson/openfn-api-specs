@@ -97,7 +97,7 @@ specs/adaptors/<adaptor>/
   "npm": "@openfn/language-stripe",
 
   "origin": "found-openapi",        // found-openapi | converted | generated | synthesized
-  "upstreamFormat": "openapi-3.1",  // openapi-3.1 | swagger-2.0 | google-discovery | csdl | graphql-sdl | docs | adaptor-surface
+  "upstreamFormat": "openapi-3.1",  // openapi-3.1 | swagger-2.0 | google-discovery | csdl | graphql-introspection | docs | adaptor-surface
 
   "coverage": "full",               // full | subset
   "derivedFrom": null,              // when coverage=subset: the full artifact it was derived from (e.g. "upstream.json")
@@ -178,7 +178,7 @@ conformer-matched operation to its group. The storybook shows all three.
    reads only what is committed and never fills in at-risk. To find drift, run
    `pnpm specs drift`: it re-fetches every committed upstream (parts and the
    per-file hashes in openlmis' and mtn-momo's attempt notes included) and
-   compares sha256, printing `changed`, `unreachable` or `manual` rows.
+   compares sha256, printing `changed` or `unreachable` rows.
    `changed` means the bytes moved, not that the API did, so diff before
    re-capturing. An upstream whose `specUrl` is pinned to a commit
    (kobotoolbox, aws-s3) is compared with the repo's HEAD; re-capture it at the
@@ -190,20 +190,24 @@ conformer-matched operation to its group. The storybook shows all three.
      `modifications[]`; a fresh fetch that differs only on those two lines is
      unchanged.
    - openmrs: the Bahmni demo sometimes repeats its `security` entry.
-   - msupply (`manual`): the hash depends on the introspection query, so
-     POST graphql-js `getIntrospectionQuery()` and compare types, fields,
-     arguments and descriptions with the committed `upstream.json`.
+   - msupply is a GraphQL endpoint: the check re-runs the introspection query
+     and compares what the schemas declare, so `changed` there is real drift.
+     Re-capture with `convert msupply --url=<specUrl>`, then give each new root
+     field it warns about a resource tag in `graphql.json` and run `convert
+     msupply` again.
    - dhis2 (`unreachable`): the play instance serves the spec only to a
      logged-in client. Its public `/api/loginConfig` carries the demo login in
      `applicationNotification`; fetch the spec with that as Basic auth (GETs
      only), compare the sha256, and re-capture with `convert --from=<file>` so
-     no credential reaches `specUrl`. divoc's Wayback snapshot and memento's Apiary blueprint
+     no credential reaches `specUrl`. One schema's `required` list
+     (`MetadataExportParams`) flips between two values across server restarts;
+     a difference only there is no drift. divoc's Wayback snapshot and memento's Apiary blueprint
      answer 403 from this environment.
    Docs-only specs have no hash to compare, so an unchanged endpoint list is
    not an unchanged API: compare the pages' field tables too (Flutterwave
    rewrote all 57 reference pages in December 2026 with the same endpoints).
    For a spec derived from vendor source (openelis, openimis, primero,
-   rapidpro, commcare, godata, ihris, sunbird-rc), diff the API directories
+   rapidpro, commcare, godata, ihris, sunbird-rc, openboxes), diff the API directories
    between the commit in its `notes` and HEAD, and compare each operation's
    parameters and body with its handler, not only the route list: openelis had
    49 operations with an undeclared request body that way.
@@ -221,7 +225,8 @@ conformer-matched operation to its group. The storybook shows all three.
    work order. Execute it — this is the agentic part, deliberately not a scraper:
    - Prefer a machine spec. `pnpm specs convert <adaptor> --url=<specUrl>` does
      the capture: it recognises OpenAPI 3.x (JSON or YAML), Swagger 2.0,
-     Google Discovery and Smithy 2.0 (AWS's service models), writes the fetched bytes verbatim to `upstream.<ext>`,
+     Google Discovery, Smithy 2.0 (AWS's service models) and GraphQL
+     introspection (`--graphql` on the first capture), writes the fetched bytes verbatim to `upstream.<ext>`,
      derives the full `openapi.json`, and records `origin`, `upstreamFormat` and
      `upstream.*` (incl. `contentHash`). Then verify the coverage yourself and
      claim `coverage: full` / `completeness: complete` (`--complete` writes both).

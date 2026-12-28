@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { contentHash, decodeSpecBytes } from './convert.js';
+import { fetchIntrospection, introspectionSchema, schemaFacts } from './graphql.js';
 import { adaptorDir, registryRoot, sourcePath } from './paths.js';
 import type { SpecSource } from './types.js';
 import { readJsonSafe as readJson } from './util.js';
@@ -13,7 +14,7 @@ import { readJsonSafe as readJson } from './util.js';
  * whose bytes move on every fetch.
  */
 
-export type DriftVerdict = 'same' | 'changed' | 'unreachable' | 'manual';
+export type DriftVerdict = 'same' | 'changed' | 'unreachable';
 
 export interface DriftTarget {
   adaptor: string;
@@ -22,8 +23,8 @@ export interface DriftTarget {
   url: string;
   /** `sha256:<hex>` recorded at capture; absent when it can't be re-fetched with a plain GET. */
   expected?: string;
-  /** Why a target needs a hand check instead of a GET. */
-  manual?: string;
+  /** A GraphQL endpoint: re-run the introspection query and compare the schemas, not the bytes. */
+  graphql?: boolean;
 }
 
 export interface DriftRow extends DriftTarget {
@@ -49,11 +50,7 @@ export function driftTargets(adaptor: string, src: SpecSource): DriftTarget[] {
     | { specUrl?: string; format?: string; contentHash?: string; parts?: { file: string; specUrl: string; contentHash: string }[] }
     | undefined;
   if (up?.specUrl && up.contentHash) {
-    const manual =
-      up.format === 'graphql-introspection'
-        ? 'GraphQL introspection: POST the query in upstream.note and compare the schemas, not the bytes'
-        : undefined;
-    out.push({ adaptor, file: 'upstream', url: up.specUrl, expected: up.contentHash, manual });
+    out.push({ adaptor, file: 'upstream', url: up.specUrl, expected: up.contentHash, ...(up.format === 'graphql-introspection' ? { graphql: true } : {}) });
   }
   for (const part of up?.parts ?? []) {
     out.push({ adaptor, file: part.file, url: part.specUrl, expected: part.contentHash });
@@ -88,8 +85,8 @@ export function allDriftTargets(only?: string): DriftTarget[] {
 }
 
 export async function checkTarget(target: DriftTarget, timeoutMs = 120_000): Promise<DriftRow> {
-  if (target.manual) return { ...target, verdict: 'manual', detail: target.manual };
   try {
+    if (target.graphql) return await checkGraphql(target, timeoutMs);
     const res = await fetch(driftUrl(target.url), {
       headers: { accept: 'application/json, application/yaml, text/yaml, */*' },
       signal: AbortSignal.timeout(timeoutMs),
@@ -108,6 +105,18 @@ export async function checkTarget(target: DriftTarget, timeoutMs = 120_000): Pro
   } catch (err) {
     return { ...target, verdict: 'unreachable', detail: (err as Error).message };
   }
+}
+
+async function checkGraphql(target: DriftTarget, timeoutMs: number): Promise<DriftRow> {
+  const committed = committedPath(target);
+  if (!committed) return { ...target, verdict: 'changed', detail: 'no committed upstream' };
+  const facts = (text: string) => schemaFacts(introspectionSchema(JSON.parse(text))!);
+  const was = facts(readFileSync(committed, 'utf8'));
+  const now = facts(await fetchIntrospection(target.url, timeoutMs));
+  const added = [...now].filter((f) => !was.has(f)).length;
+  const removed = [...was].filter((f) => !now.has(f)).length;
+  if (!added && !removed) return { ...target, verdict: 'same', detail: '' };
+  return { ...target, verdict: 'changed', detail: `schema: +${added} -${removed} declarations` };
 }
 
 /** The committed bytes of a target, for a caller that wants to diff. */

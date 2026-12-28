@@ -8,7 +8,7 @@
  * hold: the upstream bytes are written exactly as fetched and hashed in the same
  * pass, so the hash can never describe a different file than the one committed.
  *
- * Four upstream formats are recognised and each maps to the origin AGENTS.md
+ * Five upstream formats are recognised and each maps to the origin AGENTS.md
  * prescribes for it:
  *
  *  | detected                    | origin         | openapi.json is…                    |
@@ -17,22 +17,25 @@
  *  | Swagger 2.0                 | converted      | swaggerToOpenApi(upstream)          |
  *  | Google Discovery            | converted      | discoveryToOpenApi(upstream)        |
  *  | Smithy 2.0 JSON AST (AWS)   | converted      | smithyToOpenApi(upstream)           |
+ *  | GraphQL introspection       | converted      | graphqlToOpenApi(upstream, config)  |
  *
  * A YAML upstream is parsed with the `yaml` package (a devDependency, imported
  * lazily so the published runtime never needs it) and the *original YAML bytes*
  * are what get committed and hashed — the JSON rendering is a derivative.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { discoveryToOpenApi } from './discovery.js';
+import { fetchIntrospection, graphqlToOpenApi, introspectionSchema, type GraphqlConfig } from './graphql.js';
 import { smithyToOpenApi } from './smithy.js';
 import { swaggerToOpenApi } from './swagger.js';
 import type { SpecOrigin } from './types.js';
 import { countOperations } from './util.js';
 
 /** What kind of machine spec the fetched bytes are. */
-export type UpstreamKind = 'openapi' | 'swagger' | 'discovery' | 'smithy';
+export type UpstreamKind = 'openapi' | 'swagger' | 'discovery' | 'smithy' | 'graphql';
 
 export interface DetectedUpstream {
   kind: UpstreamKind;
@@ -85,9 +88,10 @@ export function detect(doc: any, ext: 'json' | 'yaml'): Omit<DetectedUpstream, '
   if (typeof doc?.smithy === 'string' && doc?.shapes && typeof doc.shapes === 'object') {
     return { kind: 'smithy', format: `smithy-${doc.smithy}`, origin: 'converted', ext };
   }
+  if (introspectionSchema(doc)) return { kind: 'graphql', format: 'graphql-introspection', origin: 'converted', ext };
   throw new Error(
     `Unrecognised upstream spec (openapi=${doc?.openapi} swagger=${doc?.swagger} kind=${doc?.kind}). ` +
-      'Supported: OpenAPI 3.x, Swagger 2.0, Google Discovery, Smithy JSON AST.'
+      'Supported: OpenAPI 3.x, Swagger 2.0, Google Discovery, Smithy JSON AST, GraphQL introspection.'
   );
 }
 
@@ -186,7 +190,7 @@ export function normalizeResponseCodes(openapi: any): string[] {
   return rewritten;
 }
 
-export function buildOpenapi(doc: any, adaptor: string, ext: 'json' | 'yaml'): BuildResult {
+export function buildOpenapi(doc: any, adaptor: string, ext: 'json' | 'yaml', graphql?: GraphqlConfig): BuildResult {
   const detected = detect(doc, ext);
   switch (detected.kind) {
     case 'openapi': {
@@ -216,6 +220,11 @@ export function buildOpenapi(doc: any, adaptor: string, ext: 'json' | 'yaml'): B
       const { openapi, warnings } = smithyToOpenApi(doc, adaptor);
       return { detected, openapi, warnings };
     }
+    case 'graphql': {
+      if (!graphql) throw new Error(`${adaptor}: a GraphQL upstream needs a graphql.json beside it (see src/graphql.ts)`);
+      const { openapi, warnings } = graphqlToOpenApi(doc, adaptor, graphql);
+      return { detected, openapi, warnings };
+    }
   }
 }
 
@@ -231,6 +240,8 @@ export interface CaptureOptions {
   today: string;
   /** Pre-fetched bytes (tests, or a spec already on disk). Skips the network. */
   bytes?: string;
+  /** `specUrl` is a GraphQL endpoint: POST the introspection query to it. */
+  graphql?: boolean;
 }
 
 export interface CaptureResult extends BuildResult {
@@ -260,6 +271,7 @@ export function decodeSpecBytes(bytes: Uint8Array): string {
  */
 export async function capture(opts: CaptureOptions): Promise<CaptureResult> {
   let text = opts.bytes;
+  if (text === undefined && opts.graphql) text = await fetchIntrospection(opts.specUrl);
   if (text === undefined) {
     const res = await fetch(opts.specUrl, { headers: { accept: 'application/json, application/yaml, text/yaml, */*' } });
     if (!res.ok) throw new Error(`Fetch failed: ${res.status} ${res.statusText} — ${opts.specUrl}`);
@@ -267,7 +279,9 @@ export async function capture(opts: CaptureOptions): Promise<CaptureResult> {
   }
 
   const { doc, ext } = await parseSpec(text);
-  const built = buildOpenapi(doc, opts.adaptor, ext);
+  const configPath = join(dirname(opts.upstreamBase), 'graphql.json');
+  const config = existsSync(configPath) ? (JSON.parse(readFileSync(configPath, 'utf8')) as GraphqlConfig) : undefined;
+  const built = buildOpenapi(doc, opts.adaptor, ext, config);
 
   // The verbatim copy is the bytes as fetched — no reserialisation, no reformat.
   const upstreamPath = `${opts.upstreamBase}.${ext}`;

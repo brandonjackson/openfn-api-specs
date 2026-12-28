@@ -371,6 +371,7 @@ async function cmdConvert(argv: string[]): Promise<void> {
     upstreamBase: join(dir, 'upstream'),
     openapiTarget: openapiPath(adaptor.name),
     today: today(),
+    graphql: argv.includes('--graphql') || (existing.upstream?.format === 'graphql-introspection' && existing.upstream.specUrl === url),
     ...(from ? { bytes: decodeSpecBytes(readFileSync(from)) } : {}),
   });
 
@@ -466,14 +467,14 @@ async function cmdDrift(argv: string[]): Promise<void> {
     console.log(JSON.stringify(rows, null, 2));
     return;
   }
-  const ICON = { same: '✓', changed: '!', unreachable: '?', manual: '·' } as const;
+  const ICON = { same: '✓', changed: '!', unreachable: '?' } as const;
   for (const r of rows) {
     if (r.verdict === 'same') continue;
     console.log(`  ${ICON[r.verdict]} ${r.verdict.padEnd(11)} ${r.adaptor.padEnd(18)} ${r.file.padEnd(34)} ${r.detail}`);
   }
   const tally = (v: string) => rows.filter((r) => r.verdict === v).length;
   console.log(`\n${'─'.repeat(60)}`);
-  console.log(`  same:${tally('same')}  changed:${tally('changed')}  unreachable:${tally('unreachable')}  manual:${tally('manual')}`);
+  console.log(`  same:${tally('same')}  changed:${tally('changed')}  unreachable:${tally('unreachable')}`);
 }
 
 async function cmdSite(argv: string[]): Promise<void> {
@@ -519,12 +520,12 @@ const USAGE = `Usage: pnpm specs <command>
   report [--json] [--refresh] [--stale=<days>]
                                 Feedback buckets (ok/incomplete/stale/missing/new/wrong).
   drift [<a>] [--json]          Re-fetch every committed upstream and compare its sha256 with
-                                the recorded hash (same / changed / unreachable / manual).
+                                the recorded hash (same / changed / unreachable).
                                 Read-only; \`changed\` means the bytes moved, see AGENTS.md.
   missing                       Print adaptors with no OpenAPI spec (newline-separated).
   instructions <a…|--missing|--all>
                                 Emit agentic work order(s) for finding/generating specs.
-  convert <a> [--url=<specUrl>] [--from=<file>] [--complete] [--note=<text>]
+  convert <a> [--url=<specUrl>] [--graphql] [--from=<file>] [--complete] [--note=<text>]
   convert <a> --add-part=<specUrl> --part=<name> [--from=<file>]
                                 Capture an upstream machine spec (OpenAPI 3.x / Swagger 2.0 /
                                 Google Discovery): commit it verbatim as upstream.<ext>, derive

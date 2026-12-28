@@ -5,22 +5,33 @@
   "x-openfn-adaptor": "openboxes",
   "x-source": {
     "openapi": "#/components/schemas/PartialReceipt",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2026-12-28"
   },
   "type": "object",
-  "description": "A (possibly draft) receipt against an inbound shipment. Saved only when receiptStatus is COMPLETE.",
+  "description": "The receiving state of a shipment: its pending receipt, or what is left to receive (PartialReceipt.toJson). Keys with dots are literal.",
   "properties": {
-    "receipt.id": {
+    "receiptId": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Pending receipt id; null when none has been saved."
     },
     "receiptStatus": {
-      "type": "string",
-      "description": "PENDING, COMPLETE or ROLLBACK."
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The status posted in the request is not stored, so reads always answer `PENDING`.",
+      "enum": [
+        "PENDING",
+        "CHECKING",
+        "COMPLETED",
+        "ROLLBACK",
+        null
+      ]
     },
-    "shipment.id": {
+    "shipmentId": {
       "type": [
         "string",
         "null"
@@ -42,6 +53,14 @@
       "type": [
         "string",
         "null"
+      ],
+      "enum": [
+        "CREATED",
+        "PENDING",
+        "SHIPPED",
+        "PARTIALLY_RECEIVED",
+        "RECEIVED",
+        null
       ]
     },
     "origin.id": {
@@ -72,19 +91,61 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "`MM/dd/yyyy HH:mm XXX`, for example `06/23/2018 14:30 +00:00`."
     },
     "dateDelivered": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "`MM/dd/yyyy HH:mm XXX`, for example `06/23/2018 14:30 +00:00`."
     },
     "containers": {
       "type": "array",
       "items": {
         "$ref": "PartialReceiptContainer.json"
       }
+    },
+    "requisition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Requisition id."
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Return order id."
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipient": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "UserRef.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "isShipmentFromPurchaseOrder": {
+      "type": [
+        "boolean",
+        "null"
+      ]
     }
   }
 }

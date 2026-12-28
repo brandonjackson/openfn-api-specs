@@ -29,7 +29,7 @@ Decide once, up front, and record the decision in `source.json.attempts[]`.
 | you found | origin | upstreamFormat | completeness |
 | --- | --- | --- | --- |
 | the vendor's own OpenAPI 3.x (JSON or YAML) | `found-openapi` | `openapi-3.0` / `openapi-3.1` | `complete` (implied) |
-| Swagger 2.0, Google Discovery, Postman, WSDL, GraphQL SDL, OData CSDL | `converted` | `swagger-2.0`, `google-discovery`, `postman`, `wsdl`, `graphql-sdl`, `csdl` | `complete` once the conversion covers everything |
+| Swagger 2.0, Google Discovery, Postman, WSDL, GraphQL SDL, OData CSDL | `converted` | `swagger-2.0`, `google-discovery`, `postman`, `wsdl`, `graphql-introspection`, `csdl` | `complete` once the conversion covers everything |
 | prose docs only | `generated` | `docs` | `best-effort`, reason `docs-only` (or `partial-docs`) |
 | no vendor REST API (DB, protocol, internal) | `synthesized` | `adaptor-surface` | `complete` once every adaptor op is modelled |
 

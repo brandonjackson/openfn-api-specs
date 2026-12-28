@@ -45,6 +45,7 @@ import addFormatsModule from 'ajv-formats';
 // runtime value is X itself; `.default` is X in both worlds.
 const Ajv2020 = Ajv2020Module.default;
 const addFormats = addFormatsModule.default;
+import { graphqlRootField } from './graphql.js';
 import { parseSpec, type ParsedOperation, type ParsedSpec } from './spec-parser.js';
 
 /** One observed request/response pair, as sent and received. */
@@ -752,9 +753,25 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   // literal characters (a partly literal segment beats a bare parameter).
   matchers.sort((a, b) => b.literals - a.literals || a.params - b.params || b.literalChars - a.literalChars);
 
+  // Every GraphQL request is the same POST, so its spec gives each root field a
+  // `/graphql#<field>` variant (src/graphql.ts); the document in the body says
+  // which one a request is. A field the spec lacks falls back to the bare path.
+  const matchGraphql = (method: string, path: string, requestBody: unknown): ParsedOperation | undefined => {
+    const root = graphqlRootField(requestBody);
+    if (!root) return undefined;
+    const names = root.mutation ? [`${root.field}Mutation`, root.field] : [root.field];
+    for (const name of names) {
+      const hit = matchers.find((c) => c.op.method === method && c.op.path.endsWith(`#${name}`) && c.regex.test(path));
+      if (hit) return hit.op;
+    }
+    return undefined;
+  };
+
   const match = (method: string, path: string, requestBody?: unknown): ParsedOperation | undefined => {
     const m = method.toUpperCase();
     const p = normalizePath(path);
+    const graphql = matchGraphql(m, p, requestBody);
+    if (graphql) return graphql;
     // Tiers, each already ordered most-specific first: a template whose
     // discriminator the request's query (or flat body) satisfies; a bare template; a
     // flag-only discriminator the request lacks (signalled out of band, e.g.
@@ -926,7 +943,10 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     const segs = respNode.$ref
       ? [...String(respNode.$ref).replace(/^#\//, '').split('/').map((s: string) => s.replace(/~1/g, '/').replace(/~0/g, '~')), 'content', media, 'schema']
       : ['paths', op.path, methodLower, 'responses', sk, 'content', media, 'schema'];
-    const sparse = op.method === 'GET' && isSuccessKey(sk) && selectsFields(ex.path, queryParams(op));
+    // A GraphQL response always carries just the selected fields.
+    const sparse =
+      isSuccessKey(sk) &&
+      (op.method === 'GET' ? selectsFields(ex.path, queryParams(op)) : op.path.includes('#') && graphqlRootField(ex.requestBody) !== undefined);
     const v = validatorFor(segs, sparse ? 'sparse' : 'response');
     if (v instanceof Error) {
       violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `response schema failed to compile: ${v.message}` });

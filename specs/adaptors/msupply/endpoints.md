@@ -1,8 +1,8 @@
-# Open mSupply GraphQL API (msupply) v3.4.0
+# Open mSupply GraphQL API (msupply) v3.5.0
 
 <!-- derived from openapi.json by `pnpm specs index msupply` — do not edit by hand -->
 
-base: https://demo-open.msupply.org | auth: http/bearer (JWT) | 331 operations in 53 resources
+base: https://demo-open.msupply.org | auth: http/bearer (JWT) | 381 operations in 54 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -190,6 +190,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 
 ## names
 - POST /graphql#names — names: Query omSupply "name" entries
+- POST /graphql#nameTags — nameTags: Every name tag (maintained in legacy mSupply), sorted by name
 - POST /graphql#nameProperties — nameProperties: GraphQL query `nameProperties`
 - POST /graphql#updateNameProperties — updateNameProperties: GraphQL mutation `updateNameProperties`
 
@@ -218,6 +219,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#patient — patient: GraphQL query `patient`
 - POST /graphql#patientSearch — patientSearch: GraphQL query `patientSearch`
 - POST /graphql#insertPatient — insertPatient: Inserts a new patient (without document data)
+- POST /graphql#getOrCreateUnnamedPatient — getOrCreateUnnamedPatient: The store's unnamed patient, the one record its walk-in visits are dispensed to: created on the first call, the same rec
 - POST /graphql#updatePatient — updatePatient: Updates a new patient (without document data)
 - POST /graphql#updatePatientCustomFields — updatePatientCustomFields: Update a patient's new-system custom property values (`custom_fields`)
 - POST /graphql#linkPatientToStore — linkPatientToStore: Links a patient to a store and thus effectively to a site
@@ -243,6 +245,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## prescriptions
 - POST /graphql#prescriptionRequest — prescriptionRequest: GraphQL query `prescriptionRequest`
 - POST /graphql#prescriptionRequests — prescriptionRequests: GraphQL query `prescriptionRequests`
+- POST /graphql#commonMedicines — commonMedicines: The medicines a store shows as cards on the Simple dispensing screen, in card order (#2188)
 - POST /graphql#insertPrescription — insertPrescription: GraphQL mutation `insertPrescription`
 - POST /graphql#updatePrescription — updatePrescription: GraphQL mutation `updatePrescription`
 - POST /graphql#deletePrescription — deletePrescription: GraphQL mutation `deletePrescription`
@@ -250,6 +253,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#insertPrescriptionLine — insertPrescriptionLine: GraphQL mutation `insertPrescriptionLine`
 - POST /graphql#updatePrescriptionLine — updatePrescriptionLine: GraphQL mutation `updatePrescriptionLine`
 - POST /graphql#deletePrescriptionLine — deletePrescriptionLine: GraphQL mutation `deletePrescriptionLine`
+- POST /graphql#insertPrescriptionServiceLine — insertPrescriptionServiceLine: GraphQL mutation `insertPrescriptionServiceLine`
+- POST /graphql#updatePrescriptionServiceLine — updatePrescriptionServiceLine: GraphQL mutation `updatePrescriptionServiceLine`
+- POST /graphql#deletePrescriptionServiceLine — deletePrescriptionServiceLine: GraphQL mutation `deletePrescriptionServiceLine`
 - POST /graphql#batchPrescription — batchPrescription: GraphQL mutation `batchPrescription`
 - POST /graphql#insertPrescriptionRequest — insertPrescriptionRequest: GraphQL mutation `insertPrescriptionRequest`
 - POST /graphql#updatePrescriptionRequest — updatePrescriptionRequest: GraphQL mutation `updatePrescriptionRequest`
@@ -257,6 +263,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#upsertPrescriptionRequestLine — upsertPrescriptionRequestLine: GraphQL mutation `upsertPrescriptionRequestLine`
 - POST /graphql#deletePrescriptionRequestLine — deletePrescriptionRequestLine: GraphQL mutation `deletePrescriptionRequestLine`
 - POST /graphql#batchPrescriptionRequest — batchPrescriptionRequest: The list's mass delete — atomic, so a selection is never partly removed.
+- POST /graphql#replaceCommonMedicines — replaceCommonMedicines: Replaces a store's common medicines with this list, in this order (#2188)
 
 ## printers
 - POST /graphql#labelPrinterSettings — labelPrinterSettings: GraphQL query `labelPrinterSettings`
@@ -322,13 +329,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#deleteRequestRequisitionLine — deleteRequestRequisitionLine: GraphQL mutation `deleteRequestRequisitionLine`
 
 ## requisitions
-- POST /graphql#requisitionLineChart — requisitionLineChart: GraphQL query `requisitionLineChart`
+- POST /graphql#requisitionLineChart — requisitionLineChart: A request requisition line's consumption history and stock evolution
 - POST /graphql#requisitionLineForecastPreview — requisitionLineForecastPreview: An item's request line as the line editor's draft would save it, under a chosen forecast method, without saving anything
 - POST /graphql#responseRequisitionStats — responseRequisitionStats: GraphQL query `responseRequisitionStats`
 - POST /graphql#requisitionCounts — requisitionCounts: GraphQL query `requisitionCounts`
 - POST /graphql#requisition — requisition: GraphQL query `requisition`
 - POST /graphql#requisitions — requisitions: GraphQL query `requisitions`
 - POST /graphql#requisitionByNumber — requisitionByNumber: GraphQL query `requisitionByNumber`
+- POST /graphql#requisitionLines — requisitionLines: GraphQL query `requisitionLines`
+- POST /graphql#consumptionEstimates — consumptionEstimates: The store's estimated consumption, entered for a store without consumption history of its own and added on top of real c
 - POST /graphql#batchResponseRequisition — batchResponseRequisition: GraphQL mutation `batchResponseRequisition`
 - POST /graphql#useSuggestedQuantity — useSuggestedQuantity: Set requested for each line in request requisition to calculated
 - POST /graphql#addFromMasterList — addFromMasterList: Add requisition lines from master item master list
@@ -428,6 +437,49 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#manualSync — manualSync: GraphQL mutation `manualSync`
 - POST /graphql#setSyncPaused — setSyncPaused: Pause or resume sync (server admin only)
 - POST /graphql#insertSyncMessage — insertSyncMessage: GraphQL mutation `insertSyncMessage`
+
+## tenders
+- POST /graphql#tenders — tenders: The store's tenders
+- POST /graphql#tender — tender: GraphQL query `tender`
+- POST /graphql#tenderEstimatedCosts — tenderEstimatedCosts: Each tender line's price per unit from what the store has paid before, for the Estimated Costs report
+- POST /graphql#tenderLines — tenderLines: The tender's lines in line-number order, each with its incomplete and duplicate marks
+- POST /graphql#tenderItemHistory — tenderItemHistory: The item's history in the store, for the tender line window: what the store last paid, its average price, AMC, use and d
+- POST /graphql#tenderConfirmPermission — tenderConfirmPermission: Whether the user can confirm the tender and, if not, why: the "confirm tenders" ability, or the store's "confirm own ten
+- POST /graphql#tenderSuppliers — tenderSuppliers: The tender's invited suppliers, in supplier name order, with their response details and how each responded
+- POST /graphql#tenderInvitableSuppliers — tenderInvitableSuppliers: The store's suppliers that can be invited to the tender and aren't yet, in name order: not stores, not on hold and not a
+- POST /graphql#tenderHshConnected — tenderHshConnected: Whether the central server is connected to Health Supply Hub, so a tender can be advertised through it
+- POST /graphql#tenderSupplierDocuments — tenderSupplierDocuments: The invited supplier's documents and its quotes' photos and attachments, with at least one version that hasn't been remo
+- POST /graphql#tenderExchangeRates — tenderExchangeRates: The tender's exchange rates, each with how many of its quotes are in that currency
+- POST /graphql#tenderEvaluationLines — tenderEvaluationLines: The tender's lines as the Evaluate tab lists them, each with its quotes and counts, and the tender's counts
+- POST /graphql#tenderEvaluationLine — tenderEvaluationLine: One tender line with its quotes, for its line page
+- POST /graphql#tenderQuotes — tenderQuotes: The tender's quotes, in line-number then supplier-name order: every quote, an invited supplier's, a line's, or one suppl
+- POST /graphql#supplierTenderQuotes — supplierTenderQuotes: The supplier's quotes on the store's tenders at every status, the newest tender's first and each tender's in line-number
+- POST /graphql#insertTender — insertTender: GraphQL mutation `insertTender`
+- POST /graphql#updateTender — updateTender: Changes the plan details
+- POST /graphql#deleteTenders — deleteTenders: One result per id
+- POST /graphql#duplicateTenders — duplicateTenders: One copy per id
+- POST /graphql#finaliseTender — finaliseTender: GraphQL mutation `finaliseTender`
+- POST /graphql#removeTenderDocumentVersion — removeTenderDocumentVersion: GraphQL mutation `removeTenderDocumentVersion`
+- POST /graphql#insertTenderLine — insertTenderLine: Adds a line after the tender's last line
+- POST /graphql#updateTenderLine — updateTenderLine: Changes one line's quantity, notes or estimated price
+- POST /graphql#deleteTenderLines — deleteTenderLines: One result per id
+- POST /graphql#moveTenderLines — moveTenderLines: GraphQL mutation `moveTenderLines`
+- POST /graphql#importTenderLines — importTenderLines: Adds every row as a line, or none
+- POST /graphql#confirmTender — confirmTender: Moves a tender in Planning to Confirmed
+- POST /graphql#returnTenderToPlanning — returnTenderToPlanning: Moves a confirmed tender back to Planning, clearing its confirmation
+- POST /graphql#markTenderAsSent — markTenderAsSent: Moves a confirmed tender to Advertised, giving each invited supplier with no date sent today's date
+- POST /graphql#updateTenderAdvertisingRoute — updateTenderAdvertisingRoute: Changes how suppliers are reached, while the tender is in Planning
+- POST /graphql#insertTenderSuppliers — insertTenderSuppliers: Invites the suppliers, all of them or none
+- POST /graphql#deleteTenderSuppliers — deleteTenderSuppliers: One result per invited supplier
+- POST /graphql#updateTenderSupplier — updateTenderSupplier: Changes an invited supplier's response details
+- POST /graphql#updateTenderExchangeRates — updateTenderExchangeRates: Changes the tender's exchange rates and confirms them, all in one action
+- POST /graphql#evaluateTenderQuote — evaluateTenderQuote: Judges a quote: its outcome, preferred mark, rank, price adjustment and evaluator comment
+- POST /graphql#updateTenderLineEvaluation — updateTenderLineEvaluation: Changes a tender line's evaluation note, or returns its ranks to cost order
+- POST /graphql#updateTenderQuote — updateTenderQuote: Changes one quote's details, with a reason, keeping how it was judged
+- POST /graphql#deleteTenderQuote — deleteTenderQuote: Deletes one quote with its documents, with a reason
+- POST /graphql#uploadTenderToHsh — uploadTenderToHsh: Uploads a confirmed tender to Health Supply Hub as a draft, and returns it still Confirmed: the user invites suppliers a
+- POST /graphql#checkTenderOnHsh — checkTenderOnHsh: Reads where an uploaded tender has got to on Health Supply Hub
+- POST /graphql#downloadTenderQuotesFromHsh — downloadTenderQuotesFromHsh: Downloads the quotes suppliers submitted on Health Supply Hub into the tender, once HSH has closed it
 
 ## to
 - POST /graphql#addToOutboundShipmentFromMasterList — addToOutboundShipmentFromMasterList: Add invoice lines from master item master list
