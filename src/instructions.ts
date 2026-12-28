@@ -99,7 +99,7 @@ export function instructionsFor(adaptor: AdaptorInfo): string {
         adaptor: name,
         npm,
         origin: rest ? 'found-openapi | converted | generated' : 'synthesized',
-        upstreamFormat: rest ? 'openapi-3.1 | swagger-2.0 | google-discovery | graphql-sdl | docs' : 'adaptor-surface',
+        upstreamFormat: rest ? 'openapi-3.1 | swagger-2.0 | google-discovery | graphql-introspection | docs' : 'adaptor-surface',
         coverage: 'full',
         completeness: rest ? 'complete | best-effort' : 'complete',
         completenessReason: 'required when best-effort: docs-only | private-api | partial-docs',

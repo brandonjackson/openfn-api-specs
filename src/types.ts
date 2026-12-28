@@ -22,7 +22,7 @@ export type SpecCompleteness = 'complete' | 'best-effort';
 export interface SpecUpstream {
   /** Where the upstream spec was fetched from. */
   specUrl: string;
-  /** Upstream format as fetched (e.g. 'openapi-3.1', 'swagger-2.0', 'graphql-sdl'). */
+  /** Upstream format as fetched (e.g. 'openapi-3.1', 'swagger-2.0', 'graphql-introspection'). */
   format: string;
   /** sha256 of upstream.json as fetched — the drift detector. */
   contentHash: string;
@@ -99,7 +99,7 @@ export interface SpecSource {
   npm: string;
   origin: SpecOrigin;
   /** The upstream format before any conversion (e.g. 'openapi-3.1', 'swagger-2.0',
-   *  'google-discovery', 'graphql-sdl', 'docs', 'adaptor-surface'). */
+   *  'google-discovery', 'graphql-introspection', 'docs', 'adaptor-surface'). */
   upstreamFormat: string;
   /** Whether openapi.json is the full API ('full') or a derived view ('subset'). */
   coverage?: SpecCoverage;

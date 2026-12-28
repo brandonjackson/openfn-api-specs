@@ -5,27 +5,26 @@
   "x-openfn-adaptor": "openboxes",
   "x-source": {
     "openapi": "#/components/schemas/StockMovement",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2026-12-28"
   },
   "type": "object",
-  "description": "A stock movement: an outbound (or inbound) transfer of stock between two locations. Responses always carry `id`; request bodies carry a subset.",
+  "description": "A stock movement: a transfer of stock between two locations, backed by a requisition or, for some inbound movements, only by a shipment (StockMovement.toJson).",
   "properties": {
     "id": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Requisition id, or shipment id for a shipment-based (inbound) stock movement."
     },
     "name": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Generated from origin, destination, date, stocklist, tracking number and description."
     },
     "description": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "identifier": {
       "type": [
         "string",
         "null"
@@ -35,81 +34,173 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "For a requisition-based stock movement, a StockMovementStatusCode (`CREATED`, `REQUESTING`, `REQUESTED`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `PICKING`, `PICKED`, `PENDING`, `PACKED`, `DISPATCHED`, `CANCELED`). For a shipment-based one, `PENDING` or `ISSUED`."
+    },
+    "displayStatus": {
+      "$ref": "StatusMetaData.json"
+    },
+    "identifier": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Request number or shipment number."
     },
     "origin": {
-      "anyOf": [
-        {
-          "allOf": [
-            {
-              "$ref": "LocationRef.json"
-            }
-          ]
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "StockMovementLocation.json"
     },
     "destination": {
-      "anyOf": [
-        {
-          "allOf": [
-            {
-              "$ref": "LocationRef.json"
-            }
+      "$ref": "StockMovementLocation.json"
+    },
+    "order": {
+      "type": "object",
+      "description": "The return order; its fields are null when the stock movement is not a return.",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
           ]
         },
-        {
-          "type": "null"
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orderNumber": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
-      ]
+      }
+    },
+    "hasManageInventory": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the origin manages inventory."
     },
     "stocklist": {
-      "anyOf": [
-        {
-          "allOf": [
-            {
-              "$ref": "LocationRef.json"
-            }
+      "type": "object",
+      "description": "The stocklist it was created from; its fields are null when there is none.",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
           ]
         },
-        {
-          "type": "null"
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
-      ]
+      }
     },
-    "requestedBy": {
+    "replenishmentType": {
       "anyOf": [
         {
           "allOf": [
             {
-              "$ref": "UserRef.json"
+              "$ref": "EnumValue.json"
             }
           ]
         },
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "Replenishment type of the stocklist: `PUSH` or `PULL`."
     },
     "dateRequested": {
       "type": [
         "string",
         "null"
       ],
-      "description": "MM/DD/YYYY."
+      "description": "`MM/dd/yyyy`."
+    },
+    "dateCreated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "`MM/dd/yyyy`."
     },
     "dateShipped": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "`MM/dd/yyyy HH:mm XXX`, for example `06/23/2018 14:30 +00:00`. This is the expected shipping date of the shipment."
     },
-    "shipmentType": {
+    "expectedDeliveryDate": {
       "type": [
         "string",
         "null"
+      ],
+      "description": "`MM/dd/yyyy HH:mm XXX`, for example `06/23/2018 14:30 +00:00`."
+    },
+    "dateDeliveryRequested": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO 8601 date-time (Grails default JSON date)."
+    },
+    "lastUpdated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO 8601 date-time (Grails default JSON date)."
+    },
+    "shipmentType": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "ShipmentType.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currentStatus": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Current shipment status. Set only for requisition-based stock movements.",
+      "enum": [
+        "CREATED",
+        "PENDING",
+        "SHIPPED",
+        "PARTIALLY_RECEIVED",
+        "RECEIVED",
+        null
+      ]
+    },
+    "shipmentStatus": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Shipment status.",
+      "enum": [
+        "CREATED",
+        "PENDING",
+        "SHIPPED",
+        "PARTIALLY_RECEIVED",
+        "RECEIVED",
+        null
       ]
     },
     "trackingNumber": {
@@ -130,35 +221,281 @@
         "null"
       ]
     },
+    "currentEvent": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "Event.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Most recent event of the requisition."
+    },
+    "requestedBy": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "UserRef.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "lineItems": {
       "type": "array",
       "items": {
         "$ref": "StockMovementItem.json"
       }
+    },
+    "lineItemCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "associations": {
+      "type": "object",
+      "properties": {
+        "requisition": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requestNumber": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "CREATED",
+                "EDITING",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "REJECTED",
+                "VERIFYING",
+                "PICKING",
+                "PICKED",
+                "PENDING",
+                "CHECKING",
+                "ISSUED",
+                "RECEIVED",
+                "CANCELED",
+                "DELETED",
+                "ERROR",
+                "DISPATCHED",
+                "REQUESTED",
+                "OPEN",
+                "FULFILLED",
+                "REVIEWING",
+                "CONFIRMING",
+                null
+              ]
+            }
+          }
+        },
+        "shipment": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "shipmentNumber": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "CREATED",
+                "PENDING",
+                "SHIPPED",
+                "PARTIALLY_RECEIVED",
+                "RECEIVED",
+                null
+              ]
+            }
+          }
+        },
+        "shipments": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shipmentNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "CREATED",
+                  "PENDING",
+                  "SHIPPED",
+                  "PARTIALLY_RECEIVED",
+                  "RECEIVED",
+                  null
+                ]
+              }
+            }
+          }
+        },
+        "documents": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Filled when the stock movement is read by id; null on results of create and save calls.",
+          "items": {
+            "$ref": "StockMovementDocument.json"
+          }
+        }
+      }
+    },
+    "approvers": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "UserRef.json"
+      }
+    },
+    "isFromOrder": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Shipped from a purchase order."
+    },
+    "isReturn": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "isShipped": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "isReceived": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "isPartiallyReceived": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "isElectronicType": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "An electronic stock request."
+    },
+    "isPending": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The shipment is still pending."
+    },
+    "shipped": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Same as `isShipped`."
+    },
+    "received": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Same as `isReceived`."
+    },
+    "requestType": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "EnumValue.json"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Requisition type: `STOCK`, `ADHOC`, `IMPORT`, `NON_STOCK` or `DEFAULT`."
+    },
+    "sourceType": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ELECTRONIC",
+        "PAPER",
+        null
+      ]
+    },
+    "picklist": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
-  },
-  "example": {
-    "id": "ff808181644d5e5b01644e5007500001",
-    "name": "new stock movement",
-    "description": "new stock movement",
-    "identifier": "483ZSA",
-    "origin": {
-      "id": "1",
-      "name": "Boston Headquarters"
-    },
-    "destination": {
-      "id": "2",
-      "name": "Miami Warehouse"
-    },
-    "dateRequested": "06/23/2018",
-    "requestedBy": {
-      "id": "1",
-      "name": "Mr Administrator",
-      "firstName": "Mr",
-      "lastName": "Administrator",
-      "email": "admin@example.org",
-      "username": "admin"
-    },
-    "lineItems": []
   }
 }

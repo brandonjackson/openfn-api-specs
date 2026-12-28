@@ -5,20 +5,51 @@
   "x-openfn-adaptor": "openboxes",
   "x-source": {
     "openapi": "#/components/schemas/PutawayItem",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2026-12-28"
   },
   "type": "object",
-  "description": "A candidate or planned putaway line. Keys are flattened dotted paths.",
+  "description": "A candidate or planned putaway line. Keys with dots are literal.",
   "properties": {
     "id": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Order item id; null for a candidate that is not yet on a putaway."
+    },
+    "stockMovement.id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Despite the key, the name of the current (receiving) bin."
+    },
+    "stockMovement.name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Despite the key, the name of the current (receiving) bin."
     },
     "putawayStatus": {
-      "type": "string",
-      "description": "TODO, PENDING or COMPLETED."
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "READY",
+        "PENDING",
+        "COMPLETED",
+        "CANCELED",
+        null
+      ],
+      "description": "`READY` for a candidate, `PENDING` once it is on a putaway."
+    },
+    "transactionNumber": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "currentFacility.id": {
       "type": [
@@ -36,7 +67,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Receiving bin the stock is in now."
     },
     "currentLocation.name": {
       "type": [
@@ -48,7 +80,8 @@
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "description": "Not filled in by any `/api/putaways` action."
     },
     "product.id": {
       "type": [
@@ -56,7 +89,7 @@
         "null"
       ]
     },
-    "productCode": {
+    "product.productCode": {
       "type": [
         "string",
         "null"
@@ -68,23 +101,30 @@
         "null"
       ]
     },
+    "product.displayNameOrDefaultName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "inventoryItem.id": {
       "type": [
         "string",
         "null"
       ]
     },
-    "lotNumber": {
+    "inventoryItem.lotNumber": {
       "type": [
         "string",
         "null"
       ]
     },
-    "expirationDate": {
+    "inventoryItem.expirationDate": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Format `MM/dd/yyyy`."
     },
     "recipient.id": {
       "type": [
@@ -98,11 +138,37 @@
         "null"
       ]
     },
-    "availableBins": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
+    "currentBins": {
+      "type": "string",
+      "description": "Comma-separated bins already holding the product, each as `zone: bin`. Empty in the candidate list."
+    },
+    "preferredBin.id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "preferredBin.name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "preferredBin.zoneId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "preferredBin.zoneName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "currentBinsAbbreviated": {
+      "type": "string",
+      "description": "`currentBins` cut to 25 characters."
     },
     "putawayFacility.id": {
       "type": [
@@ -120,7 +186,8 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "description": "Bin to put the stock into."
     },
     "putawayLocation.name": {
       "type": [
@@ -128,11 +195,37 @@
         "null"
       ]
     },
+    "putawayLocation.zoneId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "putawayLocation.zoneName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "quantity": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "quantityAvailable": {
       "type": [
         "integer",
         "null"
-      ]
+      ],
+      "description": "Quantity on hand in the current bin. Null in the candidate list and after completing."
+    },
+    "splitItems": {
+      "type": "array",
+      "items": {
+        "$ref": "PutawayItem.json"
+      },
+      "description": "Parts of this item going to different bins."
     }
   }
 }
