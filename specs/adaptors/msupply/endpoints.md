@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index msupply` — do not edit by hand -->
 
-base: https://demo-open.msupply.org | auth: http/bearer (JWT) | 381 operations in 54 resources
+base: https://demo-open.msupply.org | auth: http/bearer (JWT) | 381 operations in 52 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -123,6 +123,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#deleteInboundShipment — deleteInboundShipment: GraphQL mutation `deleteInboundShipment`
 - POST /graphql#duplicateInboundShipment — duplicateInboundShipment: GraphQL mutation `duplicateInboundShipment`
 - POST /graphql#deleteInboundShipmentExternal — deleteInboundShipmentExternal: GraphQL mutation `deleteInboundShipmentExternal`
+- POST /graphql#addToInboundShipmentFromMasterList — addToInboundShipmentFromMasterList: GraphQL mutation `addToInboundShipmentFromMasterList`
 - POST /graphql#insertInboundShipmentLine — insertInboundShipmentLine: GraphQL mutation `insertInboundShipmentLine`
 - POST /graphql#insertInboundShipmentExternalLine — insertInboundShipmentExternalLine: GraphQL mutation `insertInboundShipmentExternalLine`
 - POST /graphql#updateInboundShipmentLine — updateInboundShipmentLine: GraphQL mutation `updateInboundShipmentLine`
@@ -201,6 +202,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#updateOutboundShipmentName — updateOutboundShipmentName: GraphQL mutation `updateOutboundShipmentName`
 - POST /graphql#deleteOutboundShipment — deleteOutboundShipment: GraphQL mutation `deleteOutboundShipment`
 - POST /graphql#duplicateOutboundShipment — duplicateOutboundShipment: GraphQL mutation `duplicateOutboundShipment`
+- POST /graphql#addToOutboundShipmentFromMasterList — addToOutboundShipmentFromMasterList: Add invoice lines from master item master list
 - POST /graphql#insertOutboundShipmentLine — insertOutboundShipmentLine: GraphQL mutation `insertOutboundShipmentLine`
 - POST /graphql#updateOutboundShipmentLine — updateOutboundShipmentLine: GraphQL mutation `updateOutboundShipmentLine`
 - POST /graphql#deleteOutboundShipmentLine — deleteOutboundShipmentLine: GraphQL mutation `deleteOutboundShipmentLine`
@@ -295,6 +297,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#purchaseOrderLines — purchaseOrderLines: GraphQL query `purchaseOrderLines`
 - POST /graphql#unitsOrderedInOtherPurchaseOrders — unitsOrderedInOtherPurchaseOrders: GraphQL query `unitsOrderedInOtherPurchaseOrders`
 - POST /graphql#insertPurchaseOrder — insertPurchaseOrder: GraphQL mutation `insertPurchaseOrder`
+- POST /graphql#addToPurchaseOrderFromMasterList — addToPurchaseOrderFromMasterList: GraphQL mutation `addToPurchaseOrderFromMasterList`
 - POST /graphql#updatePurchaseOrder — updatePurchaseOrder: GraphQL mutation `updatePurchaseOrder`
 - POST /graphql#deletePurchaseOrder — deletePurchaseOrder: GraphQL mutation `deletePurchaseOrder`
 - POST /graphql#insertPurchaseOrderLine — insertPurchaseOrderLine: GraphQL mutation `insertPurchaseOrderLine`
@@ -318,16 +321,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#generateReportDefinition — generateReportDefinition: Can be used when developing reports, e.g
 - POST /graphql#csvToExcel — csvToExcel: GraphQL query `csvToExcel`
 
-## request
-- POST /graphql#batchRequestRequisition — batchRequestRequisition: GraphQL mutation `batchRequestRequisition`
-- POST /graphql#insertRequestRequisition — insertRequestRequisition: GraphQL mutation `insertRequestRequisition`
-- POST /graphql#updateRequestRequisition — updateRequestRequisition: GraphQL mutation `updateRequestRequisition`
-- POST /graphql#deleteRequestRequisition — deleteRequestRequisition: GraphQL mutation `deleteRequestRequisition`
-- POST /graphql#insertRequestFromResponseRequisition — insertRequestFromResponseRequisition: GraphQL mutation `insertRequestFromResponseRequisition`
-- POST /graphql#insertRequestRequisitionLine — insertRequestRequisitionLine: GraphQL mutation `insertRequestRequisitionLine`
-- POST /graphql#updateRequestRequisitionLine — updateRequestRequisitionLine: GraphQL mutation `updateRequestRequisitionLine`
-- POST /graphql#deleteRequestRequisitionLine — deleteRequestRequisitionLine: GraphQL mutation `deleteRequestRequisitionLine`
-
 ## requisitions
 - POST /graphql#requisitionLineChart — requisitionLineChart: A request requisition line's consumption history and stock evolution
 - POST /graphql#requisitionLineForecastPreview — requisitionLineForecastPreview: An item's request line as the line editor's draft would save it, under a chosen forecast method, without saving anything
@@ -336,9 +329,16 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#requisition — requisition: GraphQL query `requisition`
 - POST /graphql#requisitions — requisitions: GraphQL query `requisitions`
 - POST /graphql#requisitionByNumber — requisitionByNumber: GraphQL query `requisitionByNumber`
+- POST /graphql#supplierProgramRequisitionSettings — supplierProgramRequisitionSettings: GraphQL query `supplierProgramRequisitionSettings`
+- POST /graphql#hasCustomerProgramRequisitionSettings — hasCustomerProgramRequisitionSettings: GraphQL query `hasCustomerProgramRequisitionSettings`
 - POST /graphql#requisitionLines — requisitionLines: GraphQL query `requisitionLines`
 - POST /graphql#consumptionEstimates — consumptionEstimates: The store's estimated consumption, entered for a store without consumption history of its own and added on top of real c
+- POST /graphql#batchRequestRequisition — batchRequestRequisition: GraphQL mutation `batchRequestRequisition`
 - POST /graphql#batchResponseRequisition — batchResponseRequisition: GraphQL mutation `batchResponseRequisition`
+- POST /graphql#insertRequestRequisition — insertRequestRequisition: GraphQL mutation `insertRequestRequisition`
+- POST /graphql#updateRequestRequisition — updateRequestRequisition: GraphQL mutation `updateRequestRequisition`
+- POST /graphql#deleteRequestRequisition — deleteRequestRequisition: GraphQL mutation `deleteRequestRequisition`
+- POST /graphql#insertRequestFromResponseRequisition — insertRequestFromResponseRequisition: GraphQL mutation `insertRequestFromResponseRequisition`
 - POST /graphql#useSuggestedQuantity — useSuggestedQuantity: Set requested for each line in request requisition to calculated
 - POST /graphql#addFromMasterList — addFromMasterList: Add requisition lines from master item master list
 - POST /graphql#responseAddFromMasterList — responseAddFromMasterList: GraphQL mutation `responseAddFromMasterList`
@@ -347,6 +347,9 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#deleteResponseRequisition — deleteResponseRequisition: GraphQL mutation `deleteResponseRequisition`
 - POST /graphql#supplyRequestedQuantity — supplyRequestedQuantity: Set supply quantity to requested quantity
 - POST /graphql#createRequisitionShipment — createRequisitionShipment: Create shipment for response requisition Will create Outbound Shipment with placeholder lines for each requisition line
+- POST /graphql#insertRequestRequisitionLine — insertRequestRequisitionLine: GraphQL mutation `insertRequestRequisitionLine`
+- POST /graphql#updateRequestRequisitionLine — updateRequestRequisitionLine: GraphQL mutation `updateRequestRequisitionLine`
+- POST /graphql#deleteRequestRequisitionLine — deleteRequestRequisitionLine: GraphQL mutation `deleteRequestRequisitionLine`
 - POST /graphql#refreshAncillaryItems — refreshAncillaryItems: GraphQL mutation `refreshAncillaryItems`
 - POST /graphql#insertResponseRequisitionLine — insertResponseRequisitionLine: GraphQL mutation `insertResponseRequisitionLine`
 - POST /graphql#updateResponseRequisitionLine — updateResponseRequisitionLine: GraphQL mutation `updateResponseRequisitionLine`
@@ -355,8 +358,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## returns
 - POST /graphql#generateSupplierReturnLines — generateSupplierReturnLines: Generates new supplier return lines in memory, based on either stock line ids, or an item id
 - POST /graphql#generateCustomerReturnLines — generateCustomerReturnLines: Generates new customer_return lines in memory, based on supplier return line ids
-- POST /graphql#supplierProgramRequisitionSettings — supplierProgramRequisitionSettings: GraphQL query `supplierProgramRequisitionSettings`
-- POST /graphql#hasCustomerProgramRequisitionSettings — hasCustomerProgramRequisitionSettings: GraphQL query `hasCustomerProgramRequisitionSettings`
 - POST /graphql#insertSupplierReturn — insertSupplierReturn: GraphQL mutation `insertSupplierReturn`
 - POST /graphql#updateSupplierReturn — updateSupplierReturn: GraphQL mutation `updateSupplierReturn`
 - POST /graphql#updateSupplierReturnOtherParty — updateSupplierReturnOtherParty: GraphQL mutation `updateSupplierReturnOtherParty`
@@ -480,11 +481,6 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /graphql#uploadTenderToHsh — uploadTenderToHsh: Uploads a confirmed tender to Health Supply Hub as a draft, and returns it still Confirmed: the user invites suppliers a
 - POST /graphql#checkTenderOnHsh — checkTenderOnHsh: Reads where an uploaded tender has got to on Health Supply Hub
 - POST /graphql#downloadTenderQuotesFromHsh — downloadTenderQuotesFromHsh: Downloads the quotes suppliers submitted on Health Supply Hub into the tender, once HSH has closed it
-
-## to
-- POST /graphql#addToOutboundShipmentFromMasterList — addToOutboundShipmentFromMasterList: Add invoice lines from master item master list
-- POST /graphql#addToInboundShipmentFromMasterList — addToInboundShipmentFromMasterList: GraphQL mutation `addToInboundShipmentFromMasterList`
-- POST /graphql#addToPurchaseOrderFromMasterList — addToPurchaseOrderFromMasterList: GraphQL mutation `addToPurchaseOrderFromMasterList`
 
 ## vaccination
 - POST /graphql#vaccination — vaccination: GraphQL query `vaccination`
