@@ -247,6 +247,27 @@ test('nullable on an enum that does not list null (Stripe, Twilio) admits null a
   assert.equal(check('never').length, 1);
 });
 
+test('a oneOf failure says whether no branch matched or several did', () => {
+  const schema = { oneOf: [{ type: 'object', required: ['id'] }, { type: 'object', required: ['id'], properties: { parent: { type: 'object' } } }] };
+  const c = createConformer({ openapi: '3.0.3', paths: { '/p': { get: { responses: { '200': { content: { 'application/json': { schema } } } } } } } });
+  const check = (responseBody: unknown) => c.check({ method: 'GET', path: '/p', status: 200, responseBody }).map((v) => v.message);
+  assert.deepEqual(check({ id: 'x' }), ['must match exactly one schema in oneOf (matches 2: 0, 1)']);
+  assert.ok(check({}).includes('must match exactly one schema in oneOf (matches none)'));
+  assert.deepEqual(check({ id: 'x', parent: 'p' }), []);
+});
+
+test('a null the spec does not allow is named as one', () => {
+  const schema = { type: 'object', properties: { at: { type: 'string' }, state: { enum: ['on', 'off'] }, rows: { type: 'array', items: { type: 'number' } } } };
+  const c = createConformer({ openapi: '3.0.3', paths: { '/p': { get: { responses: { '200': { content: { 'application/json': { schema } } } } } } } });
+  const v = c.check({ method: 'GET', path: '/p', status: 200, responseBody: { at: null, state: null, rows: [1, null, 'x'] } });
+  assert.deepEqual(v.map((x) => [x.pointer, x.message]), [
+    ['/at', 'must be string (got null)'],
+    ['/state', 'must be one of ["on","off"] (got null)'],
+    ['/rows/1', 'must be number (got null)'],
+    ['/rows/2', 'must be number'],
+  ]);
+});
+
 test('a response to a documented field selection may omit required fields, but not mistype them', () => {
   const Thing = {
     type: 'object',

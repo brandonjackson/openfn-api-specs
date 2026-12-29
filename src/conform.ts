@@ -89,6 +89,10 @@ export type ViolationKind =
   /** The spec's schema itself could not be compiled (dangling $ref, malformed keyword). */
   | 'schema-error';
 
+/** The value a JSON pointer names, or undefined. */
+const valueAt = (body: unknown, pointer: string): unknown =>
+  pointer.split('/').slice(1).reduce<any>((v, k) => v?.[k.replace(/~1/g, '/').replace(/~0/g, '~')], body);
+
 export interface Violation {
   kind: ViolationKind;
   /** 'GET /api/organisationUnits/{id}' — the matched spec operation, when there is one. */
@@ -840,7 +844,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
       .filter((p: any) => p?.in === 'query')
       .map((p: any) => String(p.name));
 
-  const describeErrors = (errors: ErrorObject[] | null | undefined): Array<{ pointer: string; message: string }> => {
+  const describeErrors = (errors: ErrorObject[] | null | undefined, body: unknown): Array<{ pointer: string; message: string }> => {
     const out: Array<{ pointer: string; message: string }> = [];
     const seenMsgs = new Set<string>();
     for (const e of errors ?? []) {
@@ -852,9 +856,17 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
         message = `missing required property '${e.params.missingProperty}'`;
       } else if (e.keyword === 'enum' && Array.isArray(e.params?.allowedValues)) {
         message = `must be one of ${JSON.stringify(e.params.allowedValues)}`;
+      } else if (e.keyword === 'oneOf') {
+        // Matching no branch and matching several are different faults: the
+        // second is usually the spec's (one branch is a subtype of another).
+        const matched = e.params?.passingSchemas as number[] | null | undefined;
+        message += matched?.length ? ` (matches ${matched.length}: ${matched.join(', ')})` : ' (matches none)';
       } else if (e.keyword === 'type') {
         message = `must be ${e.params?.type}`;
       }
+      // A null where the spec declares a plain type is its own kind of fault: often
+      // the spec's, for never saying the field is nullable.
+      if (['type', 'enum', 'const', 'oneOf', 'anyOf'].includes(e.keyword) && valueAt(body, e.instancePath) === null) message += ' (got null)';
       const sig = `${pointer}|${message}`;
       if (seenMsgs.has(sig)) continue;
       seenMsgs.add(sig);
@@ -904,7 +916,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
         if (v instanceof Error) {
           violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `request schema failed to compile: ${v.message}` });
         } else if (!v(ex.requestBody)) {
-          for (const e of describeErrors(v.errors)) {
+          for (const e of describeErrors(v.errors, ex.requestBody)) {
             violations.push({ kind: 'request-schema', operation: opKey, exchange: label, pointer: e.pointer, message: e.message });
           }
         }
@@ -951,7 +963,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     if (v instanceof Error) {
       violations.push({ kind: 'schema-error', operation: opKey, exchange: label, message: `response schema failed to compile: ${v.message}` });
     } else if (!v(ex.responseBody)) {
-      for (const e of describeErrors(v.errors)) {
+      for (const e of describeErrors(v.errors, ex.responseBody)) {
         violations.push({ kind: 'response-schema', operation: opKey, exchange: label, pointer: e.pointer, message: e.message });
       }
     }
