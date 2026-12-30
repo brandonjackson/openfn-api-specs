@@ -199,9 +199,9 @@ conformer-matched operation to its group. The storybook shows all three.
      logged-in client. Its public `/api/loginConfig` carries the demo login in
      `applicationNotification`; fetch the spec with that as Basic auth (GETs
      only), compare the sha256, and re-capture with `convert --from=<file>` so
-     no credential reaches `specUrl`. One schema's `required` list
-     (`MetadataExportParams`) flips between two values across server restarts;
-     a difference only there is no drift. divoc's Wayback snapshot and memento's Apiary blueprint
+     no credential reaches `specUrl`. The `required` lists of
+     `MetadataExportParams` and `Grid` flip between two values across server
+     restarts; a difference only there is no drift. divoc's Wayback snapshot and memento's Apiary blueprint
      answer 403 from this environment.
    Docs-only specs have no hash to compare, so an unchanged endpoint list is
    not an unchanged API: compare the pages' field tables too (Flutterwave
@@ -314,7 +314,7 @@ Keep `detail` short; use `from`/`to` for before→after values. `by` is `agent` 
 - A `full`/`complete` claim must not silently regress — see the coverage checks.
 - Every `openapi.json` compiles under the conformance engine (`src/conform.ts`):
   a response schema Ajv cannot take is a `schema-error` and fails
-  `test/conform.test.ts`.
+  `test/conform-specs-*.test.ts`.
 - The committed `manifest.json` equals a fresh rebuild (so step 8 can't be
   skipped). It carries no build timestamp — `dataUpdatedAt` is derived from the
   registry's own dates, so a no-op rebuild is byte-identical.
