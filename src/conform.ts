@@ -180,6 +180,13 @@ interface Matcher {
    * by a header, before ones that name query parameters the request lacks).
    */
   query?: Array<{ key: string; value?: string }>;
+  /**
+   * Stricter form of `regex`, present when a path parameter has an `enum`: that
+   * segment must be one of its values. Matched softly: a template whose enums
+   * hold beats one whose don't, however specific, so FHIR's `/Patient/1/$meta`
+   * is `/{resourceType}/{id}/$meta` and not `/Patient/{id}/{resourceType}`.
+   */
+  enumRegex?: RegExp;
 }
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -246,15 +253,28 @@ function greedyParams(openapi: any, op: ParsedOperation): Set<string> | undefine
   return names.length ? new Set(names) : undefined;
 }
 
+/** Path parameters whose schema has an `enum`, with the regex source for its values. */
+function enumParams(openapi: any, op: ParsedOperation): Map<string, string> {
+  const item = openapi?.paths?.[op.path];
+  const out = new Map<string, string>();
+  for (const raw of [...(item?.parameters ?? []), ...(item?.[op.method.toLowerCase()]?.parameters ?? [])]) {
+    const p = resolveLocalRef(openapi, raw);
+    const values = p?.in === 'path' ? resolveLocalRef(openapi, p.schema)?.enum : undefined;
+    if (Array.isArray(values) && values.length) out.set(String(p.name), `(?:${values.map((v) => escapeRegex(String(v))).join('|')})`);
+  }
+  return out;
+}
+
 /**
  * One template segment → regex source; `{x}` (possibly embedded) becomes a
  * non-slash run. A whole-segment parameter named in `greedy` (a Smithy greedy
  * label such as S3's `{Key+}`, marked `x-smithy-greedy` by src/smithy.ts)
  * spans slashes, so `/{Bucket}/{Key}` matches `/b/reports/2026/q1.csv`.
  */
-function segmentSource(seg: string, greedy?: Set<string>): { src: string; isParam: boolean } {
+function segmentSource(seg: string, greedy?: Set<string>, enums?: Map<string, string>): { src: string; isParam: boolean } {
   if (!seg.includes('{')) return { src: escapeRegex(seg), isParam: false };
   const whole = /^\{([^}]+)\}$/.exec(seg);
+  if (whole && enums?.has(whole[1])) return { src: enums.get(whole[1])!, isParam: true };
   if (whole && greedy?.has(whole[1])) return { src: '.+', isParam: true };
   const src = seg
     .split(/(\{[^}]+\})/)
@@ -352,13 +372,13 @@ function querySatisfaction(
   return { all, valued, count };
 }
 
-function compileTemplate(template: string, greedy?: Set<string>): { src: string; literals: number; params: number; literalChars: number } {
+function compileTemplate(template: string, greedy?: Set<string>, enums?: Map<string, string>): { src: string; literals: number; params: number; literalChars: number } {
   const segs = normalizeTemplate(template).split('/').filter(Boolean);
   let literals = 0;
   let params = 0;
   const src = segs
     .map((seg) => {
-      const s = segmentSource(seg, greedy);
+      const s = segmentSource(seg, greedy, enums);
       if (s.isParam) params++;
       else literals++;
       return '/' + s.src;
@@ -524,7 +544,48 @@ function prepareSpec(openapi: any, opts: ConformOptions): { doc: any; formats: S
   };
 
   walk(doc, false);
+  tagUnions(doc);
   return { doc, formats };
+}
+
+/**
+ * Give every `oneOf` whose branches are told apart by one tag property an Ajv
+ * `discriminator`, so a failure is reported against the branch the payload
+ * names instead of against all of them: a Patient with a bad date inside a FHIR
+ * Bundle (a union of 146 resource types) is one violation, not four hundred.
+ *
+ * Only a tag that each branch requires and pins to its own string values
+ * qualifies, so what passes and what fails is unchanged. The vendor's own
+ * `discriminator` is dropped first: Ajv rejects its `mapping`, and it may name a
+ * property the branches never pin.
+ */
+function tagUnions(doc: any): void {
+  const values = (branch: any, tag: string): string[] | undefined => {
+    const schema = resolveLocalRef(doc, branch);
+    const prop = schema?.properties?.[tag];
+    if (!prop || typeof prop !== 'object' || prop.readOnly || prop.writeOnly) return undefined;
+    if (!Array.isArray(schema.required) || !schema.required.includes(tag)) return undefined;
+    const vals = prop.const !== undefined ? [prop.const] : prop.enum;
+    return Array.isArray(vals) && vals.length > 0 && vals.every((v) => typeof v === 'string' && v !== '') ? vals : undefined;
+  };
+  const tagOf = (branches: any[]): string | undefined =>
+    Object.keys(resolveLocalRef(doc, branches[0])?.properties ?? {}).find((tag) => {
+      const all = branches.map((b) => values(b, tag));
+      if (all.some((v) => v === undefined)) return false;
+      const flat = all.flat();
+      return new Set(flat).size === flat.length;
+    });
+  const walk = (node: any): void => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (typeof node.discriminator?.propertyName === 'string') delete node.discriminator;
+    if (Array.isArray(node.oneOf) && node.oneOf.length > 1) {
+      const tag = tagOf(node.oneOf);
+      if (tag) node.discriminator = { propertyName: tag };
+    }
+    for (const [k, v] of Object.entries(node)) if (!['example', 'examples', 'enum', 'const', 'default'].includes(k)) walk(v);
+  };
+  walk(doc);
 }
 
 const SPEC_ID = 'urn:openfn:api-spec';
@@ -592,6 +653,8 @@ function relaxRequired(doc: any): any {
         if (node.anyOf === undefined) node.anyOf = node.oneOf;
         else node.allOf = [...(node.allOf ?? []), { anyOf: node.oneOf }];
         delete node.oneOf;
+        // The tag is no longer required, so it no longer tells branches apart.
+        if (typeof node.discriminator?.propertyName === 'string') delete node.discriminator;
       }
     }
     for (const [k, v] of Object.entries(node)) {
@@ -693,6 +756,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     validateSchema: false,
     validateFormats: true,
     allowUnionTypes: true,
+    discriminator: true, // set by tagUnions
     // Vendors write JS-flavoured patterns (`\_`, `\@`) that the `u` flag rejects.
     unicodeRegExp: false,
   });
@@ -739,7 +803,10 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
   const matchers: Matcher[] = [];
   for (const op of parsed.operations) {
     const key = `${op.method} ${op.path}`;
-    const t = compileTemplate(op.path, greedyParams(openapi, op));
+    const greedy = greedyParams(openapi, op);
+    const enums = enumParams(openapi, op);
+    const t = compileTemplate(op.path, greedy);
+    const strict = enums.size ? compileTemplate(op.path, greedy, enums) : undefined;
     for (const prefix of prefixesFor(op)) {
       const p = prefix ? compileTemplate(prefix) : { src: '', literals: 0, params: 0, literalChars: 0 };
       matchers.push({
@@ -750,6 +817,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
         params: t.params + p.params,
         literalChars: t.literalChars + p.literalChars,
         query: templateQuery(op.path),
+        enumRegex: strict && new RegExp(`^${p.src}${strict.src}$`),
       });
     }
   }
@@ -788,12 +856,14 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     // is ListBlobs (`#restype=container&comp=list&flat`), not GetProperties
     // (`#restype=container`), though the `flat` flag is never sent.
     const best: Array<ParsedOperation | undefined> = [undefined, undefined, undefined, undefined];
+    let offEnum: ParsedOperation | undefined;
     let full: { op: ParsedOperation; count: number } | undefined;
     let partial: { op: ParsedOperation; count: number } | undefined;
     for (const cand of matchers) {
       if (cand.op.method !== m || !cand.regex.test(p)) continue;
       if (!cand.query) {
-        best[1] ??= cand.op;
+        if (cand.enumRegex && !cand.enumRegex.test(p)) offEnum ??= cand.op;
+        else best[1] ??= cand.op;
         continue;
       }
       const sat = querySatisfaction(cand.query, path, requestBody);
@@ -807,7 +877,7 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     }
     if (partial && partial.count > (full?.count ?? 0)) return partial.op;
     if (full) return full.op;
-    return best[1] ?? best[2] ?? best[3];
+    return best[1] ?? offEnum ?? best[2] ?? best[3];
   };
 
   // --- schema lookup --------------------------------------------------------
@@ -861,6 +931,8 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
         // second is usually the spec's (one branch is a subtype of another).
         const matched = e.params?.passingSchemas as number[] | null | undefined;
         message += matched?.length ? ` (matches ${matched.length}: ${matched.join(', ')})` : ' (matches none)';
+      } else if (e.keyword === 'discriminator') {
+        message = `'${e.params?.tag}' names no documented variant (got ${JSON.stringify(e.params?.tagValue)})`;
       } else if (e.keyword === 'type') {
         message = `must be ${e.params?.type}`;
       }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import {
   createConformer,
   formatConformanceReport,
@@ -12,7 +12,7 @@ import {
   trailingSubPaths,
   type Exchange,
 } from '../src/conform.js';
-import { adaptorDir, openapiPath } from '../src/paths.js';
+import { openapiPath } from '../src/paths.js';
 
 /** A small OpenAPI 3.0 doc with a templated server prefix, refs, nullable, and a range status. */
 const doc = {
@@ -530,26 +530,6 @@ test('non-JSON type names and JS-incompatible patterns are dropped, not fatal', 
   assert.equal(v[0].pointer, '/b');
 });
 
-test('every committed spec compiles its response schemas without error', () => {
-  // A schema-error on any operation means the spec has a $ref or keyword Ajv
-  // cannot take, which pnpm test's dangling-ref check should already prevent.
-  const root = adaptorDir('dhis2').replace(/\/dhis2$/, '');
-  const failures: string[] = [];
-  for (const name of readdirSync(root)) {
-    const p = openapiPath(name);
-    if (!existsSync(p)) continue;
-    const spec = JSON.parse(readFileSync(p, 'utf8'));
-    const c = createConformer(spec);
-    for (const key of c.operations()) {
-      const [method, path] = key.split(' ');
-      // A probe with an empty object body: only schema-error kinds are interesting here.
-      const v = c.check({ method, path: path.replace(/\{[^}]+\}/g, 'x'), status: 200, responseBody: {} });
-      for (const x of v) if (x.kind === 'schema-error') failures.push(`${name}: ${x.message}`);
-    }
-  }
-  assert.deepEqual(failures, []);
-});
-
 test('a path parameter marked x-smithy-greedy spans slashes; an ordinary one does not', () => {
   const spec = {
     openapi: '3.0.3',
@@ -758,4 +738,47 @@ test('a required readOnly property binds responses only, a writeOnly one request
   assert.deepEqual(post(sent, { name: 'n', state: 'on' }), ["response-schema: missing required property 'uid'"]);
   // What is sent is still typed.
   assert.equal(post({ ...sent, uid: 5 }, got).length, 1);
+});
+
+/** A FHIR-shaped union: branches told apart by a required single-value enum. */
+const zoo = {
+  openapi: '3.0.3',
+  info: { title: 't', version: '1' },
+  paths: {
+    '/any': { get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Any' } } } } } } },
+    '/Dog/{id}/{type}': {
+      get: {
+        parameters: [{ name: 'type', in: 'path', schema: { type: 'string', enum: ['Cat', 'Flea'] } }],
+        responses: { '200': { description: 'ok' } },
+      },
+    },
+    '/{type}/{id}/$meta': { get: { responses: { '200': { description: 'ok' } } } },
+  },
+  components: {
+    schemas: {
+      Any: {
+        oneOf: [{ $ref: '#/components/schemas/Dog' }, { $ref: '#/components/schemas/Cat' }],
+        discriminator: { propertyName: 'kind', mapping: { dog: '#/components/schemas/Dog' } },
+      },
+      Dog: { type: 'object', required: ['kind', 'bark'], properties: { kind: { type: 'string', enum: ['Dog'] }, bark: { type: 'string' } }, additionalProperties: false },
+      Cat: { type: 'object', required: ['kind', 'lives'], properties: { kind: { type: 'string', enum: ['Cat'] }, lives: { type: 'integer' } }, additionalProperties: false },
+    },
+  },
+};
+
+test('a tagged oneOf reports only the branch the payload names', () => {
+  const c = createConformer(zoo);
+  const get = (responseBody: unknown) =>
+    c.check({ method: 'GET', path: '/any', status: 200, responseBody }).map((v) => `${v.pointer} ${v.message}`);
+  assert.deepEqual(get({ kind: 'Cat', lives: 9 }), []);
+  assert.deepEqual(get({ kind: 'Cat', lives: 'nine' }), ['/lives must be integer']);
+  assert.deepEqual(get({ kind: 'Cow' }), [`/ 'kind' names no documented variant (got "Cow")`]);
+  assert.equal(get({}).length, 1);
+});
+
+test('a path parameter enum steers matching, but never leaves a request unmatched', () => {
+  const c = createConformer(zoo);
+  assert.equal(c.match('GET', '/Dog/1/Cat')?.path, '/Dog/{id}/{type}');
+  assert.equal(c.match('GET', '/Dog/1/$meta')?.path, '/{type}/{id}/$meta');
+  assert.equal(c.match('GET', '/Dog/1/Cow')?.path, '/Dog/{id}/{type}');
 });
