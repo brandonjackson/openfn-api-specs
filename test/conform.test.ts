@@ -782,3 +782,21 @@ test('a path parameter enum steers matching, but never leaves a request unmatche
   assert.equal(c.match('GET', '/Dog/1/$meta')?.path, '/{type}/{id}/$meta');
   assert.equal(c.match('GET', '/Dog/1/Cow')?.path, '/Dog/{id}/{type}');
 });
+
+test('a request body is checked against the schema of its own JSON media type', () => {
+  const c = createConformer({
+    openapi: '3.0.3',
+    paths: {
+      '/x': {
+        patch: {
+          requestBody: { content: { 'application/json': { schema: { type: 'object' } }, 'application/json-patch+json': { schema: { type: 'array' } } } },
+          responses: { '200': { description: 'ok' } },
+        },
+      },
+    },
+  });
+  const patch = (requestContentType: string, requestBody: unknown) => c.check({ method: 'PATCH', path: '/x', status: 200, requestBody, requestContentType }).length;
+  assert.equal(patch('application/json-patch+json; charset=utf-8', []), 0);
+  assert.equal(patch('application/json-patch+json', {}), 1);
+  assert.equal(patch('application/json', []), 1);
+});

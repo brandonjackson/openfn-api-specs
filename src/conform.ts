@@ -970,7 +970,9 @@ export function createConformer(openapi: any, opts: ConformOptions = {}): Confor
     // Request body.
     if (checkRequests && ex.requestBody !== undefined && raw?.requestBody) {
       const rb = parsed.deref(raw.requestBody);
-      const media = pickJsonMedia(rb?.content);
+      // JSON Patch (`application/json-patch+json`, an array) and the resource itself
+      // are different schemas on one operation, so the request's own type decides.
+      const media = pickJsonMedia(rb?.content, ex.requestContentType);
       // Only a JSON body is checked against the JSON schema. Without a request
       // Content-Type, an unparsed (string) body on an operation that also
       // documents a non-JSON media type (Google's /upload multipart/related, a
