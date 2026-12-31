@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index rapidpro` — do not edit by hand -->
 
-base: https://app.rapidpro.io | auth: apiKey (header Authorization) | 50 operations in 30 resources
+base: https://app.rapidpro.io | auth: apiKey (header Authorization), http/basic | 50 operations in 30 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 

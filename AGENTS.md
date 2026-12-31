@@ -201,7 +201,10 @@ conformer-matched operation to its group. The storybook shows all three.
      only), compare the sha256, and re-capture with `convert --from=<file>` so
      no credential reaches `specUrl`. The `required` lists of
      `MetadataExportParams` and `Grid` flip between two values across server
-     restarts; a difference only there is no drift. divoc's Wayback snapshot and memento's Apiary blueprint
+     restarts, and so does the type of `eventStatus` on
+     `/api/analytics/trackedEntities/query/*` (array of strings, or a boolean
+     defaulting to `[]`, which is wrong); a difference only there, on an
+     unchanged `/api/system/info` revision, is no drift. divoc's Wayback snapshot and memento's Apiary blueprint
      answer 403 from this environment.
    Docs-only specs have no hash to compare, so an unchanged endpoint list is
    not an unchanged API: compare the pages' field tables too (Flutterwave
