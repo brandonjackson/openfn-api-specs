@@ -3,7 +3,7 @@
   "info": {
     "title": "RapidPro / TextIt REST API v2",
     "version": "2.0",
-    "description": "RapidPro / TextIt REST API v2: 30 endpoints under /api/v2/ with a .json suffix, token auth (`Authorization: Token <key>`), cursor-paginated DRF envelopes ({ next, previous, results }), and create-or-update by POST with a ?uuid= (or ?key=/?urn=) lookup. Authored from RapidPro's own route table and the endpoint docs rendered from its view docstrings (nyaruka/rapidpro temba/api/v2). The OpenFn rapidpro adaptor's named functions POST to contacts, flow_starts and broadcasts; the rest of the API is reachable from a workflow over HTTP with the same host and token. POST bodies must be JSON (`Content-Type: application/json`; anything else is answered 415), except media uploads, which are multipart forms.",
+    "description": "RapidPro / TextIt REST API v2: 30 endpoints under /api/v2/ with a .json suffix, token auth (`Authorization: Token <key>`), DRF envelopes ({ next, previous, results }, 250 to a page, followed by cursor), and create-or-update by POST with a ?uuid= (or ?key=/?urn=) lookup. Authored from RapidPro's own route table and the endpoint docs rendered from its view docstrings (nyaruka/rapidpro temba/api/v2). The OpenFn rapidpro adaptor's named functions POST to contacts, flow_starts and broadcasts; the rest of the API is reachable from a workflow over HTTP with the same host and token. POST bodies must be JSON (`Content-Type: application/json`; anything else is answered 415), except media uploads, which are multipart forms.",
     "x-openfn-adaptor": "rapidpro"
   },
   "servers": [
@@ -16,12 +16,15 @@
     "schemas": {
       "ApiError": {
         "type": "object",
+        "description": "Error body for a problem with the request rather than with a field of its body: a bad query parameter or unparseable JSON (400), missing or invalid credentials or permission (403), no such object (404), a workspace limit (409), rate limiting (429).",
         "properties": {
           "detail": {
             "type": "string"
           }
         },
-        "description": "Error body for 403/404/409 responses."
+        "required": [
+          "detail"
+        ]
       },
       "Archive": {
         "type": "object",
@@ -65,11 +68,25 @@
             "description": "Deprecated alias of type."
           }
         },
-        "description": "A gzipped JSONL data archive of messages or runs."
+        "description": "A gzipped JSONL data archive of messages or runs.",
+        "required": [
+          "type",
+          "start_date",
+          "period",
+          "record_count",
+          "size",
+          "hash",
+          "download_url",
+          "archive_type"
+        ]
       },
       "ArchiveList": {
         "type": "object",
         "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Total number of archives matching the filters."
+          },
           "next": {
             "type": "string",
             "format": "uri",
@@ -87,13 +104,20 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Archive objects (DRF envelope)."
+        "description": "A cursor-paginated page of Archive objects (DRF envelope).",
+        "required": [
+          "count",
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Article": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "title": {
             "type": "string"
@@ -105,13 +129,19 @@
             "type": "object",
             "properties": {
               "uuid": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               },
               "title": {
                 "type": "string"
               }
             },
-            "nullable": true
+            "nullable": true,
+            "required": [
+              "uuid",
+              "title"
+            ],
+            "description": "The section the article is filed under; null for a section itself."
           },
           "description": {
             "type": "string",
@@ -146,7 +176,20 @@
             "nullable": true
           }
         },
-        "description": "A helpdesk section or article (sections have no parent section)."
+        "description": "A helpdesk section or article (sections have no parent section).",
+        "required": [
+          "uuid",
+          "title",
+          "slug",
+          "section",
+          "description",
+          "body",
+          "language",
+          "status",
+          "created_on",
+          "modified_on",
+          "published_on"
+        ]
       },
       "ArticleList": {
         "type": "object",
@@ -168,26 +211,37 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Article objects (DRF envelope)."
+        "description": "A cursor-paginated page of Article objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ArticleWrite": {
         "type": "object",
         "properties": {
           "title": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255,
+            "description": "Required when creating."
           },
           "section": {
             "type": "string",
-            "description": "UUID of the parent section."
+            "description": "UUID of the parent section.",
+            "format": "uuid"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           "body": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100000
           },
           "language": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 3
           },
           "status": {
             "type": "string",
@@ -196,7 +250,8 @@
               "published"
             ]
           }
-        }
+        },
+        "description": "A section when `section` is absent, otherwise an article filed under it. A section takes a `description`, an article a `body`; which one it is is fixed at creation."
       },
       "Boundary": {
         "type": "object",
@@ -233,7 +288,15 @@
             "nullable": true
           }
         },
-        "description": "An administrative boundary (country=0, state=1, district=2, ward=3)."
+        "description": "An administrative boundary (country=0, state=1, district=2, ward=3).",
+        "required": [
+          "osm_id",
+          "name",
+          "parent",
+          "level",
+          "aliases",
+          "geometry"
+        ]
       },
       "BoundaryList": {
         "type": "object",
@@ -255,13 +318,19 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Boundary objects (DRF envelope)."
+        "description": "A cursor-paginated page of Boundary objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Broadcast": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "urns": {
             "type": "array",
@@ -274,7 +343,7 @@
           "contacts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ObjectRef"
+              "$ref": "#/components/schemas/ContactRef"
             }
           },
           "groups": {
@@ -286,7 +355,8 @@
           "text": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
+              "type": "string",
+              "nullable": true
             },
             "description": "Message text per language code, e.g. {\"eng\": \"Hello\"}."
           },
@@ -305,8 +375,7 @@
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/QuickReply"
               }
             },
             "description": "Quick reply option sets per language code."
@@ -340,13 +409,31 @@
                 "type": "integer"
               }
             },
-            "description": "How far the send has got; total is -1 until the contacts have been counted."
+            "description": "How far the send has got; total is -1 until the contacts have been counted.",
+            "required": [
+              "total",
+              "started"
+            ]
           },
           "id": {
             "type": "integer",
             "deprecated": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "urns",
+          "contacts",
+          "groups",
+          "text",
+          "attachments",
+          "quick_replies",
+          "base_language",
+          "status",
+          "created_on",
+          "progress",
+          "id"
+        ]
       },
       "BroadcastList": {
         "type": "object",
@@ -367,7 +454,12 @@
               "$ref": "#/components/schemas/Broadcast"
             }
           }
-        }
+        },
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "BroadcastWrite": {
         "type": "object",
@@ -433,8 +525,7 @@
               {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/QuickReply"
                 }
               },
               {
@@ -442,8 +533,7 @@
                 "additionalProperties": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/QuickReply"
                   }
                 }
               }
@@ -463,13 +553,17 @@
             "items": {}
           }
         },
-        "description": "The UUIDs (or ids), as they were requested, of objects that could not be updated because they no longer exist."
+        "description": "The UUIDs (or ids), as they were requested, of objects that could not be updated because they no longer exist.",
+        "required": [
+          "failures"
+        ]
       },
       "Campaign": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -484,13 +578,21 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "archived",
+          "group",
+          "created_on"
+        ]
       },
       "CampaignEvent": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "campaign": {
             "$ref": "#/components/schemas/ObjectRef"
@@ -503,9 +605,19 @@
               },
               "name": {
                 "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "deprecated": true,
+                "description": "Same value as name."
               }
             },
-            "description": "The contact field this event is relative to."
+            "description": "The contact field this event is relative to.",
+            "required": [
+              "key",
+              "name",
+              "label"
+            ]
           },
           "offset": {
             "type": "integer"
@@ -540,7 +652,18 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "campaign",
+          "relative_to",
+          "offset",
+          "unit",
+          "delivery_hour",
+          "flow",
+          "message",
+          "created_on"
+        ]
       },
       "CampaignEventList": {
         "type": "object",
@@ -562,14 +685,20 @@
             }
           }
         },
-        "description": "A cursor-paginated page of CampaignEvent objects (DRF envelope)."
+        "description": "A cursor-paginated page of CampaignEvent objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "CampaignEventWrite": {
         "type": "object",
         "properties": {
           "campaign": {
             "type": "string",
-            "description": "UUID of the campaign (cannot change on update)."
+            "description": "UUID of the campaign (cannot change on update).",
+            "format": "uuid"
           },
           "relative_to": {
             "type": "string",
@@ -608,7 +737,8 @@
           },
           "flow": {
             "type": "string",
-            "description": "UUID of the flow to start. Required if message is not given."
+            "description": "UUID of the flow to start. Required if message is not given.",
+            "format": "uuid"
           }
         },
         "required": [
@@ -617,7 +747,8 @@
           "offset",
           "unit",
           "delivery_hour"
-        ]
+        ],
+        "description": "The whole event, on update as well as create: exactly one of `message` and `flow`, and the campaign cannot change."
       },
       "CampaignList": {
         "type": "object",
@@ -639,17 +770,23 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Campaign objects (DRF envelope)."
+        "description": "A cursor-paginated page of Campaign objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "CampaignWrite": {
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 64
           },
           "group": {
             "type": "string",
-            "description": "UUID of the contact group."
+            "description": "UUID or name of the contact group the campaign runs on."
           }
         },
         "required": [
@@ -661,7 +798,8 @@
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -712,7 +850,17 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "address",
+          "type",
+          "country",
+          "device",
+          "last_seen",
+          "created_on"
+        ]
       },
       "ChannelEvent": {
         "type": "object",
@@ -721,10 +869,23 @@
             "type": "integer"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "call-out",
+              "call-out-missed",
+              "call-in",
+              "call-in-missed",
+              "stop-contact",
+              "new-conversation",
+              "referral",
+              "welcome-message",
+              "optin",
+              "optout",
+              "delete-contact"
+            ]
           },
           "contact": {
-            "$ref": "#/components/schemas/ObjectRef"
+            "$ref": "#/components/schemas/ContactRef"
           },
           "channel": {
             "$ref": "#/components/schemas/ObjectRef"
@@ -743,7 +904,16 @@
             "format": "date-time"
           }
         },
-        "description": "A channel event such as a call or a new conversation."
+        "description": "A channel event such as a call or a new conversation.",
+        "required": [
+          "id",
+          "type",
+          "contact",
+          "channel",
+          "extra",
+          "occurred_on",
+          "created_on"
+        ]
       },
       "ChannelEventList": {
         "type": "object",
@@ -765,7 +935,12 @@
             }
           }
         },
-        "description": "A cursor-paginated page of ChannelEvent objects (DRF envelope)."
+        "description": "A cursor-paginated page of ChannelEvent objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ChannelList": {
         "type": "object",
@@ -787,14 +962,20 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Channel objects (DRF envelope)."
+        "description": "A cursor-paginated page of Channel objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Contact": {
         "type": "object",
         "properties": {
           "uuid": {
             "type": "string",
-            "description": "Contact's unique identifier."
+            "description": "Contact's unique identifier.",
+            "format": "uuid"
           },
           "name": {
             "type": "string",
@@ -807,7 +988,9 @@
               "blocked",
               "stopped",
               "archived"
-            ]
+            ],
+            "nullable": true,
+            "description": "Null for a deleted contact (?deleted=true)."
           },
           "language": {
             "type": "string",
@@ -827,7 +1010,7 @@
                   "properties": {
                     "channel": {
                       "nullable": true,
-                      "description": "The URN's channel; type not documented."
+                      "description": "The channel the URN prefers, as a uuid and name; null when it has none."
                     },
                     "scheme": {
                       "type": "string"
@@ -839,7 +1022,13 @@
                       "type": "string",
                       "nullable": true
                     }
-                  }
+                  },
+                  "required": [
+                    "channel",
+                    "scheme",
+                    "path",
+                    "display"
+                  ]
                 }
               ]
             }
@@ -863,8 +1052,11 @@
           },
           "fields": {
             "type": "object",
-            "additionalProperties": true,
-            "description": "Custom contact field values, keyed by field key."
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Every custom field the token may see, keyed by field key; null where the contact has no value. Empty for a deleted contact."
           },
           "flow": {
             "allOf": [
@@ -912,7 +1104,12 @@
                 "created_by": {
                   "$ref": "#/components/schemas/UserRef"
                 }
-              }
+              },
+              "required": [
+                "text",
+                "created_on",
+                "created_by"
+              ]
             }
           },
           "blocked": {
@@ -925,7 +1122,25 @@
             "nullable": true,
             "deprecated": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "status",
+          "language",
+          "urns",
+          "email",
+          "email_verified_on",
+          "groups",
+          "fields",
+          "flow",
+          "created_on",
+          "modified_on",
+          "last_seen_on",
+          "notes",
+          "blocked",
+          "stopped"
+        ]
       },
       "ContactBulkAction": {
         "type": "object",
@@ -936,7 +1151,8 @@
               "type": "string"
             },
             "maxItems": 100,
-            "description": "Contact UUIDs or URNs."
+            "description": "Contact UUIDs or URNs.",
+            "minItems": 1
           },
           "action": {
             "type": "string",
@@ -978,7 +1194,12 @@
               "$ref": "#/components/schemas/Contact"
             }
           }
-        }
+        },
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ContactWrite": {
         "type": "object",
@@ -993,30 +1214,47 @@
           "language": {
             "type": "string",
             "description": "3-letter ISO 639-3 code.",
-            "nullable": true
+            "nullable": true,
+            "minLength": 3,
+            "maxLength": 3
           },
           "note": {
             "type": "string",
-            "description": "A note to set on the contact; only applied when updating an existing contact."
+            "description": "A note to set on the contact; only applied when updating an existing contact.",
+            "maxLength": 10000
           },
           "urns": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
-            "maxItems": 100
+            "maxItems": 100,
+            "description": "Not allowed when the contact is looked up with ?urn=. On update this replaces the URNs the contact has."
           },
           "groups": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "maxItems": 100
+            "maxItems": 100,
+            "description": "Group UUIDs or names. Query-based (smart) groups are refused. On update this replaces the groups the contact is in."
           },
           "fields": {
             "type": "object",
-            "additionalProperties": true,
-            "description": "Up to 100 custom field key/value pairs."
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "Values by field key. A key that is not an existing field is a 400, as are objects, arrays and booleans.",
+            "maxProperties": 100
           }
         }
       },
@@ -1033,6 +1271,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "description": "A flow definition in the RapidPro flow spec.",
               "additionalProperties": true
             }
           },
@@ -1040,7 +1279,127 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "object",
+                  "properties": {
+                    "uuid": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uuid",
+                    "name"
+                  ],
+                  "additionalProperties": true
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "offset": {
+                        "type": "integer"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "enum": [
+                          "M",
+                          "H",
+                          "D",
+                          "W"
+                        ],
+                        "description": "Minutes, hours, days or weeks."
+                      },
+                      "event_type": {
+                        "type": "string",
+                        "enum": [
+                          "F",
+                          "M"
+                        ],
+                        "description": "Flow or message."
+                      },
+                      "delivery_hour": {
+                        "type": "integer"
+                      },
+                      "relative_to": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label"
+                        ]
+                      },
+                      "start_mode": {
+                        "type": "string"
+                      },
+                      "flow": {
+                        "type": "object",
+                        "properties": {
+                          "uuid": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "uuid",
+                          "name"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "message": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "base_language": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "uuid",
+                      "offset",
+                      "unit",
+                      "event_type",
+                      "delivery_hour",
+                      "relative_to",
+                      "start_mode"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "uuid",
+                "name",
+                "group",
+                "events"
+              ]
             }
           },
           "triggers": {
@@ -1054,18 +1413,67 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "datetime",
+                    "state",
+                    "district",
+                    "ward"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "type"
+              ]
             }
           },
           "groups": {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "uuid",
+                "name",
+                "query"
+              ]
             }
           }
         },
-        "description": "An export of flow, campaign and trigger definitions with their dependencies."
+        "description": "An export of flow, campaign and trigger definitions with their dependencies.",
+        "required": [
+          "version",
+          "site",
+          "flows",
+          "campaigns",
+          "triggers",
+          "fields",
+          "groups"
+        ]
       },
       "Field": {
         "type": "object",
@@ -1105,7 +1513,12 @@
               "campaign_events": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [
+              "flows",
+              "groups",
+              "campaign_events"
+            ]
           },
           "operator_access": {
             "type": "string",
@@ -1133,7 +1546,18 @@
             ]
           }
         },
-        "description": "A contact field."
+        "description": "A contact field.",
+        "required": [
+          "key",
+          "name",
+          "type",
+          "featured",
+          "priority",
+          "usages",
+          "operator_access",
+          "label",
+          "value_type"
+        ]
       },
       "FieldList": {
         "type": "object",
@@ -1155,13 +1579,20 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Field objects (DRF envelope)."
+        "description": "A cursor-paginated page of Field objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "FieldWrite": {
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 36,
+            "description": "Letters, digits, spaces and hyphens; the key is derived from it. Required, on update as well as create (or `label`)."
           },
           "type": {
             "type": "string",
@@ -1172,15 +1603,25 @@
               "state",
               "district",
               "ward"
-            ]
+            ],
+            "description": "Required, on update as well as create (or `value_type`)."
           },
           "label": {
             "type": "string",
-            "deprecated": true
+            "deprecated": true,
+            "maxLength": 36
           },
           "value_type": {
             "type": "string",
-            "deprecated": true
+            "deprecated": true,
+            "enum": [
+              "text",
+              "numeric",
+              "datetime",
+              "state",
+              "district",
+              "ward"
+            ]
           }
         }
       },
@@ -1188,7 +1629,8 @@
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -1236,12 +1678,42 @@
               "failed": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [
+              "active",
+              "waiting",
+              "completed",
+              "interrupted",
+              "expired",
+              "failed"
+            ]
           },
           "results": {
             "type": "array",
             "items": {
               "type": "object",
+              "description": "A result the flow may save.",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "node_uuids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
               "additionalProperties": true
             },
             "description": "The result keys this flow may save."
@@ -1260,7 +1732,20 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "type",
+          "archived",
+          "labels",
+          "expires",
+          "runs",
+          "results",
+          "parent_refs",
+          "created_on",
+          "modified_on"
+        ]
       },
       "FlowList": {
         "type": "object",
@@ -1281,13 +1766,19 @@
               "$ref": "#/components/schemas/Flow"
             }
           }
-        }
+        },
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "FlowStart": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "flow": {
             "$ref": "#/components/schemas/ObjectRef"
@@ -1295,7 +1786,7 @@
           "contacts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ObjectRef"
+              "$ref": "#/components/schemas/ContactRef"
             }
           },
           "groups": {
@@ -1325,12 +1816,17 @@
               "started": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [
+              "total",
+              "started"
+            ]
           },
           "params": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Extra parameters passed to the flow start, accessible via @trigger.params."
+            "description": "Extra parameters passed to the flow start, accessible via @trigger.params.",
+            "nullable": true
           },
           "created_on": {
             "type": "string",
@@ -1360,7 +1856,22 @@
             "nullable": true,
             "deprecated": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "flow",
+          "contacts",
+          "groups",
+          "status",
+          "progress",
+          "params",
+          "created_on",
+          "modified_on",
+          "id",
+          "extra",
+          "restart_participants",
+          "exclude_active"
+        ]
       },
       "FlowStartList": {
         "type": "object",
@@ -1381,7 +1892,12 @@
               "$ref": "#/components/schemas/FlowStart"
             }
           }
-        }
+        },
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "FlowStartWrite": {
         "type": "object",
@@ -1391,7 +1907,8 @@
         "properties": {
           "flow": {
             "type": "string",
-            "description": "UUID of the flow to start contacts in."
+            "description": "UUID of the flow to start contacts in.",
+            "format": "uuid"
           },
           "groups": {
             "type": "array",
@@ -1453,7 +1970,13 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "key",
+          "name",
+          "value",
+          "modified_on"
+        ]
       },
       "GlobalList": {
         "type": "object",
@@ -1475,16 +1998,24 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Global objects (DRF envelope)."
+        "description": "A cursor-paginated page of Global objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "GlobalWrite": {
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 36,
+            "description": "Letters, digits, spaces, hyphens and underscores; the key is derived from it. Required when creating, ignored when updating."
           },
           "value": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 10000
           }
         },
         "required": [
@@ -1495,7 +2026,8 @@
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -1519,7 +2051,15 @@
           "count": {
             "type": "integer"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "query",
+          "status",
+          "system",
+          "count"
+        ]
       },
       "GroupList": {
         "type": "object",
@@ -1541,13 +2081,19 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Group objects (DRF envelope)."
+        "description": "A cursor-paginated page of Group objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Label": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -1556,7 +2102,12 @@
             "type": "integer"
           }
         },
-        "description": "A message label."
+        "description": "A message label.",
+        "required": [
+          "uuid",
+          "name",
+          "count"
+        ]
       },
       "LabelList": {
         "type": "object",
@@ -1578,13 +2129,19 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Label objects (DRF envelope)."
+        "description": "A cursor-paginated page of Label objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Media": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "content_type": {
             "type": "string"
@@ -1600,7 +2157,14 @@
             "type": "integer"
           }
         },
-        "description": "An uploaded media object, usable as a message attachment."
+        "description": "An uploaded media object, usable as a message attachment.",
+        "required": [
+          "uuid",
+          "content_type",
+          "url",
+          "filename",
+          "size"
+        ]
       },
       "MediaUpload": {
         "type": "object",
@@ -1618,7 +2182,8 @@
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "id": {
             "type": "integer",
@@ -1630,7 +2195,7 @@
             "nullable": true
           },
           "contact": {
-            "$ref": "#/components/schemas/ObjectRef"
+            "$ref": "#/components/schemas/ContactRef"
           },
           "urn": {
             "type": "string",
@@ -1691,7 +2256,11 @@
                     "failed"
                   ]
                 }
-              }
+              },
+              "required": [
+                "external_id",
+                "status"
+              ]
             }
           },
           "archived": {
@@ -1702,9 +2271,9 @@
             "type": "string",
             "enum": [
               "visible",
-              "archived",
-              "deleted"
-            ]
+              "archived"
+            ],
+            "description": "Deleted messages are never returned."
           },
           "text": {
             "type": "string",
@@ -1714,7 +2283,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ObjectRef"
-            }
+            },
+            "description": "Always empty for an outgoing message."
           },
           "flow": {
             "$ref": "#/components/schemas/ObjectRef",
@@ -1731,14 +2301,17 @@
                 "url": {
                   "type": "string"
                 }
-              }
+              },
+              "required": [
+                "content_type",
+                "url"
+              ]
             }
           },
           "quick_replies": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "$ref": "#/components/schemas/QuickReply"
             }
           },
           "media": {
@@ -1760,7 +2333,30 @@
             "format": "date-time",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "id",
+          "broadcast",
+          "contact",
+          "urn",
+          "channel",
+          "direction",
+          "type",
+          "status",
+          "segments",
+          "archived",
+          "visibility",
+          "text",
+          "labels",
+          "flow",
+          "attachments",
+          "quick_replies",
+          "media",
+          "created_on",
+          "sent_on",
+          "modified_on"
+        ]
       },
       "MessageBulkAction": {
         "type": "object",
@@ -1793,7 +2389,7 @@
           },
           "label": {
             "type": "string",
-            "description": "Label UUID or name (required for label/unlabel)."
+            "description": "Label UUID or name; required for label and unlabel, refused otherwise."
           }
         },
         "required": [
@@ -1821,17 +2417,23 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Message objects (DRF envelope)."
+        "description": "A cursor-paginated page of Message objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "MessageWrite": {
         "type": "object",
         "properties": {
           "contact": {
             "type": "string",
-            "description": "UUID of the contact."
+            "description": "Contact UUID or URN."
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 4096
           },
           "attachments": {
             "type": "array",
@@ -1839,30 +2441,12 @@
               "type": "string"
             },
             "maxItems": 10,
-            "description": "Media UUIDs from POST /api/v2/media.json."
+            "description": "Media UUIDs, or `content-type:url` strings of media uploaded to the media endpoint."
           },
           "quick_replies": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "enum": [
-                    "text",
-                    "form",
-                    "url",
-                    "location"
-                  ],
-                  "default": "text"
-                },
-                "text": {
-                  "type": "string"
-                },
-                "extra": {
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/QuickReply"
             },
             "maxItems": 10
           }
@@ -1875,25 +2459,31 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 64
           }
         },
-        "description": "Body for resources whose only writable field is name.",
+        "description": "Body for resources whose only writable field is name. The name must be unique (ignoring case), may not begin or end with whitespace and may not contain a double quote or backslash.",
         "required": [
           "name"
         ]
       },
       "ObjectRef": {
         "type": "object",
-        "description": "A lightweight reference to another object (contact, group, flow, ...).",
+        "description": "A lightweight reference to another object (group, flow, channel, campaign, topic, ...).",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name"
+        ]
       },
       "Resthook": {
         "type": "object",
@@ -1909,7 +2499,12 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "resthook",
+          "created_on",
+          "modified_on"
+        ]
       },
       "ResthookEvent": {
         "type": "object",
@@ -1925,7 +2520,12 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "resthook",
+          "data",
+          "created_on"
+        ]
       },
       "ResthookEventList": {
         "type": "object",
@@ -1947,7 +2547,12 @@
             }
           }
         },
-        "description": "A cursor-paginated page of ResthookEvent objects (DRF envelope)."
+        "description": "A cursor-paginated page of ResthookEvent objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ResthookList": {
         "type": "object",
@@ -1969,7 +2574,12 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Resthook objects (DRF envelope)."
+        "description": "A cursor-paginated page of Resthook objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ResthookSubscriber": {
         "type": "object",
@@ -1988,7 +2598,13 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "id",
+          "resthook",
+          "target_url",
+          "created_on"
+        ]
       },
       "ResthookSubscriberList": {
         "type": "object",
@@ -2010,7 +2626,12 @@
             }
           }
         },
-        "description": "A cursor-paginated page of ResthookSubscriber objects (DRF envelope)."
+        "description": "A cursor-paginated page of ResthookSubscriber objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "ResthookSubscriberWrite": {
         "type": "object",
@@ -2032,7 +2653,8 @@
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "id": {
             "type": "integer",
@@ -2042,16 +2664,20 @@
             "$ref": "#/components/schemas/ObjectRef"
           },
           "contact": {
-            "$ref": "#/components/schemas/ObjectRef"
+            "$ref": "#/components/schemas/RunContact"
           },
           "start": {
             "type": "object",
             "properties": {
               "uuid": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               }
             },
-            "nullable": true
+            "nullable": true,
+            "required": [
+              "uuid"
+            ]
           },
           "responded": {
             "type": "boolean"
@@ -2062,13 +2688,18 @@
               "type": "object",
               "properties": {
                 "node": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "uuid"
                 },
                 "time": {
                   "type": "string",
                   "format": "date-time"
                 }
-              }
+              },
+              "required": [
+                "node",
+                "time"
+              ]
             },
             "nullable": true
           },
@@ -2088,13 +2719,21 @@
                   "nullable": true
                 },
                 "node": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "uuid"
                 },
                 "time": {
                   "type": "string",
                   "format": "date-time"
                 }
-              }
+              },
+              "required": [
+                "name",
+                "value",
+                "category",
+                "node",
+                "time"
+              ]
             }
           },
           "created_on": {
@@ -2118,9 +2757,24 @@
               "expired",
               "failed"
             ],
-            "nullable": true
+            "nullable": true,
+            "description": "How the run ended; null while it is active or waiting."
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "id",
+          "flow",
+          "contact",
+          "start",
+          "responded",
+          "path",
+          "values",
+          "created_on",
+          "modified_on",
+          "exited_on",
+          "exit_type"
+        ]
       },
       "RunList": {
         "type": "object",
@@ -2142,16 +2796,22 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Run objects (DRF envelope)."
+        "description": "A cursor-paginated page of Run objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Ticket": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "contact": {
-            "$ref": "#/components/schemas/ObjectRef"
+            "$ref": "#/components/schemas/ContactRef"
           },
           "status": {
             "type": "string",
@@ -2168,7 +2828,8 @@
           "body": {
             "type": "string",
             "deprecated": true,
-            "nullable": true
+            "nullable": true,
+            "description": "Always null, kept for backwards compatibility."
           },
           "assignee": {
             "$ref": "#/components/schemas/UserRef",
@@ -2195,7 +2856,20 @@
             "format": "date-time",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "contact",
+          "status",
+          "topic",
+          "body",
+          "assignee",
+          "opened_on",
+          "opened_by",
+          "opened_in",
+          "modified_on",
+          "closed_on"
+        ]
       },
       "TicketBulkAction": {
         "type": "object",
@@ -2203,7 +2877,8 @@
           "tickets": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "maxItems": 100,
             "description": "Ticket UUIDs."
@@ -2220,16 +2895,18 @@
           },
           "assignee": {
             "type": "string",
-            "description": "Email of the user to assign (assign).",
+            "description": "Email of the user to assign (assign). Null unassigns.",
             "nullable": true
           },
           "note": {
             "type": "string",
-            "description": "Note text (add_note)."
+            "description": "Note text (add_note).",
+            "maxLength": 10000
           },
           "topic": {
             "type": "string",
-            "description": "Topic UUID (change_topic)."
+            "description": "Topic UUID (change_topic).",
+            "format": "uuid"
           }
         },
         "required": [
@@ -2257,13 +2934,19 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Ticket objects (DRF envelope)."
+        "description": "A cursor-paginated page of Ticket objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "Topic": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -2277,7 +2960,11 @@
               "closed": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [
+              "open",
+              "closed"
+            ]
           },
           "system": {
             "type": "boolean"
@@ -2286,7 +2973,14 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "counts",
+          "system",
+          "created_on"
+        ]
       },
       "TopicList": {
         "type": "object",
@@ -2308,13 +3002,19 @@
             }
           }
         },
-        "description": "A cursor-paginated page of Topic objects (DRF envelope)."
+        "description": "A cursor-paginated page of Topic objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "User": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string",
@@ -2351,7 +3051,18 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "email",
+          "first_name",
+          "last_name",
+          "role",
+          "team",
+          "avatar",
+          "created_on"
+        ]
       },
       "UserList": {
         "type": "object",
@@ -2373,7 +3084,12 @@
             }
           }
         },
-        "description": "A cursor-paginated page of User objects (DRF envelope)."
+        "description": "A cursor-paginated page of User objects (DRF envelope).",
+        "required": [
+          "next",
+          "previous",
+          "results"
+        ]
       },
       "UserRef": {
         "type": "object",
@@ -2385,23 +3101,44 @@
             "type": "string"
           }
         },
-        "description": "A user reference."
+        "description": "A user reference.",
+        "required": [
+          "email",
+          "name"
+        ]
       },
       "ValidationError": {
         "type": "object",
-        "description": "400 body: field name (or non_field_errors) -> list of messages.",
+        "description": "400 body when a request body fails validation: field name (or `non_field_errors`) to a list of messages. For a list or dictionary field whose items failed, the value is an object keyed by item index or key instead, e.g. {\"urns\": {\"0\": [\"URN is in use by another contact.\"]}}. The adaptor's upsertContact relies on that shape to decide to update instead of create.",
         "additionalProperties": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
         }
       },
       "Workspace": {
         "type": "object",
         "properties": {
           "uuid": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -2440,14 +3177,26 @@
                 "type": "integer"
               }
             },
-            "deprecated": true
+            "deprecated": true,
+            "description": "Always -1 / -1, kept for backwards compatibility."
           },
           "primary_language": {
             "type": "string",
             "nullable": true,
             "deprecated": true
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "country",
+          "languages",
+          "timezone",
+          "date_style",
+          "anon",
+          "credits",
+          "primary_language"
+        ]
       },
       "ApiRoot": {
         "type": "object",
@@ -2460,6 +3209,89 @@
           "contacts": "https://app.rapidpro.io/api/v2/contacts",
           "flows": "https://app.rapidpro.io/api/v2/flows"
         }
+      },
+      "ContactRef": {
+        "type": "object",
+        "description": "A reference to a contact. The name is null for a contact that has none.",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "uuid",
+          "name"
+        ]
+      },
+      "RunContact": {
+        "type": "object",
+        "description": "The contact of a flow run: a contact reference with the contact's preferred URN.",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "urn": {
+            "type": "string",
+            "nullable": true,
+            "description": "The contact's highest priority URN, e.g. tel:+12065551212; null when the contact has none. The path is masked in anonymous workspaces."
+          },
+          "urn_display": {
+            "type": "string",
+            "nullable": true,
+            "description": "The same URN formatted for people, e.g. (206) 555-1212; null in anonymous workspaces."
+          },
+          "ref": {
+            "type": "string",
+            "description": "Only present in anonymous workspaces."
+          },
+          "anon_display": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Same value as ref; only present in anonymous workspaces."
+          }
+        },
+        "required": [
+          "uuid",
+          "name",
+          "urn",
+          "urn_display"
+        ]
+      },
+      "QuickReply": {
+        "type": "object",
+        "description": "A quick reply. `text` replies need `text`; `form` and `url` need `text` and `extra`; `location` takes no `extra`.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "form",
+              "url",
+              "location"
+            ],
+            "default": "text"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true
+          },
+          "extra": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -2468,6 +3300,117 @@
         "in": "header",
         "name": "Authorization",
         "description": "`Token <api key>` from the workspace's API tokens page."
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "The email of the user who owns the token as username, the token as password."
+      }
+    },
+    "responses": {
+      "InvalidQuery": {
+        "description": "A query parameter is invalid: a malformed UUID or integer, or two parameters that exclude each other.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "No valid credentials (the API answers 403, not 401), a suspended workspace, or a role without permission for this endpoint.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No object matches the lookup parameter.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "InvalidCursor": {
+        "description": "The `cursor` is malformed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "SystemObject": {
+        "description": "No valid credentials or permission, or the object is a system one that cannot be modified or deleted.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "LimitReached": {
+        "description": "The workspace has reached its limit for this kind of object.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "The request body is not in a content type the endpoint accepts.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "Rate limited: 3600 requests an hour per workspace by default, counted separately for contacts, messages, runs and the rest. Retry-After gives the wait in seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "InvalidBody": {
+        "description": "The body fails validation (messages by field), or the body or a query parameter cannot be parsed (`detail`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              ]
+            }
+          }
+        }
       }
     }
   },
@@ -2541,6 +3484,35 @@
               "format": "date-time"
             },
             "description": "Only return objects with start_date after this time."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page size, 250 by default. Archives page by limit and offset, not by cursor."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Number of archives to skip."
+          },
+          {
+            "name": "archive_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "message",
+                "run"
+              ]
+            },
+            "description": "Older spelling of `type`.",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -2553,6 +3525,12 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2569,7 +3547,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by article UUID."
           },
@@ -2577,7 +3556,8 @@
             "name": "section",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by section UUID."
           },
@@ -2598,6 +3578,22 @@
               "format": "date-time"
             },
             "description": "Only return objects with modified_on after this time."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -2610,6 +3606,25 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "description": "No valid credentials or permission, or the helpdesk is not enabled for the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "description": "Unpublicized endpoint; requires the agents feature with a helpdesk enabled (403 otherwise).",
@@ -2625,7 +3640,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the article with this UUID."
           }
@@ -2662,14 +3678,26 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "description": "No valid credentials or permission, or the helpdesk is not enabled for the workspace.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2684,7 +3712,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "The article to delete.",
             "required": true
@@ -2694,8 +3723,8 @@
           "204": {
             "description": "Deleted"
           },
-          "404": {
-            "description": "No matching object",
+          "400": {
+            "description": "No uuid given, or the section still has articles in it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2703,6 +3732,22 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "No valid credentials or permission, or the helpdesk is not enabled for the workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2714,7 +3759,16 @@
       "get": {
         "operationId": "listBoundaries",
         "summary": "List administrative boundaries",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated boundaries",
@@ -2725,6 +3779,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "description": "Unpublicized endpoint; ordered by osm_id.",
@@ -2742,7 +3805,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by broadcast UUID."
           },
@@ -2770,6 +3834,14 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -2782,6 +3854,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2813,14 +3897,16 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field (e.g. an unknown flow, group or contact UUID)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2837,7 +3923,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by event UUID."
           },
@@ -2848,6 +3935,14 @@
               "type": "string"
             },
             "description": "Filter by campaign UUID or name."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -2860,6 +3955,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2874,7 +3981,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the event with this UUID."
           }
@@ -2911,14 +4019,19 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2933,7 +4046,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "The event to delete.",
             "required": true
@@ -2943,15 +4057,17 @@
           "204": {
             "description": "Deleted"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
-            "description": "No matching object",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2968,9 +4084,18 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by campaign UUID."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -2983,6 +4108,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -2997,7 +4134,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the campaign with this UUID."
           }
@@ -3034,14 +4172,19 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3087,6 +4230,14 @@
               "format": "date-time"
             },
             "description": "Only return objects with created_on after this time."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3099,6 +4250,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3116,7 +4279,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by channel UUID."
           },
@@ -3127,6 +4291,14 @@
               "type": "string"
             },
             "description": "Filter by channel address."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3139,6 +4311,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3166,14 +4350,16 @@
             "description": "All objects updated"
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3190,7 +4376,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by contact UUID."
           },
@@ -3254,6 +4441,22 @@
               ]
             },
             "description": "With expand_urns, `priority` returns each contact's URNs in priority order."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -3266,6 +4469,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3280,7 +4495,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the contact matching this UUID."
           },
@@ -3325,14 +4541,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field (e.g. an unknown flow, group or contact UUID)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3347,7 +4571,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "The contact to delete, by UUID."
           },
@@ -3364,8 +4589,17 @@
           "204": {
             "description": "Deleted"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
-            "description": "No matching contact"
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3385,7 +4619,8 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               }
             },
             "description": "Flow UUID to export (repeatable)."
@@ -3396,7 +4631,8 @@
             "schema": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "format": "uuid"
               }
             },
             "description": "Campaign UUID to export (repeatable)."
@@ -3425,6 +4661,15 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3444,6 +4689,14 @@
               "type": "string"
             },
             "description": "Filter by field key."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3456,6 +4709,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3507,14 +4769,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3531,7 +4801,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -3549,6 +4820,22 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -3561,6 +4848,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3592,14 +4891,16 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field (e.g. an unknown flow, group or contact UUID)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3616,7 +4917,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -3627,6 +4929,7 @@
               "enum": [
                 "message",
                 "voice",
+                "background",
                 "survey"
               ]
             }
@@ -3653,6 +4956,14 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3665,6 +4976,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3702,6 +5025,22 @@
               "format": "date-time"
             },
             "description": "Only return objects with modified_on after this time."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -3714,6 +5053,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3765,14 +5113,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3789,7 +5145,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by group UUID."
           },
@@ -3808,6 +5165,14 @@
               "type": "boolean"
             },
             "description": "Only return manual (non-smart) groups."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3820,6 +5185,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3834,7 +5211,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the group with this UUID."
           }
@@ -3871,14 +5249,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3893,7 +5279,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "The group to delete.",
             "required": true
@@ -3903,8 +5290,8 @@
           "204": {
             "description": "Deleted"
           },
-          "404": {
-            "description": "No matching object",
+          "400": {
+            "description": "No uuid given, or the group is still used by a trigger or a campaign.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3912,6 +5299,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3928,7 +5324,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by label UUID."
           },
@@ -3939,6 +5336,14 @@
               "type": "string"
             },
             "description": "Filter by label name."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -3951,6 +5356,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -3965,7 +5382,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the label with this UUID."
           }
@@ -4002,14 +5420,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4024,7 +5450,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "The label to delete.",
             "required": true
@@ -4034,15 +5461,17 @@
           "204": {
             "description": "Deleted"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
           "404": {
-            "description": "No matching object",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4076,14 +5505,16 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4121,14 +5552,16 @@
             "description": "All objects updated"
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4145,7 +5578,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by message UUID."
           },
@@ -4216,6 +5650,14 @@
               "format": "date-time"
             },
             "description": "Only return objects with created_on after this time."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -4228,6 +5670,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "description": "contact, folder, label and broadcast are mutually exclusive.",
@@ -4260,14 +5714,16 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4289,6 +5745,12 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4309,6 +5771,14 @@
               "type": "string"
             },
             "description": "Filter by resthook slug."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -4321,6 +5791,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4348,6 +5827,14 @@
               "type": "string"
             },
             "description": "Filter by resthook slug."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -4360,6 +5847,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4391,14 +5890,16 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4413,7 +5914,7 @@
             "name": "id",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "integer"
             },
             "description": "The subscriber to delete.",
             "required": true
@@ -4423,15 +5924,17 @@
           "204": {
             "description": "Deleted"
           },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
-            "description": "No matching object",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4443,7 +5946,24 @@
       "get": {
         "operationId": "listResthooks",
         "summary": "List resthooks",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Paginated resthooks",
@@ -4454,6 +5974,15 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4470,7 +5999,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by run UUID."
           },
@@ -4486,7 +6016,8 @@
             "name": "flow",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "Filter by flow UUID."
           },
@@ -4532,6 +6063,22 @@
               "format": "date-time"
             },
             "description": "Only return objects with modified_on after this time."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -4544,6 +6091,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4568,7 +6127,7 @@
         },
         "responses": {
           "200": {
-            "description": "Some objects could not be updated",
+            "description": "Some tickets were left unchanged, e.g. closing one that is already closed; their UUIDs are listed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4581,14 +6140,16 @@
             "description": "All objects updated"
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4616,6 +6177,22 @@
               "type": "string"
             },
             "description": "Filter by contact UUID."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Return the least recently modified first, so a sync can resume from the last `modified_on` it saw."
           }
         ],
         "responses": {
@@ -4628,6 +6205,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4641,12 +6230,12 @@
         "summary": "List ticket topics",
         "parameters": [
           {
-            "name": "uuid",
+            "name": "cursor",
             "in": "query",
             "schema": {
               "type": "string"
             },
-            "description": "Filter by topic UUID."
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -4659,6 +6248,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4673,7 +6274,8 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "uuid"
             },
             "description": "When present, update the topic with this UUID."
           }
@@ -4710,14 +6312,22 @@
             }
           },
           "400": {
-            "description": "Validation errors, keyed by field",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidBody"
+          },
+          "403": {
+            "$ref": "#/components/responses/SystemObject"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/LimitReached"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4734,30 +6344,55 @@
             "name": "uuid",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 100
             },
-            "description": "Filter by user UUID."
+            "description": "Filter by user UUID; repeatable.",
+            "style": "form",
+            "explode": true
           },
           {
             "name": "email",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             },
-            "description": "Filter by email."
+            "description": "Filter by email; repeatable.",
+            "style": "form",
+            "explode": true
           },
           {
             "name": "role",
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "administrator",
-                "editor",
-                "operator"
-              ]
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "administrator",
+                  "editor",
+                  "operator"
+                ]
+              }
             },
-            "description": "Filter by role; repeatable. An unknown role is answered 400."
+            "description": "Filter by role; repeatable. An unknown role is answered 400.",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque page cursor, taken from the `next` or `previous` URL of a response. Pages hold 250 results."
           }
         ],
         "responses": {
@@ -4770,6 +6405,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidQuery"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/InvalidCursor"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4791,6 +6438,12 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
           }
         },
         "tags": [
@@ -4802,6 +6455,9 @@
   "security": [
     {
       "token": []
+    },
+    {
+      "basic": []
     }
   ]
 }

@@ -5,13 +5,14 @@
   "x-openfn-adaptor": "rapidpro",
   "x-source": {
     "openapi": "#/components/schemas/Contact",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2026-12-31"
   },
   "type": "object",
   "properties": {
     "uuid": {
       "type": "string",
-      "description": "Contact's unique identifier."
+      "description": "Contact's unique identifier.",
+      "format": "uuid"
     },
     "name": {
       "type": [
@@ -20,13 +21,18 @@
       ]
     },
     "status": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "enum": [
         "active",
         "blocked",
         "stopped",
-        "archived"
-      ]
+        "archived",
+        null
+      ],
+      "description": "Null for a deleted contact (?deleted=true)."
     },
     "language": {
       "type": [
@@ -47,7 +53,7 @@
             "type": "object",
             "properties": {
               "channel": {
-                "description": "The URN's channel; type not documented."
+                "description": "The channel the URN prefers, as a uuid and name; null when it has none."
               },
               "scheme": {
                 "type": "string"
@@ -61,7 +67,13 @@
                   "null"
                 ]
               }
-            }
+            },
+            "required": [
+              "channel",
+              "scheme",
+              "path",
+              "display"
+            ]
           }
         ]
       }
@@ -89,8 +101,13 @@
     },
     "fields": {
       "type": "object",
-      "additionalProperties": true,
-      "description": "Custom contact field values, keyed by field key."
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "Every custom field the token may see, keyed by field key; null where the contact has no value. Empty for a deleted contact."
     },
     "flow": {
       "anyOf": [
@@ -146,7 +163,12 @@
           "created_by": {
             "$ref": "UserRef.json"
           }
-        }
+        },
+        "required": [
+          "text",
+          "created_on",
+          "created_by"
+        ]
       }
     },
     "blocked": {
@@ -163,5 +185,23 @@
       ],
       "deprecated": true
     }
-  }
+  },
+  "required": [
+    "uuid",
+    "name",
+    "status",
+    "language",
+    "urns",
+    "email",
+    "email_verified_on",
+    "groups",
+    "fields",
+    "flow",
+    "created_on",
+    "modified_on",
+    "last_seen_on",
+    "notes",
+    "blocked",
+    "stopped"
+  ]
 }
