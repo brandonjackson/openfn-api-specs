@@ -5,10 +5,10 @@
   "x-openfn-adaptor": "primero",
   "x-source": {
     "openapi": "#/components/schemas/Transition",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2027-01-01"
   },
   "type": "object",
-  "description": "Base shape for a record transition (assign, referral, transfer or transfer request).",
+  "description": "Base shape for a record transition (assign, referral, transfer or transfer request). Null values are left out.",
   "properties": {
     "id": {
       "type": "string",
@@ -28,7 +28,14 @@
         "string",
         "null"
       ],
-      "description": "`in_progress`, `accepted`, `rejected`, `done`, `revoked`."
+      "enum": [
+        "in_progress",
+        "accepted",
+        "rejected",
+        "done",
+        "revoked",
+        null
+      ]
     },
     "record_id": {
       "type": "string",
@@ -37,50 +44,164 @@
     "record_type": {
       "type": "string",
       "enum": [
-        "Child",
-        "Incident",
-        "TracingRequest"
-      ]
+        "case",
+        "incident",
+        "tracing_request",
+        "registry_record",
+        "family"
+      ],
+      "description": "The record type in the API's own vocabulary."
     },
     "transitioned_to": {
-      "type": "string"
+      "type": "string",
+      "description": "`user_name` of the recipient. Left out on a remote referral or transfer."
     },
     "transitioned_by": {
       "type": "string"
     },
     "notes": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "created_at": {
       "type": "string",
       "format": "date-time"
     },
     "consent_overridden": {
-      "type": [
-        "boolean",
-        "null"
-      ]
+      "type": "boolean"
     },
     "service_record_id": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string",
+      "description": "`unique_id` of the entry in the case's `services_section` the referral came from."
     },
     "rejection_note": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "record_access_denied": {
-      "type": [
-        "boolean",
-        "null"
-      ]
+      "type": "boolean",
+      "description": "True when the caller may not open the record."
+    },
+    "service": {
+      "type": "string"
+    },
+    "rejected_reason": {
+      "type": "string"
+    },
+    "consent_individual_transfer": {
+      "type": "boolean"
+    },
+    "allow_case_creation": {
+      "type": "boolean"
+    },
+    "remote": {
+      "type": "boolean",
+      "description": "True for a transition to someone outside this Primero."
+    },
+    "transitioned_to_remote": {
+      "type": "string"
+    },
+    "transitioned_to_agency": {
+      "type": "string"
+    },
+    "type_of_export": {
+      "type": "string"
+    },
+    "authorized_role_unique_id": {
+      "type": "string"
+    },
+    "record_owned_by": {
+      "type": "string"
+    },
+    "record_owned_by_agency": {
+      "type": "string"
+    },
+    "record_owned_by_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "transitioned_by_user_agency": {
+      "type": "string"
+    },
+    "transitioned_by_user_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "transitioned_to_user_agency": {
+      "type": "string"
+    },
+    "transitioned_to_user_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "service_external_referral_registry": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "success_status": {
+          "type": "string",
+          "enum": [
+            "successful",
+            "not_successful"
+          ]
+        },
+        "reason_not_successful": {
+          "type": "string"
+        },
+        "service_implemented": {
+          "type": "string"
+        },
+        "service_implementing_agency_registry_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "description": "How a referral was resolved."
+    },
+    "responded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "user_can_accept_or_reject": {
+      "type": "boolean",
+      "description": "True when the caller is the one to answer it."
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "last_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "description": "On writes: the record's id and the fields the transition changed."
     }
   },
   "additionalProperties": true,
@@ -88,10 +209,27 @@
     "id": "6b0d0a70-2fd7-4d4c-9c7a-5b1e6f0a1234",
     "type": "Referral",
     "record_id": "b3222e84-a5d7-4692-a643-1ab3d41f17d6",
-    "record_type": "Child",
+    "record_type": "case",
     "transitioned_to": "social_worker",
     "transitioned_by": "primero",
     "notes": "Home visit needed.",
-    "created_at": "2019-08-01T18:00:00.000Z"
-  }
+    "created_at": "2019-08-01T18:00:00.000Z",
+    "status": "in_progress",
+    "consent_overridden": false,
+    "remote": false,
+    "record_access_denied": false,
+    "user_can_accept_or_reject": false
+  },
+  "required": [
+    "id",
+    "type",
+    "record_id",
+    "record_type",
+    "transitioned_by",
+    "created_at",
+    "consent_overridden",
+    "remote",
+    "record_access_denied",
+    "user_can_accept_or_reject"
+  ]
 }
