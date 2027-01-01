@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index primero` — do not edit by hand -->
 
-base: https://{host} | auth: http/bearer (JWT) | 224 operations in 37 resources
+base: https://{host} | auth: http/bearer (JWT), apiKey (cookie _app_session), http/basic | 224 operations in 37 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -83,7 +83,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /api/v2/exports/{id} — deleteExport: Delete an export
 
 ## families
-- POST /api/v2/cases/{case_id}/family — createFamilyFromCase: Create a family record from a case
+- POST /api/v2/cases/{case_id}/family — createFamilyFromCase: Create a case for a family member listed on a case
 - GET /api/v2/families — getFamilies: Query families
 - POST /api/v2/families — createFamily: Create a family
 - POST /api/v2/families/{family_id}/case — createCaseFromFamily: Create a case from a family member
@@ -130,7 +130,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## incidents
 - GET /api/v2/incidents — getIncidents: Query incidents
 - POST /api/v2/incidents — createIncident: Create an incident
-- GET /api/v2/incidents/get_case_to_link — getCaseToLink: Find the case an incident should be linked to
+- GET /api/v2/incidents/get_case_to_link — getCaseToLink: Routed, but not implemented (deprecated)
 - GET /api/v2/incidents/{id} — getIncident: Fetch one incident
 - PATCH /api/v2/incidents/{id} — updateIncident: Update an incident
 - DELETE /api/v2/incidents/{id} — deleteIncident: Disable an incident
@@ -231,8 +231,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /api/v2/tasks — getTasks: List the signed-in user's due and overdue tasks
 
 ## tokens
-- POST /api/v2/tokens — createToken: Issue or refresh a JWT
-- DELETE /api/v2/tokens — deleteToken: Invalidate the token in the Authorization header
+- POST /api/v2/tokens — createToken: Sign in
+- DELETE /api/v2/tokens — deleteToken: Sign out
 
 ## tracing_requests
 - GET /api/v2/tracing_requests — getTracingRequests: Query tracing requests
@@ -276,16 +276,16 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 ## users
 - GET /api/v2/users — getUsers: Query users
 - POST /api/v2/users — createUser: Create an user
-- GET /api/v2/users/access — getUserAccess: Fetch the signed-in user's own permissions
+- GET /api/v2/users/access — getUserAccess: List the users who have accessed a record
 - GET /api/v2/users/assign-to — getUsersToAssignTo: List users the caller may assign records to
-- GET /api/v2/users/identified — getIdentifiedUser: Fetch the user the signed-in identity is linked to
+- GET /api/v2/users/identified — getIdentifiedUser: Search the users a case can be attributed to
 - POST /api/v2/users/password-reset — resetPassword: Complete a password reset with a reset token
 - POST /api/v2/users/password-reset-request — requestPasswordReset: Ask Primero to email a password-reset link
 - GET /api/v2/users/refer-to — getUsersToReferTo: List users the caller may refer records to
 - POST /api/v2/users/self-register — selfRegisterUser: Self-register a new account
-- POST /api/v2/users/send_emails — sendUserEmails: Send the welcome email to several users
+- POST /api/v2/users/send_emails — sendUserEmails: Email several users
 - GET /api/v2/users/transfer-to — getUsersToTransferTo: List users the caller may transfer records to
-- POST /api/v2/users/update_bulk — updateUsersBulk: Update several users in one request
+- POST /api/v2/users/update_bulk — updateUsersBulk: Enable or disable several users
 - GET /api/v2/users/{id} — getUser: Fetch one user
 - PATCH /api/v2/users/{id} — updateUser: Update an user
 - DELETE /api/v2/users/{id} — deleteUser: Delete an user

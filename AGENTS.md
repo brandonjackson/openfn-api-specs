@@ -184,8 +184,9 @@ conformer-matched operation to its group. The storybook shows all three.
    (kobotoolbox, aws-s3) is compared with the repo's HEAD; re-capture it at the
    new commit. These move on every fetch and are no drift on their own:
    - Google Discovery documents (see step 4): key order.
-   - ocl: a `default` timestamp in one schema is the request time. Compare
-     the derived `openapi.json` ignoring that line.
+   - ocl: defaults worked out at request time: `BundleMeta.lastUpdated`, and the
+     `start_date`/`end_date` of `/admin/reports/monthly-usage/job/`, which move
+     each month. Compare the derived `openapi.json` ignoring those.
    - mailgun: the committed copy carries the two redactions in
      `modifications[]`; a fresh fetch that differs only on those two lines is
      unchanged.
@@ -214,6 +215,10 @@ conformer-matched operation to its group. The storybook shows all three.
    between the commit in its `notes` and HEAD, and compare each operation's
    parameters and body with its handler, not only the route list: openelis had
    49 operations with an undeclared request body that way.
+   Compare the responses with the code that renders them too (Primero's jbuilder
+   views), and what a list does with paging: primero had 30-odd operations whose
+   body or parameters followed stale vendor docs. Running the docs' own example
+   bodies through `specs conform` shows quickly where docs and spec part ways.
    Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's

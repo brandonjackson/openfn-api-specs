@@ -5,10 +5,10 @@
   "x-openfn-adaptor": "primero",
   "x-source": {
     "openapi": "#/components/schemas/Case",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2027-01-01"
   },
   "type": "object",
-  "description": "A case (child record). Beyond the attributes below, a case carries every field of every form section the caller is permitted to see, so the object is open-ended; use `GET /api/v2/forms` to discover the field set for a deployment.",
+  "description": "A case (child record). Beyond the attributes below, a case carries every field of every form section the caller is permitted to see, so the object is open-ended; use `GET /api/v2/forms` to discover the field set for a deployment. Fields sit directly on the object, next to `id` and `enabled`: there is no nested `data` object inside a record. The response to a create or an update carries only the fields that changed.",
   "properties": {
     "id": {
       "type": "string",
@@ -16,19 +16,31 @@
       "description": "Primero's primary key for the record."
     },
     "enabled": {
-      "type": "boolean",
-      "description": "False once the record has been disabled."
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The record's `record_state`: false once it has been disabled."
     },
     "record_state": {
-      "type": "boolean",
+      "type": [
+        "boolean",
+        "null"
+      ],
       "description": "False once the record has been deleted (soft delete)."
     },
     "status": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Workflow status, e.g. `open`, `closed`, `transferred`."
     },
     "short_id": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "owned_by": {
       "type": [
@@ -62,12 +74,19 @@
       "description": "e.g. `primeromodule-cp`, `primeromodule-gbv`."
     },
     "created_at": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date-time"
     },
     "last_updated_at": {
-      "type": "string",
-      "format": "date-time"
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Always present, whatever `fields` asks for."
     },
     "flag_count": {
       "type": [
@@ -82,11 +101,17 @@
       ]
     },
     "case_id": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Globally unique case identifier."
     },
     "case_id_display": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "The short identifier shown in the UI."
     },
     "name": {
@@ -173,11 +198,14 @@
       }
     },
     "photos": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "items": {
-        "type": "string",
-        "description": "Relative ActiveStorage URL."
-      }
+        "$ref": "Attachment.json"
+      },
+      "description": "The files attached under the `photos` field."
     },
     "services_section": {
       "type": [
@@ -189,6 +217,125 @@
         "additionalProperties": true
       },
       "description": "Subform rows describing services and referrals."
+    },
+    "photo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Relative URL of the newest photo."
+    },
+    "case_status_reopened": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "consent_for_services": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "A referral needs this (and `disclosure_other_orgs` outside the GBV module) unless it sets `consent_overridden`."
+    },
+    "disclosure_other_orgs": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "A transfer needs this outside the GBV module unless it sets `consent_overridden`."
+    },
+    "assigned_user_names": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "owned_by_groups": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_updated_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "registry_record_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "family_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "family_member_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "family_details_section": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "transfer_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sync_status": {
+      "type": "string",
+      "description": "Left out when the case was never sent to a webhook."
+    },
+    "synced_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "permitted_forms": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Only when the caller sees the case through a referral."
+    },
+    "permitted_form_actions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "Only when the caller sees the case through a referral."
     }
   },
   "additionalProperties": true,
@@ -204,5 +351,10 @@
     "photos": [
       "/rails/active_storage/blobs/eyJfcmFpbHMiOnt9/photo.jpg"
     ]
-  }
+  },
+  "required": [
+    "id",
+    "enabled",
+    "last_updated_at"
+  ]
 }
