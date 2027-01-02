@@ -5,10 +5,10 @@
   "x-openfn-adaptor": "commcare",
   "x-source": {
     "openapi": "#/components/schemas/Case",
-    "capturedAt": "2026-12-14"
+    "capturedAt": "2027-01-02"
   },
   "type": "object",
-  "description": "A case as returned by the Case Data API v1. Editable case properties live under `properties`.",
+  "description": "A case as returned by the Case Data API v1. The type, name, owner, external id and opening date are only under `properties`, beside the custom case properties; they are not repeated at the top level.",
   "properties": {
     "case_id": {
       "type": "string",
@@ -27,29 +27,28 @@
         "string",
         "null"
       ],
-      "description": "When the case was closed.",
-      "format": "date-time"
+      "description": "When the case was closed."
     },
     "date_modified": {
       "type": "string",
-      "description": "When the case was last modified on the device.",
-      "format": "date-time"
+      "description": "When the case was last modified on the device."
     },
     "server_date_modified": {
       "type": "string",
-      "description": "When the case was last modified on the server.",
-      "format": "date-time"
+      "description": "When the case was last modified on the server."
     },
     "server_date_opened": {
       "type": [
         "string",
         "null"
       ],
-      "description": "When the case first reached the server.",
-      "format": "date-time"
+      "description": "When the case first reached the server."
     },
     "user_id": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "UUID of the user that last modified the case."
     },
     "indices": {
@@ -72,8 +71,7 @@
         },
         "date_opened": {
           "type": "string",
-          "description": "When the case was opened.",
-          "format": "date-time"
+          "description": "When the case was opened."
         },
         "external_id": {
           "type": [
@@ -90,11 +88,14 @@
           "description": "Owning user or group UUID."
         }
       },
-      "additionalProperties": true
-    },
-    "version": {
-      "type": "string",
-      "description": "Case XML version."
+      "additionalProperties": true,
+      "required": [
+        "case_name",
+        "case_type",
+        "date_opened",
+        "external_id",
+        "owner_id"
+      ]
     },
     "xform_ids": {
       "type": "array",
@@ -105,30 +106,72 @@
     },
     "resource_uri": {
       "type": "string",
-      "description": "Tastypie resource URI."
+      "description": "Path of this record, or an empty string: CommCare cannot build it for every resource."
+    },
+    "id": {
+      "type": "string",
+      "description": "Case UUID; the same value as `case_id`."
+    },
+    "indexed_on": {
+      "type": "string",
+      "description": "When the case was last indexed for the API."
+    },
+    "opened_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "UUID of the user that opened the case."
+    },
+    "closed_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "UUID of the user that closed the case."
+    },
+    "xforms_by_name": {
+      "type": "object",
+      "description": "Forms that touched the case, grouped by form name. Only with `xforms_by_name__full=true`.",
+      "properties": {},
+      "additionalProperties": true
+    },
+    "xforms_by_xmlns": {
+      "type": "object",
+      "description": "Forms that touched the case, grouped by xmlns. Only with `xforms_by_xmlns__full=true`.",
+      "properties": {},
+      "additionalProperties": true
+    },
+    "child_cases": {
+      "type": "object",
+      "description": "Cases that point at this one, keyed by case id. Only with `child_cases__full=true`.",
+      "properties": {},
+      "additionalProperties": true
+    },
+    "parent_cases": {
+      "type": "object",
+      "description": "Cases this one points at, keyed by index name. Only with `parent_cases__full=true`.",
+      "properties": {},
+      "additionalProperties": true
     }
   },
   "additionalProperties": true,
-  "example": {
-    "case_id": "45WKYXQRFFU3AT4Y022EX7HF2",
-    "closed": false,
-    "date_closed": null,
-    "date_modified": "2012-03-13T18:21:52Z",
-    "domain": "demo",
-    "indices": {},
-    "properties": {
-      "case_name": "Example case",
-      "case_type": "programmer",
-      "date_opened": "2012-03-13T18:21:52Z",
-      "external_id": "45WKYXQRFFU3AT4Y022EX7HF2",
-      "owner_id": null
-    },
-    "server_date_modified": "2012-04-05T23:56:41Z",
-    "server_date_opened": "2012-04-05T23:56:41Z",
-    "user_id": "06414101dc45bcfdc963b8cb1a1ebdfd",
-    "version": "1.0",
-    "xform_ids": [
-      "3HQEXR2S0GIRFY2GF40HAR7ZE"
-    ]
-  }
+  "required": [
+    "id",
+    "case_id",
+    "domain",
+    "closed",
+    "date_closed",
+    "date_modified",
+    "server_date_modified",
+    "server_date_opened",
+    "indexed_on",
+    "opened_by",
+    "closed_by",
+    "user_id",
+    "indices",
+    "properties",
+    "xform_ids",
+    "resource_uri"
+  ]
 }

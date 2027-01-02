@@ -2,7 +2,7 @@
 
 <!-- derived from openapi.json by `pnpm specs index commcare` — do not edit by hand -->
 
-base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 267 operations in 18 resources
+base: https://www.commcarehq.org, https://india.commcarehq.org, https://{host} | auth: http/basic, apiKey (header Authorization), http/bearer | 268 operations in 18 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -30,7 +30,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/v0.5/case/{case_id}/ — getCaseV05: Get a case
 - GET /a/{domain}/api/case/v2/ — listCasesV2: List cases (Case API v2)
 - POST /a/{domain}/api/case/v2/ — createCaseV2: Create case(s) (Case API v2)
-- PUT /a/{domain}/api/case/v2/ — upsertCasesV2: Upsert cases by external id (Case API v2)
+- PUT /a/{domain}/api/case/v2/ — upsertCasesV2: Update a case, or create, update and upsert in bulk (Case API v2)
 - POST /a/{domain}/api/case/v2/bulk-fetch/ — bulkFetchCasesV2: Fetch cases in bulk (Case API v2)
 - GET /a/{domain}/api/case/v2/{case_id} — getCaseV2: Get case(s) by id (Case API v2)
 - PUT /a/{domain}/api/case/v2/{case_id} — updateCaseV2: Update a case (Case API v2)
@@ -38,7 +38,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - PUT /a/{domain}/api/case/v2/ext/{external_id}/ — upsertCaseByExternalIdV2: Upsert a case by external id (Case API v2)
 - GET /a/{domain}/api/v0.6/case/ — listCasesV2V06: List cases (Case API v2)
 - POST /a/{domain}/api/v0.6/case/ — createCaseV2V06: Create case(s) (Case API v2)
-- PUT /a/{domain}/api/v0.6/case/ — upsertCasesV2V06: Upsert cases by external id (Case API v2)
+- PUT /a/{domain}/api/v0.6/case/ — upsertCasesV2V06: Update a case, or create, update and upsert in bulk (Case API v2)
 - POST /a/{domain}/api/v0.6/case/bulk-fetch/ — bulkFetchCasesV2V06: Fetch cases in bulk (Case API v2)
 - GET /a/{domain}/api/v0.6/case/{case_id} — getCaseV2V06: Get case(s) by id (Case API v2)
 - PUT /a/{domain}/api/v0.6/case/{case_id} — updateCaseV2V06: Update a case (Case API v2)
@@ -104,6 +104,8 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /a/{domain}/receiver/api/ — submitFormApi: Submit a form (api alias)
 - POST /a/{domain}/receiver/submission/ — submitFormOdk: Submit a form (ODK alias)
 - GET /a/{domain}/phone/restore/ — getOtaRestore: OTA restore
+- POST /a/{domain}/receiver/secure/ — submitFormSecure: Submit a form, signed in
+- POST /a/{domain}/receiver/secure/{app_id}/ — submitFormForAppSecure: Submit a form for an application, signed in
 
 ## Group
 - GET /a/{domain}/api/group/v1/ — listGroups: List groups
@@ -207,7 +209,7 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - DELETE /a/{domain}/api/v0.5/user/{user_id}/ — deleteMobileWorkerV05: Delete a mobile worker
 - GET /a/{domain}/api/bulk-user/v1/ — listBulkUsers: List users (condensed)
 - GET /a/{domain}/api/v0.5/bulk-user/ — listBulkUsersV05: List users (condensed)
-- GET /a/{domain}/api/analytics-roles/v1/{user_id}/ — getAnalyticsRole: Get a user's CommCare Analytics roles
+- GET /a/{domain}/api/analytics-roles/v1/ — getAnalyticsRole: Get your CommCare Analytics roles
 - POST /a/{domain}/api/user/v1/{user_id}/email_password_reset/ — sendMobileWorkerPasswordReset: Send a password reset email
 - POST /a/{domain}/api/user/v1/{user_id}/activate/ — activateMobileWorker: Reactivate a mobile worker
 - POST /a/{domain}/api/user/v1/{user_id}/deactivate/ — deactivateMobileWorker: Deactivate a mobile worker
@@ -262,10 +264,12 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - GET /a/{domain}/api/simplereportconfiguration/v1/{report_id}/ — getReportConfiguration: Get a configurable report definition
 - GET /a/{domain}/api/v0.5/simplereportconfiguration/ — listReportConfigurationsV05: List configurable reports
 - GET /a/{domain}/api/v0.5/simplereportconfiguration/{report_id}/ — getReportConfigurationV05: Get a configurable report definition
-- GET /a/{domain}/api/datasourceconfiguration/v1/ — listDataSourceConfigurations: List report data sources
-- GET /a/{domain}/api/datasourceconfiguration/v1/{data_source_id}/ — getDataSourceConfiguration: Get a report data source
-- GET /a/{domain}/api/v0.5/datasourceconfiguration/ — listDataSourceConfigurationsV05: List report data sources
-- GET /a/{domain}/api/v0.5/datasourceconfiguration/{data_source_id}/ — getDataSourceConfigurationV05: Get a report data source
+- GET /a/{domain}/api/ucr_data_source/v1/ — listDataSourceConfigurations: List report data sources
+- GET /a/{domain}/api/ucr_data_source/v1/{data_source_id}/ — getDataSourceConfiguration: Get a report data source
+- PUT /a/{domain}/api/ucr_data_source/v1/{data_source_id}/ — updateDataSourceConfiguration: Update a report data source
+- GET /a/{domain}/api/v0.5/ucr_data_source/ — listDataSourceConfigurationsV05: List report data sources
+- GET /a/{domain}/api/v0.5/ucr_data_source/{data_source_id}/ — getDataSourceConfigurationV05: Get a report data source
+- PUT /a/{domain}/api/v0.5/ucr_data_source/{data_source_id}/ — updateDataSourceConfigurationV05: Update a report data source
 - GET /a/{domain}/api/det_export_instance/v1/ — listDETExportInstances: List Data Export Tool exports
 - GET /a/{domain}/api/det_export_instance/v1/{export_id}/ — getDETExportInstance: Get a Data Export Tool export
 - GET /a/{domain}/api/configurablereportdata/v1/{report_id}/ — getReportData: Download configurable report data
@@ -282,18 +286,15 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /a/{domain}/fixtures/fixapi/ — bulkUploadLookupTables: Bulk upload lookup table data
 - GET /a/{domain}/fixtures/fixapi/status/{download_id}/ — getLookupTableUploadStatus: Get lookup table upload status
 - POST /a/{domain}/settings/locations/import/bulk_location_upload_api/ — bulkUploadLocations: Bulk import locations from a spreadsheet
+- GET /a/{domain}/importer/history/uploads/{upload_id}/status — getCaseUploadStatus: Get case import status
 
 ## Web user
 - GET /a/{domain}/api/web-user/v1/ — listWebUsers: List web users
-- POST /a/{domain}/api/web-user/v1/ — inviteWebUser: Invite a web user
 - GET /a/{domain}/api/web-user/v1/{user_id}/ — getWebUser: Get a web user
-- PUT /a/{domain}/api/web-user/v1/{user_id}/ — updateWebUser: Update a web user
-- DELETE /a/{domain}/api/web-user/v1/{user_id}/ — deleteWebUser: Remove a web user from the project space
+- PATCH /a/{domain}/api/web-user/v1/{user_id}/ — updateWebUser: Update a web user
 - GET /a/{domain}/api/v0.5/web-user/ — listWebUsersV05: List web users
-- POST /a/{domain}/api/v0.5/web-user/ — inviteWebUserV05: Invite a web user
 - GET /a/{domain}/api/v0.5/web-user/{user_id}/ — getWebUserV05: Get a web user
-- PUT /a/{domain}/api/v0.5/web-user/{user_id}/ — updateWebUserV05: Update a web user
-- DELETE /a/{domain}/api/v0.5/web-user/{user_id}/ — deleteWebUserV05: Remove a web user from the project space
+- PATCH /a/{domain}/api/v0.5/web-user/{user_id}/ — updateWebUserV05: Update a web user
 - POST /a/{domain}/api/invitation/v1/ — createInvitation: Invite a web user
 - POST /a/{domain}/api/sso/v1/ — authenticateSsoSession: Authenticate a user (single sign-on)
 - POST /a/{domain}/api/v0.5/sso/ — authenticateSsoSessionV05: Authenticate a user (single sign-on)
