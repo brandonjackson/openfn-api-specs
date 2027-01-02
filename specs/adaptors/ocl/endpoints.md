@@ -1,8 +1,8 @@
-# OCL API (ocl) v2.3.320-a1c37fcb
+# OCL API (ocl) v2.3.324-f79ec39c
 
 <!-- derived from openapi.json by `pnpm specs index ocl` — do not edit by hand -->
 
-base: https://api.openconceptlab.org | 78 operations at https://fhir.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1602 operations in 29 resources
+base: https://api.openconceptlab.org | 90 operations at https://fhir.openconceptlab.org | auth: http/basic, apiKey (header Authorization) | 1614 operations in 29 resources
 
 Each line is `METHOD /path — operationId: summary`. For a request body, parameters or response shape, look the operationId up in `openapi.json`; for the objects an operation returns, see `data-schemas/index.json`.
 
@@ -31,6 +31,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /fhir/CodeSystem/$lookup — fhir_fhir_CodeSystem_lookup_post: Look up a code
 - GET /fhir/CodeSystem/{id}/$lookup — fhir_fhir_CodeSystem_id_lookup_get: Look up a code
 - POST /fhir/CodeSystem/{id}/$lookup — fhir_fhir_CodeSystem_id_lookup_post: Look up a code
+- GET /fhir/CodeSystem/$subsumes — fhir_fhir_CodeSystem_subsumes_get: Test the subsumption of two codes
+- POST /fhir/CodeSystem/$subsumes — fhir_fhir_CodeSystem_subsumes_post: Test the subsumption of two codes
+- GET /fhir/CodeSystem/{id}/$subsumes — fhir_fhir_CodeSystem_id_subsumes_get: Test the subsumption of two codes
+- POST /fhir/CodeSystem/{id}/$subsumes — fhir_fhir_CodeSystem_id_subsumes_post: Test the subsumption of two codes
 - GET /fhir/CodeSystem/$validate-code — fhir_fhir_CodeSystem_validate_code_get: Validate a code in a code system
 - POST /fhir/CodeSystem/$validate-code — fhir_fhir_CodeSystem_validate_code_post: Validate a code in a code system
 - GET /fhir/CodeSystem/{id}/$validate-code — fhir_fhir_CodeSystem_id_validate_code_get: Validate a code in a code system
@@ -41,6 +45,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /orgs/{org}/CodeSystem/$lookup — fhir_orgs_org_CodeSystem_lookup_post: Look up a code
 - GET /orgs/{org}/CodeSystem/{id}/$lookup — fhir_orgs_org_CodeSystem_id_lookup_get: Look up a code
 - POST /orgs/{org}/CodeSystem/{id}/$lookup — fhir_orgs_org_CodeSystem_id_lookup_post: Look up a code
+- GET /orgs/{org}/CodeSystem/$subsumes — fhir_orgs_org_CodeSystem_subsumes_get: Test the subsumption of two codes
+- POST /orgs/{org}/CodeSystem/$subsumes — fhir_orgs_org_CodeSystem_subsumes_post: Test the subsumption of two codes
+- GET /orgs/{org}/CodeSystem/{id}/$subsumes — fhir_orgs_org_CodeSystem_id_subsumes_get: Test the subsumption of two codes
+- POST /orgs/{org}/CodeSystem/{id}/$subsumes — fhir_orgs_org_CodeSystem_id_subsumes_post: Test the subsumption of two codes
 - GET /orgs/{org}/CodeSystem/$validate-code — fhir_orgs_org_CodeSystem_validate_code_get: Validate a code in a code system
 - POST /orgs/{org}/CodeSystem/$validate-code — fhir_orgs_org_CodeSystem_validate_code_post: Validate a code in a code system
 - GET /orgs/{org}/CodeSystem/{id}/$validate-code — fhir_orgs_org_CodeSystem_id_validate_code_get: Validate a code in a code system
@@ -51,6 +59,10 @@ Each line is `METHOD /path — operationId: summary`. For a request body, parame
 - POST /users/{user}/CodeSystem/$lookup — fhir_users_user_CodeSystem_lookup_post: Look up a code
 - GET /users/{user}/CodeSystem/{id}/$lookup — fhir_users_user_CodeSystem_id_lookup_get: Look up a code
 - POST /users/{user}/CodeSystem/{id}/$lookup — fhir_users_user_CodeSystem_id_lookup_post: Look up a code
+- GET /users/{user}/CodeSystem/$subsumes — fhir_users_user_CodeSystem_subsumes_get: Test the subsumption of two codes
+- POST /users/{user}/CodeSystem/$subsumes — fhir_users_user_CodeSystem_subsumes_post: Test the subsumption of two codes
+- GET /users/{user}/CodeSystem/{id}/$subsumes — fhir_users_user_CodeSystem_id_subsumes_get: Test the subsumption of two codes
+- POST /users/{user}/CodeSystem/{id}/$subsumes — fhir_users_user_CodeSystem_id_subsumes_post: Test the subsumption of two codes
 - GET /users/{user}/CodeSystem/$validate-code — fhir_users_user_CodeSystem_validate_code_get: Validate a code in a code system
 - POST /users/{user}/CodeSystem/$validate-code — fhir_users_user_CodeSystem_validate_code_post: Validate a code in a code system
 - GET /users/{user}/CodeSystem/{id}/$validate-code — fhir_users_user_CodeSystem_id_validate_code_get: Validate a code in a code system

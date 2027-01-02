@@ -219,6 +219,10 @@ conformer-matched operation to its group. The storybook shows all three.
    views), and what a list does with paging: primero had 30-odd operations whose
    body or parameters followed stale vendor docs. Running the docs' own example
    bodies through `specs conform` shows quickly where docs and spec part ways.
+   An allowed-methods list decides what exists, not the docs or a pattern that fits the
+   other resources: commcare had six web-user writes its server refuses, and a resource at
+   the wrong path because the class sets its own name. Where docs and code disagree, look
+   for the vendor's test of it (commcare's `form_id`, which its docs call `xform_id`).
    Also check
    the downstream signals: requests in adaptors-storybook's
    `packages/<a>/snippet-coverage.json` (`offSpec`) or openfn-mocker's
